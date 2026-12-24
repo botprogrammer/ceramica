@@ -60,6 +60,7 @@ export const kitchen: Room = {
     { id: 'plant', model: 'terracotta-plant', at: [-1.5, 0, 1.45], turn: 20 },
     // Behind the visitor
     { id: 'door', model: 'teak-door', at: [-0.5, 0, 1.89], turn: 180 },
+    { id: 'art', model: 'picture-frame', at: [1.15, 1.6, 1.895], turn: 180 },
   ],
 
   downlights: [[-1.0, -0.8], [0.6, -0.8], [-1.0, 0.8], [0.6, 0.8]],
@@ -73,8 +74,9 @@ export const kitchen: Room = {
     sheer: '#f6f1e7',
   },
 
-  // Through the garden doors on the right, low enough to reach across the floor to the cabinets.
-  sun: { direction: [-0.72, -0.6, -0.34], target: [0, 0, 0] },
+  // Through the window: over the sink and the counter, and a patch on the floor in front.
+  // (Through the garden doors it would bleach the floor right in front of the visitor.)
+  sun: { direction: [0.6, -0.76, -0.14], target: [-0.6, 0, -0.2] },
   exposure: 1.15,
   viewTurn: 40,
 
