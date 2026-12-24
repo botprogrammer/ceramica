@@ -1,6 +1,6 @@
 // The 3D canvas: picks a pixel density and quality the device can carry,
 // lowers them if the frame rate drops, and reports a lost graphics context.
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { FrameRateGuard } from './FrameRateGuard';
 import { initialPixelRatio, initialQuality, type Quality } from './quality';
@@ -18,9 +18,20 @@ type Props = {
   onContextLost: () => void;
 };
 
-export function Viewer({ onContextLost, ...scene }: Props) {
+export function Viewer({ onContextLost, onReady, ...scene }: Props) {
   const [quality, setQuality] = useState<Quality>(initialQuality);
   const [pixelRatio, setPixelRatio] = useState(() => initialPixelRatio(innerWidth, innerHeight, devicePixelRatio));
+  // The frame rate is judged only once the room is lit: the first frames after
+  // loading build shaders and capture the bounce light, and are slow on every device.
+  const [lit, setLit] = useState(false);
+  const ready = useCallback(() => {
+    setLit(true);
+    onReady();
+  }, [onReady]);
+  // Shown on the page so tests and support can see which mode the device ended up in.
+  useEffect(() => {
+    document.documentElement.dataset.quality = quality;
+  }, [quality]);
 
   return (
     <Canvas
@@ -32,12 +43,13 @@ export function Viewer({ onContextLost, ...scene }: Props) {
       onCreated={({ gl }) => gl.domElement.addEventListener('webglcontextlost', onContextLost)}
     >
       <FrameRateGuard
+        active={lit}
         onSlow={() => {
           setQuality('low');
           setPixelRatio((r) => Math.max(1, r * 0.75));
         }}
       />
-      <Scene {...scene} quality={quality} pixelRatio={pixelRatio} />
+      <Scene {...scene} onReady={ready} quality={quality} pixelRatio={pixelRatio} />
     </Canvas>
   );
 }
