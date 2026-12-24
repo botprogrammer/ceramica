@@ -2,6 +2,25 @@
 
 The details behind each short report to the owner, newest part first.
 
+## Part 4B-1: satin, carving and textured (branch `part-4b`, in progress)
+
+### Done
+- Finishes are plain numbers in `src/data/finishes.ts`; the tile shader knows no finish or tile by name.
+- **Satin:** the room's mirror image, blurred with eight reads per pixel.
+- **Carving:** matt, with Statuario's dark veins raised 0.6 mm and polished. `scripts/veins.mjs` finds them in the tile's own picture; soft grey clouds and specks are left flat. 57 KB, downloaded only when Carving is tapped.
+- Relief turns with a tile that is laid turned 180°, and fades out between 2 mm and 8 mm of floor per screen pixel.
+- The shader for textured stone, with tiny shadows from the windows' light: 3 reads per window, close by only, none in light mode. Not seen on a real tile yet.
+- Tiles are downloaded when first picked, and leave the graphics memory when another tile is laid.
+
+### Waiting for
+- **Travertine 014.** ambientcg.com is allowed and its page says CC0, but its download link leads to `acg-download.struffelproductions.com`, which is blocked. `scripts/fetch-sources.mjs` is ready for it.
+- Then: the second swatch, textured on a real tile, the colour check on both tiles, screenshots and the preview.
+
+### Checks so far (software graphics)
+- Glossy and Matt, normal and looking down, compared with the version before this part in light mode: no pixel differs.
+- Type check, lint, 92 unit tests. Browser tests at laptop size: relief turns with the tile, tile faces, every finish looks different and glossy comes back unchanged.
+- Not run yet: phone and tablet, room switching, access, messages, memory.
+
 ## Later: moving furniture (postponed, 24 Dec 2026)
 The owner postponed it, so it is out of the app completely: no selecting, dragging, turning or reset, and no buttons or outline for them. Furniture stands where each room's data puts it. It is listed under "Later" in `PRD.md`; the last version with it is commit `db39d4f`.
 

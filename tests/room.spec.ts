@@ -1,7 +1,7 @@
 // The main things a visitor does: open the room, switch the finish, check the
 // colour, read the credits.
 import { expect, test } from '@playwright/test';
-import { blockChange, openRoom, settle, viewShot, waitForQualityDecision } from './helpers';
+import { blockChange, openRoom, pick, settle, viewShot, waitForQualityDecision } from './helpers';
 
 test('opens the room with no errors and no requests to other sites', async ({ page }) => {
   const watch = await openRoom(page);
@@ -11,28 +11,43 @@ test('opens the room with no errors and no requests to other sites', async ({ pa
   expect(watch.errors).toEqual([]);
 });
 
-test('switching to matt changes how the floor looks, and back', async ({ page }) => {
+test('every finish looks different, and glossy comes back unchanged', async ({ page }) => {
   await openRoom(page);
   await waitForQualityDecision(page);
-  const glossy = await viewShot(page);
+  // Look down a little, where the finish shows most.
+  const { width, height } = page.viewportSize()!;
+  await page.mouse.move(width / 2, height * 0.7);
+  await page.mouse.down();
+  await page.mouse.move(width / 2, height * 0.35, { steps: 4 });
+  await page.mouse.up();
 
-  await page.getByRole('button', { name: 'Matt', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Matt', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await settle(page);
-  const matt = await viewShot(page);
-
-  await page.getByRole('button', { name: 'Glossy', exact: true }).click();
+  const shots = new Map<string, Buffer>();
+  for (const name of ['Glossy', 'Satin', 'Matt', 'Carving']) {
+    await pick(page, 'finish', name);
+    await expect(page.getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await settle(page);
+    shots.set(name, await viewShot(page));
+  }
+  await pick(page, 'finish', 'Glossy');
   await settle(page);
   const again = await viewShot(page);
 
+  const differ = async (a: string, b: string) => (await blockChange(shots.get(a)!, shots.get(b)!)).strong;
+  const seen = {
+    glossyMatt: await differ('Glossy', 'Matt'),
+    glossySatin: await differ('Glossy', 'Satin'),
+    satinMatt: await differ('Satin', 'Matt'),
+    carvingMatt: await differ('Carving', 'Matt'),
+    back: (await blockChange(shots.get('Glossy')!, again)).strong,
+  };
+  console.log('finish changes:', JSON.stringify(seen));
   // The reflections must really change part of the picture (wherever they fall at this screen size)...
-  const toMatt = await blockChange(glossy, matt);
+  expect(seen.glossyMatt).toBeGreaterThan(8); // switching back reads 0.0: anything above noise is real
+  expect(seen.glossySatin).toBeGreaterThan(3);
+  expect(seen.satinMatt).toBeGreaterThan(3);
+  expect(seen.carvingMatt).toBeGreaterThan(0.3); // thin veins: small, but not nothing
   // ...and switching back must bring the same picture back.
-  const back = await blockChange(glossy, again);
-  const quality = await page.evaluate(() => document.documentElement.dataset.quality);
-  console.log(`finish change (${quality} quality): to matt ${toMatt.strong.toFixed(1)}, back ${back.strong.toFixed(1)}`);
-  expect(toMatt.strong).toBeGreaterThan(8); // switching back reads 0.0: anything above noise is real
-  expect(back.strong).toBeLessThan(3);
+  expect(seen.back).toBeLessThan(0.3);
 });
 
 test('the colour check shows both colours as neutral, and closes with Escape', async ({ page }) => {
