@@ -62,16 +62,19 @@ type Props = { room: Room; time: Time; floorTile: Tile; wallTile: Tile | null; g
 export function BounceLight({ room, time, floorTile, wallTile, gardenView, gardenLight, onReady }: Props) {
   const { gl, scene, camera } = useThree();
   const env = useRef<THREE.WebGLRenderTarget | null>(null);
+  const dusk = useRef<THREE.Texture | null>(null); // made the first evening, then kept: it is still on screen when the light changes
   useEffect(() => () => {
     env.current?.dispose();
     env.current = null;
+    dusk.current?.dispose();
+    dusk.current = null;
     scene.environment = null;
   }, [scene]);
 
   useEffect(() => {
     let cancelled = false;
     const evening = time === 'evening';
-    const view = evening ? atDusk(gardenView) : gardenView;
+    const view = evening ? (dusk.current ??= atDusk(gardenView)) : gardenView;
     const pmrem = new THREE.PMREMGenerator(gl);
     const turn = THREE.MathUtils.degToRad(room.viewTurn);
     scene.backgroundRotation.set(0, turn, 0);
@@ -111,7 +114,6 @@ export function BounceLight({ room, time, floorTile, wallTile, gardenView, garde
     return () => {
       cancelled = true;
       pmrem.dispose();
-      if (view !== gardenView) view.dispose();
     };
     // eslint-disable-next-line react/exhaustive-effect-dependencies -- the tiles aren't read here, but a new one means new light to capture
   }, [gl, scene, camera, room, time, floorTile, wallTile, gardenView, gardenLight, onReady]);
