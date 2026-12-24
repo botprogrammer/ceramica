@@ -4,3 +4,7 @@ assets-src/
 shots/tmp/
 *.log
 .DS_Store
+public/licences
+test-results
+playwright-report
+shots/debug/

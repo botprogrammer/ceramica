@@ -28,7 +28,7 @@ const only = process.argv[3];
 const browser = await chromium.launch({
   channel: 'chrome',
   headless: true,
-  args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11', '--enable-unsafe-swiftshader'],
+  args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11', '--enable-unsafe-swiftshader', '--force_high_performance_gpu'],
 });
 
 const report = { blocked: [], errors: [], gpu: null, timings: {} };

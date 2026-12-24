@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
@@ -8,4 +9,6 @@ export default defineConfig({
   plugins: [react()],
   build: { target: 'es2022', assetsInlineLimit: 0, chunkSizeWarningLimit: 2000 },
   server: { host: true },
+  // Unit tests live next to the code (src/**/*.test.ts); tests/ is for Playwright.
+  test: { include: ['src/**/*.test.ts'] },
 });
