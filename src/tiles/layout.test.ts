@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { atlasCell, cutsAcross, faceOf, tileAt, tileGrid, tileHash } from './layout';
+import { atlasCell, atlasUv, cutsAcross, faceOf, tileAt, tileGrid, tileHash } from './layout';
 import { tiles } from '../data/tiles';
 import { cosy as livingRoom } from '../data/rooms/cosy';
 
@@ -94,5 +94,34 @@ describe('atlasCell', () => {
     expect(atlasCell(2, 3)).toEqual({ col: 2, row: 0 });
     expect(atlasCell(3, 3)).toEqual({ col: 0, row: 1 });
     expect(atlasCell(5, 3)).toEqual({ col: 2, row: 1 });
+  });
+});
+
+describe('atlasUv', () => {
+  it('puts the tile’s long side along the face’s height, inside its own cell', () => {
+    // Face 4 of a 3 × 2 atlas: middle column, bottom row.
+    const start = atlasUv(0, 0, 4, false, 3, 2), end = atlasUv(1, 1, 4, false, 3, 2);
+    expect(start.s).toBeCloseTo(1 / 3, 2);
+    expect(end.s).toBeCloseTo(2 / 3, 2);
+    expect(start.t).toBeCloseTo(0, 2);
+    expect(end.t).toBeCloseTo(0.5, 2);
+  });
+
+  it('reads a turned tile from the other end, both ways', () => {
+    for (const [u, v] of [[0.1, 0.2], [0.5, 0.9], [0.75, 0.3]]) {
+      const turned = atlasUv(u, v, 2, true, 3, 2), straight = atlasUv(1 - u, 1 - v, 2, false, 3, 2);
+      expect(turned.s).toBeCloseTo(straight.s, 10);
+      expect(turned.t).toBeCloseTo(straight.t, 10);
+    }
+  });
+
+  it('never leaves its face, even just past the edge of the tile', () => {
+    for (const u of [-0.05, 0, 1, 1.05]) {
+      const { s, t } = atlasUv(u, u, 1, false, 3, 2);
+      expect(s).toBeGreaterThan(1 / 3);
+      expect(s).toBeLessThan(2 / 3);
+      expect(t).toBeGreaterThan(0.5);
+      expect(t).toBeLessThan(1);
+    }
   });
 });

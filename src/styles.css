@@ -89,7 +89,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--green); outline
   animation: rise 0.6s ease both;
 }
 .tile-info { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; }
-.swatch { width: 64px; height: 32px; object-fit: cover; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--line), 0 1px 3px rgba(0,0,0,.12); }
+/* One small picture per tile. The button is a full finger wide; the picture sits in its middle. */
+.swatches { display: flex; gap: 4px; }
+.swatches button { border: 0; padding: 0 3px; min-height: 44px; background: none; cursor: pointer; display: grid; place-items: center; }
+.swatches img { display: block; width: 52px; height: 26px; object-fit: cover; border-radius: 4px; box-shadow: 0 0 0 1px var(--line), 0 1px 3px rgba(0,0,0,.12); }
+.swatches button.on img { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--green); }
 .tile-name { font-weight: 620; font-size: 16px; line-height: 1.2; }
 .tile-meta { font-size: 13px; color: var(--muted); }
 .link {
@@ -98,7 +102,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--green); outline
 }
 .link.on { font-weight: 600; }
 .seg {
-  display: grid; grid-template-columns: 1fr 1fr; background: rgba(42, 37, 31, 0.07);
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: rgba(42, 37, 31, 0.07);
   border-radius: 12px; padding: 4px; gap: 4px;
 }
 .seg button {
@@ -193,8 +197,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--green); outline
   .rooms { top: calc(66px + var(--safe-t)); }
   .rooms button { font-size: 13px; min-height: 32px; padding: 0 13px; }
   .card { top: calc(110px + var(--safe-t)); bottom: auto; animation-name: fade-x; }
-  .switching { top: calc(176px + var(--safe-t)); }
-  .compare { top: calc(176px + var(--safe-t)); }
+  .switching { top: calc(218px + var(--safe-t)); }
+  .compare { top: calc(218px + var(--safe-t)); }
   .hint { bottom: calc(24px + var(--safe-b)); }
 }
 /* Phones, sideways: a wide view with one slim row of controls along the top. */
@@ -214,16 +218,21 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--green); outline
   .compare { top: 112px; max-height: calc(100vh - 122px); overflow-y: auto; }
   .hint { bottom: calc(14px + var(--safe-b)); }
 }
-/* The compact tile card used on phones: one row, the swatch, name, finish and colour check. */
+/* The compact tile card used on phones: the tiles, name and colour check, then the finishes. */
 @media (max-width: 600px) and (orientation: portrait), (max-height: 500px) and (orientation: landscape) {
-  .card { grid-template-columns: 1fr auto; align-items: center; gap: 8px; padding: 6px 6px 6px 8px; border-radius: 14px; }
-  .tile-info { gap: 8px; grid-template-columns: auto 1fr; }
-  .swatch { width: 36px; height: 18px; }
+  .card { gap: 4px; padding: 4px 6px 6px; border-radius: 14px; }
+  .tile-info { gap: 8px; }
+  .swatches button { min-height: 40px; }
+  .swatches img { width: 44px; height: 22px; }
   .tile-name { font-size: 14px; }
   .tile-meta { display: none; }
-  .tile-info .link { grid-column: 2; justify-self: start; padding: 0; min-height: 24px; font-size: 12px; }
+  .tile-info .link { min-height: 40px; padding: 0 6px; font-size: 12px; }
   .seg { padding: 3px; gap: 3px; border-radius: 10px; }
-  .seg button { min-height: 36px; font-size: 14px; padding: 0 12px; }
+  .seg button { min-height: 36px; font-size: 14px; padding: 0 8px; }
+}
+/* Sideways, everything stays in one row. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .card { width: 620px; grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
 }
 
 .sample-mark {

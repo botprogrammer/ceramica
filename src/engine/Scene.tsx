@@ -65,8 +65,8 @@ export function Scene({ room, tile, finish, assets, quality, pixelRatio, onReady
       <Openings room={room} m={m} />
       <Furniture placements={room.furniture} models={assets.models} onLayout={onLayout} />
       <Marks marks={marks} />
-      <TileFloor room={room} tile={tile} atlas={atlas} finish={finish} quality={quality} />
-      <BounceLight room={room} assets={assets} onReady={onReady} />
+      <TileFloor room={room} tile={tile} atlas={atlas} relief={assets.reliefs.get(tile.id) ?? null} finish={finish} quality={quality} />
+      <BounceLight room={room} tile={tile} gardenView={assets.gardenView} gardenLight={assets.gardenLight} onReady={onReady} />
       <Effects quality={quality} pixelRatio={pixelRatio} />
     </>
   );

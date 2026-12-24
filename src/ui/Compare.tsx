@@ -1,7 +1,6 @@
 // The colour check: the untouched design image beside a live crop of the
 // rendered floor, with their average colours.
 import { useEffect, useRef, useState } from 'react';
-import type { Finish } from '../data/types';
 import { averageColour, hueDifference, NEUTRAL_C, type ColourStats } from './colour';
 
 export type Spot = { x: number; y: number; size: number }; // canvas pixels
@@ -9,7 +8,8 @@ export type CaptureRequest = (canvas: HTMLCanvasElement, spot: Spot | null) => v
 
 type Props = {
   originalUrl: string;
-  finish: Finish;
+  /** The finish's name, for the caption. */
+  finish: string;
   request: (cb: CaptureRequest) => void;
   onClose: () => void;
 };

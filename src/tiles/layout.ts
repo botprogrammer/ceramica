@@ -65,6 +65,23 @@ export function atlasCell(face: number, cols: number) {
   return { col: face % cols, row: Math.floor(face / cols) };
 }
 
+/**
+ * Where a spot on a tile (u, v as from tileAt) falls in a picture laid out like
+ * the atlas: 0..1 across, 0..1 up. Each face is upright, so the tile's long side
+ * runs along the face's height, and a turned tile reads its face from the other
+ * end. Colour, heights and roughness all go through here, so they always line up.
+ * GLSL twin: atlasUv() in engine/tileMaterial.ts.
+ */
+export function atlasUv(u: number, v: number, face: number, turned: boolean, cols: number, rows: number) {
+  const inFace = (n: number, inset: number) => inset + (1 - 2 * inset) * Math.min(1, Math.max(0, n));
+  const across = inFace(turned ? 1 - v : v, FACE_INSET[0]);
+  const up = inFace(turned ? 1 - u : u, FACE_INSET[1]);
+  const { col, row } = atlasCell(face, cols);
+  return { s: (col + across) / cols, t: 1 - (row + 1 - up) / rows };
+}
+/** Stay this far inside a face (part of its width, height), so its neighbour in the atlas never shows. */
+export const FACE_INSET = [1.5 / 1024, 1.5 / 2048] as const;
+
 /** How many whole and cut tiles cover a width: e.g. 5.4 m of 1.2 m tiles, centred. */
 export function cutsAcross(width: number, size: number, origin: number, start: number) {
   const first = Math.floor((start - origin) / size);

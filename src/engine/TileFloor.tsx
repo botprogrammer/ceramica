@@ -1,35 +1,52 @@
-// The tiled floor, with a real mirror image of the room for glossy tiles.
+// The tiled floor, with a real mirror image of the room for finishes that shine.
 // Switching finish glides over about 0.4 s (at once with "reduce motion").
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import { finishes } from '../data/finishes';
 import type { Finish, Room, Tile } from '../data/types';
 import { reducedMotion } from '../reducedMotion';
 import { tileGrid } from '../tiles/layout';
 import { ease } from '../controls/view';
-import { createTileMaterial } from './tileMaterial';
+import { applyFinish, createTileMaterial, layRelief, layTile, type LookNow, type ReliefMaps } from './tileMaterial';
 import { PlanarReflection } from './PlanarReflection';
-import type { Quality } from './quality';
+import { shadowReads, type Quality } from './quality';
 
-type Props = { room: Room; tile: Tile; atlas: THREE.Texture; finish: Finish; quality: Quality };
+type Props = { room: Room; tile: Tile; atlas: THREE.Texture; relief: ReliefMaps | null; finish: Finish; quality: Quality };
 
-export function TileFloor({ room, tile, atlas, finish, quality }: Props) {
+const GLIDING = ['roughness', 'stoneVariation', 'raisedRoughness', 'mirror', 'softness', 'relief'] as const;
+
+export function TileFloor({ room, tile, atlas, relief, finish, quality }: Props) {
   const { gl, scene, camera, size } = useThree();
   const floor = useRef<THREE.Mesh>(null);
-  const gloss = finish === 'glossy' ? 1 : 0;
-  const shown = useRef(gloss);
+  const shown = useRef<LookNow & { tile: Tile }>({ ...finishes[finish], tile }); // the finish on screen, part-way while it glides
 
-  const { material, uniforms } = useMemo(() => createTileMaterial(atlas, tile, tileGrid(tile, room)), [atlas, tile, room]);
+  const { material, uniforms } = useMemo(() => createTileMaterial(), []);
   const mirror = useMemo(() => new PlanarReflection(0), []);
   useEffect(() => () => material.dispose(), [material]);
   useEffect(() => () => mirror.dispose(), [mirror]);
 
+  // Lay the tile. When it goes away, its pictures leave the graphics memory;
+  // three.js uploads them again if the visitor comes back to it.
+  useLayoutEffect(() => layTile(uniforms, tile, tileGrid(tile, room), atlas), [uniforms, tile, room, atlas]);
+  useLayoutEffect(() => layRelief(uniforms, tile, relief), [uniforms, tile, relief]);
+  useEffect(() => () => atlas.dispose(), [atlas]);
+  useEffect(() => () => {
+    relief?.heights.dispose();
+    relief?.roughness?.dispose();
+  }, [relief]);
+
   useFrame((_, dt) => {
-    shown.current = reducedMotion() ? gloss : ease(shown.current, gloss, dt, 9);
-    if (Math.abs(gloss - shown.current) < 0.002) shown.current = gloss;
-    uniforms.uGloss.value = shown.current;
-    uniforms.uReflOn.value = shown.current;
-    if (shown.current > 0.001 && floor.current) {
+    const now = shown.current, goal = finishes[finish];
+    const atOnce = reducedMotion() || now.tile !== tile; // a new tile arrives in its own finish
+    now.tile = tile;
+    for (const k of GLIDING) {
+      const next = atOnce ? goal[k] : ease(now[k], goal[k], dt, 9);
+      now[k] = Math.abs(goal[k] - next) < 0.002 ? goal[k] : next;
+    }
+    applyFinish(uniforms, now);
+    uniforms.uShadowReads.value = shadowReads(quality);
+    if (now.mirror > 0.001 && floor.current) {
       // The mirror image is drawn smaller than the screen; the glaze blurs it slightly anyway.
       const k = (quality === 'high' ? 0.6 : 0.45) * gl.getPixelRatio();
       mirror.setSize(Math.round(size.width * k), Math.round(size.height * k));

@@ -1,0 +1,53 @@
+// Rules every tile and finish must follow, so a mistake in the data shows here
+// and not on a visitor's floor.
+import { describe, expect, it } from 'vitest';
+import { ASSETS } from './assetManifest';
+import { finishes } from './finishes';
+import { tiles } from './tiles';
+
+const bundled = new Set(ASSETS.map((a) => a.url));
+
+describe.each(tiles)('$name', (tile) => {
+  it('has all its pictures in the app', () => {
+    const urls = [tile.atlas.url, tile.swatchUrl, tile.thumbUrl, tile.relief?.heightUrl, tile.relief?.roughnessUrl];
+    for (const url of urls) if (url) expect(bundled).toContain(url);
+  });
+
+  it('is made in at least one finish, each listed once', () => {
+    expect(tile.finishes.length).toBeGreaterThan(0);
+    expect(new Set(tile.finishes).size).toBe(tile.finishes.length);
+  });
+
+  it('has a relief if one of its finishes needs it, true to scale (about 1 mm or less)', () => {
+    if (tile.finishes.some((f) => finishes[f].relief)) expect(tile.relief).toBeDefined();
+    if (tile.relief) {
+      expect(tile.relief.heightMm).toBeGreaterThan(0);
+      expect(tile.relief.heightMm).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it('has room in its atlas for all its faces', () => {
+    expect(tile.atlas.cols * tile.atlas.rows).toBeGreaterThanOrEqual(tile.atlas.faces);
+  });
+});
+
+describe('finishes', () => {
+  it('Statuario comes in glossy, satin, matt and carving, and opens glossy', () => {
+    expect(tiles[0].finishes).toEqual(['glossy', 'satin', 'matt', 'carving']);
+  });
+
+  it('go from shiny to rough: glossy, satin, matt, textured', () => {
+    const order = [finishes.glossy, finishes.satin, finishes.matt, finishes.textured].map((f) => f.roughness);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+
+  it('carving is as matt as matt, with polished veins', () => {
+    expect(finishes.carving.roughness).toBe(finishes.matt.roughness);
+    expect(finishes.carving.raisedRoughness).toBeLessThan(0.1);
+  });
+
+  it('glossy and matt keep the numbers the owner approved', () => {
+    expect(finishes.glossy).toMatchObject({ roughness: 0.045, stoneVariation: 0, mirror: 1, softness: 0, relief: 0 });
+    expect(finishes.matt).toMatchObject({ roughness: 0.62, stoneVariation: 0.12, mirror: 0, softness: 0, relief: 0 });
+  });
+});

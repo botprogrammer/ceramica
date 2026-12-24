@@ -9,7 +9,35 @@ export type Vec3 = [number, number, number];
 
 /* ------------------------------------------------------------------ tiles */
 
-export type Finish = 'glossy' | 'matt';
+export type Finish = 'glossy' | 'satin' | 'matt' | 'carving' | 'textured';
+
+/** How a finish treats light. Plain numbers, so a change of finish can glide from one to the other. */
+export type FinishLook = {
+  /** The word on the button. */
+  name: string;
+  /** 0 = a perfect mirror, 1 = chalk. */
+  roughness: number;
+  /** How far the light and dark parts of the stone change the roughness. */
+  stoneVariation: number;
+  /** Roughness of the highest parts of the relief: carving's veins are polished. */
+  raisedRoughness: number;
+  /** 1 = reflects the real room, 0 = doesn't (saves drawing the mirror image). */
+  mirror: 0 | 1;
+  /** 1 = the mirror image is blurred into soft shapes, 0 = as sharp as the roughness allows. */
+  softness: 0 | 1;
+  /** 1 = the surface follows the tile's relief, 0 = flat. */
+  relief: 0 | 1;
+};
+
+/** A surface that isn't flat. Its pictures are laid out exactly like the tile's atlas. */
+export type Relief = {
+  /** Grey picture of the heights: black = lowest, white = highest. */
+  heightUrl: string;
+  /** Real height from black to white. Keep it true: about 1 mm or less. */
+  heightMm: number;
+  /** Grey picture of the roughness, for stones that come with one. */
+  roughnessUrl?: string;
+};
 
 export type Tile = {
   id: string;
@@ -20,13 +48,17 @@ export type Tile = {
   groutColor: string;
   /** The finishes this design is made in. The first one is how it opens. */
   finishes: Finish[];
+  /** For the finishes that aren't flat (carving, textured). Downloaded only when one is picked. */
+  relief?: Relief;
   /**
    * The design faces, packed side by side in one image. Each face is upright
    * (portrait), and faces are read left to right, top to bottom.
    */
   atlas: { url: string; faces: number; cols: number; rows: number };
-  /** One face, untouched, for the swatch and the colour check. */
+  /** One face, untouched, for the colour check. */
   swatchUrl: string;
+  /** The same face, tiny, for the button that picks this tile. */
+  thumbUrl: string;
   note: string;
 };
 

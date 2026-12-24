@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { initialPixelRatio } from './quality';
+import { initialPixelRatio, shadowReads } from './quality';
 
 describe('initialPixelRatio', () => {
   it('uses the phone’s full density when the screen is small', () => {
@@ -12,5 +12,13 @@ describe('initialPixelRatio', () => {
   it('never goes below 1 or above 2', () => {
     expect(initialPixelRatio(3840, 2160, 1)).toBe(1);
     expect(initialPixelRatio(390, 844, 3.5)).toBe(2);
+  });
+});
+
+describe('shadowReads', () => {
+  it('draws the tiny shadows with few reads, and none in light mode', () => {
+    expect(shadowReads('high')).toBeGreaterThan(0);
+    expect(shadowReads('high')).toBeLessThanOrEqual(4);
+    expect(shadowReads('low')).toBe(0);
   });
 });
