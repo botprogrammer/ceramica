@@ -20,8 +20,15 @@ Not merged into `main`: waiting for the owner's OK.
 - With no way round, the straight walk could cut a corner. It now stops in front of what is in the way.
 
 ### Checks
+Run on a machine with software graphics (about one frame a second), three browsers at a time, with longer time limits than the project's own.
 - Type check, lint and 80 unit tests pass.
-- Walking passes on phone and tablet sizes, and turning all the way round on laptop. The last laptop checks, screenshots and preview are still to come.
+- Phone and tablet sizes: walking round the furniture, and a tap on furniture doing nothing.
+- Laptop size: the same, plus walking up to walls and furniture, turning all the way round, all three rooms' starting views, and switching rooms.
+- Graphics memory when switching rooms stays flat. At laptop size this test ran out of its 4 minutes before it could compare; it passed in a 700 × 440 window.
+- "You can turn all the way round" failed once here: it checked where the view ended up, which depends on the frame rate. It now measures the turning itself, and passes.
+- **Not run on this final version:** the full set (`npm run check`), as the owner asked for only the needed tests. Before furniture moving was taken out, touch and mouse gestures, keyboard access, the phone layout and the error messages all passed. The colour check, the finish switch and `engine.spec` memory test were not run for Part 4A's final version.
+- Screenshots in `shots/p4a/`: `*-1-glossy` and `*-3-walked` (phone, tablet, laptop) are new, drawn in light mode without a graphics card. The room looks the same as in `shots/p3`. The other phone and sideways pictures are from before furniture moving was taken out, so some hints still mention it.
+- The preview link is updated.
 
 ### Weak points to watch
 - Each piece counts as a box, so a tap on the floor seen between a chair's legs or right beside a plant's leaves does nothing.
