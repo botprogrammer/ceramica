@@ -34,6 +34,11 @@ Each was checked against its source's own licence file (the Khronos `LICENSE.md`
 | Travertine 014 (ambientCG) | Sample tile, textured | Lennart Demes | CC0 1.0 | Yes |
 | Ninomaru Teien HDRI (Poly Haven) | Garden view and its light | Greg Zaal | CC0 1.0 | Yes |
 | Artwork in the picture frame | Art | Made for Ceramica | Ours | Yes |
+| 15 bathroom models: toilet, vanity, basin, basin tap, mirror frame, wall lamp, shower, shower glass, shower shelf, drain, towel rail, folded towels, soap set, teak door, bath mat | Bathroom (soap set and door also in the kitchen) | Made for Ceramica (`scripts/own-models/bathroom.py`) | Ours | Yes |
+| 13 kitchen models: two runs of cabinets, tap, hob, hood, shelf, tall units, spice jars, crockery, chopping boards, utensils, fruit bowl, kettle | Kitchen | Made for Ceramica (`scripts/own-models/kitchen.py`) | Ours | Yes |
+| Teak grain and towel pile textures | On our own models | Made for Ceramica (`scripts/own-models/textures.py`, drawn from numbers) | Ours | Yes |
+
+Our own models are written as Python scripts and built with Blender's Python package, `bpy`. Blender is GPL, but what you make with it is yours, and no part of Blender ships with the app. They are generic designs: no brand, logo or copied product.
 
 **CC BY 4.0** means:
 - keep the credit (author, licence, link);
@@ -57,3 +62,5 @@ All of this is on the Credits page. The Khronos licences exclude logos and trade
 1. Read the source's licence file. Only CC0, CC BY, MIT, OFL or similar licences that allow commercial use are acceptable.
 2. Add it to `scripts/fetch-sources.mjs` (download) and `scripts/build-assets.mjs`, or `scripts/build-tiles.mjs` for a tile (prepare).
 3. Add a line to `src/data/credits.ts` and to the table above, including what we changed.
+
+For a model of our own: write it in `scripts/own-models`, run `make.py` (its first lines say how), then `npm run own-models`, and add it to the table above.

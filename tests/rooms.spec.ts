@@ -84,6 +84,8 @@ test.describe('memory', () => {
     await pickRoom(page, 'Cosy', 'cosy');
     await pickRoom(page, 'Bathroom', 'bathroom');
     await settle(page); // the bathroom's shiny walls take their picture of the room
+    await pickRoom(page, 'Kitchen', 'kitchen');
+    await settle(page);
     await pickRoom(page, 'Spacious', 'spacious');
     await settle(page);
     const snapshot = () => page.evaluate(() => ({ ...window.ceramica?.gpuMemory?.(), quality: document.documentElement.dataset.quality }));
@@ -92,6 +94,8 @@ test.describe('memory', () => {
       await pickRoom(page, 'Grand', 'grand');
       await pickRoom(page, 'Cosy', 'cosy');
       await pickRoom(page, 'Bathroom', 'bathroom');
+      await settle(page);
+      await pickRoom(page, 'Kitchen', 'kitchen');
       await settle(page);
       await pickRoom(page, 'Spacious', 'spacious');
     }

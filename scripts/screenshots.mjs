@@ -6,7 +6,7 @@
 //   data:/blob:; fetch only to 'self') mimics the preview host.
 // - Every request to another origin is blocked and reported.
 // - Phone (upright and sideways), tablet and laptop: every finish from the normal
-//   view and looking down, glossy after moving, then the other room sizes.
+//   view and looking down, glossy after moving, a tiled wall, then the other rooms.
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from '@playwright/test';
@@ -101,8 +101,17 @@ for (const vp of VIEWPORTS.filter((v) => !only || v.name === only)) {
     await page.waitForTimeout(2000);
     await page.screenshot({ path: path.join(OUT, `${vp.name}-4-compare.jpg`), type: 'jpeg', quality: 88 });
   }
-  // The other room sizes, each opened from its address.
-  for (const id of ['cosy', 'grand']) {
+  // Tiles on the living room's wall.
+  await page.goto(`http://localhost:${PORT}/?test`);
+  await page.waitForSelector('html[data-ready="1"]', { timeout: 180000 });
+  await page.getByRole('button', { name: 'Wall', exact: true }).click();
+  await page.getByRole('group', { name: 'Tile' }).getByRole('button', { name: TILES[0][0] }).click();
+  await page.waitForSelector('html[data-wall^="statuario-bianco"]');
+  await page.waitForTimeout(2500);
+  await page.screenshot({ path: path.join(OUT, `${vp.name}-5-wall.jpg`), type: 'jpeg', quality: 88 });
+
+  // The other rooms, each opened from its address.
+  for (const id of ['cosy', 'grand', 'bathroom', 'kitchen']) {
     await page.goto(`http://localhost:${PORT}/?test&room=${id}`);
     await page.waitForSelector(`html[data-ready="1"][data-room="${id}"]`, { timeout: 180000 });
     await page.waitForTimeout(2500);

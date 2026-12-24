@@ -12,12 +12,12 @@ export const credits: Credit[] = [
   { what: 'Glam Velvet Sofa', usedAs: 'Sofa', author: '© 2021 Wayfair, LLC (Eric Chadwick)', licence: 'CC BY 4.0', source: KH + 'GlamVelvetSofa', changes: 'Champagne variant kept; fabric recoloured deep green; feet recoloured brass. ' + WEBP },
   { what: 'Sheen Chair', usedAs: 'Armchair', author: '© 2020 Wayfair, LLC (Eric Chadwick)', licence: 'CC0 1.0', source: KH + 'SheenChair', changes: 'Mango Velvet variant recoloured caramel, its colour map removed; label removed. ' + WEBP },
   { what: 'Diffuse Transmission Plant', usedAs: 'Corner plant', author: '© 2024 Darmstadt Graphics Group GmbH (Eric Chadwick); original plant by Rico Cilliers, public domain', licence: 'CC BY 4.0', source: KH + 'DiffuseTransmissionPlant', changes: 'Butterfly and fireflies removed; soil simplified. ' + WEBP },
-  { what: 'Glass Vase with Flowers', usedAs: 'Flowers on the coffee table', author: 'Eric Chadwick (vase), Rico Cilliers (flowers), public domain', licence: 'CC0 1.0', source: KH + 'GlassVaseFlowers', changes: 'Glass drawn without refraction. ' + WEBP },
+  { what: 'Glass Vase with Flowers', usedAs: 'Flowers', author: 'Eric Chadwick (vase), Rico Cilliers (flowers), public domain', licence: 'CC0 1.0', source: KH + 'GlassVaseFlowers', changes: 'Glass drawn without refraction. ' + WEBP },
   { what: 'Modern Wooden Cabinet', usedAs: 'Teak console', author: 'Patrik Pangerl, Poly Haven', licence: 'CC0 1.0', source: PH + 'modern_wooden_cabinet', changes: WEBP },
   { what: 'Modern Coffee Table 01', usedAs: 'Coffee table', author: 'Amin, Poly Haven', licence: 'CC0 1.0', source: PH + 'modern_coffee_table_01', changes: WEBP },
   { what: 'Side Table Tall 01', usedAs: 'Side table', author: 'James Ray Cock, Poly Haven', licence: 'CC0 1.0', source: PH + 'side_table_tall_01', changes: WEBP },
   { what: 'Brass Vase 01', usedAs: 'Tall brass vase', author: 'Rico Cilliers, Poly Haven', licence: 'CC0 1.0', source: PH + 'brass_vase_01', changes: WEBP },
-  { what: 'Brass Pot 01', usedAs: 'Brass pot', author: 'Rico Cilliers, Poly Haven', licence: 'CC0 1.0', source: PH + 'brass_pot_01', changes: 'Shown smaller. ' + WEBP },
+  { what: 'Brass Pot 01', usedAs: 'Brass pot (also in the kitchen)', author: 'Rico Cilliers, Poly Haven', licence: 'CC0 1.0', source: PH + 'brass_pot_01', changes: 'Shown smaller. ' + WEBP },
   { what: 'Brass Diya Lantern', usedAs: 'Lantern on the side table', author: 'Bhargav Kubal, Poly Haven', licence: 'CC0 1.0', source: PH + 'brass_diya_lantern', changes: WEBP },
   { what: 'Carved Wooden Elephant', usedAs: 'Elephant on the console', author: 'Greg Zaal, Poly Haven', licence: 'CC0 1.0', source: PH + 'carved_wooden_elephant', changes: 'Shown larger. ' + WEBP },
   { what: 'Ceramic Vase 02', usedAs: 'Cream vase', author: 'James Ray Cock, Poly Haven', licence: 'CC0 1.0', source: PH + 'ceramic_vase_02', changes: WEBP },
@@ -27,14 +27,18 @@ export const credits: Credit[] = [
   { what: 'Mid Century Lounge Chair', usedAs: 'Lounge chair (Grand)', author: 'Kuutti Siitonen, Poly Haven', licence: 'CC0 1.0', source: PH + 'mid_century_lounge_chair', changes: WEBP },
   { what: 'Round Wooden Table 02', usedAs: 'Breakfast table (Grand)', author: 'Ulan Cabanilla, Poly Haven', licence: 'CC0 1.0', source: PH + 'round_wooden_table_02', changes: WEBP },
   { what: 'Dining Chair 02', usedAs: 'Breakfast chairs (Grand)', author: 'James Ray Cock, Poly Haven', licence: 'CC0 1.0', source: PH + 'dining_chair_02', changes: WEBP },
-  { what: 'Potted Plant 02', usedAs: 'Terracotta plant (Spacious, Grand)', author: 'Rico Cilliers, Poly Haven', licence: 'CC0 1.0', source: PH + 'potted_plant_02', changes: WEBP },
-  { what: 'Brass Vase 02', usedAs: 'Brass jug (Grand)', author: 'Rico Cilliers, Poly Haven', licence: 'CC0 1.0', source: PH + 'brass_vase_02', changes: WEBP },
+  { what: 'Potted Plant 02', usedAs: 'Terracotta plant (Spacious, Grand, kitchen)', author: 'Rico Cilliers, Poly Haven', licence: 'CC0 1.0', source: PH + 'potted_plant_02', changes: WEBP },
+  { what: 'Brass Vase 02', usedAs: 'Brass jug (Grand, kitchen)', author: 'Rico Cilliers, Poly Haven', licence: 'CC0 1.0', source: PH + 'brass_vase_02', changes: WEBP },
   { what: 'Ceramic Vase 03', usedAs: 'Marble vase (Grand)', author: 'James Ray Cock, Poly Haven', licence: 'CC0 1.0', source: PH + 'ceramic_vase_03', changes: WEBP },
-  { what: 'Side Table 01', usedAs: 'Low table (Grand)', author: 'James Ray Cock, Poly Haven', licence: 'CC0 1.0', source: PH + 'side_table_01', changes: WEBP },
-  { what: 'Marble 019', usedAs: 'Sample floor tile (six faces cut from one scan)', author: 'Lennart Demes, ambientCG', licence: 'CC0 1.0', source: 'https://ambientcg.com/view?id=Marble019', changes: 'Cut into six 600 × 1200 mm faces and converted to WebP. Colour not changed. Raised veins for the carving finish traced from it.' },
-  { what: 'Travertine 014', usedAs: 'Sample floor tile (two faces cut from one scan)', author: 'Lennart Demes, ambientCG', licence: 'CC0 1.0', source: 'https://ambientcg.com/view?id=Travertine014', changes: 'Cut into two 600 × 1200 mm faces and converted to WebP. Colour and heights not changed; made rougher.' },
+  { what: 'Side Table 01', usedAs: 'Low table (Grand, bathroom)', author: 'James Ray Cock, Poly Haven', licence: 'CC0 1.0', source: PH + 'side_table_01', changes: WEBP },
+  { what: 'Marble 019', usedAs: 'Sample tile (six faces cut from one scan)', author: 'Lennart Demes, ambientCG', licence: 'CC0 1.0', source: 'https://ambientcg.com/view?id=Marble019', changes: 'Cut into six 600 × 1200 mm faces and converted to WebP. Colour not changed. Raised veins for the carving finish traced from it.' },
+  { what: 'Travertine 014', usedAs: 'Sample tile (two faces cut from one scan)', author: 'Lennart Demes, ambientCG', licence: 'CC0 1.0', source: 'https://ambientcg.com/view?id=Travertine014', changes: 'Cut into two 600 × 1200 mm faces and converted to WebP. Colour and heights not changed; made rougher.' },
   { what: 'Ninomaru Teien HDRI', usedAs: 'Garden outside the window and its light', author: 'Greg Zaal, Poly Haven', licence: 'CC0 1.0', source: PH + 'ninomaru_teien', changes: 'HDR halved to 512 × 256 for light; tonemapped image resized to 2048 px for the view.' },
 ];
+
+/** What we made ourselves, in `scripts/own-models`: no licence to follow, listed so that nothing on screen goes unexplained. */
+export const ours =
+  'The bathroom and kitchen fittings (cabinets, sinks, taps, toilet, shower, mirror, lamp, hob, hood, oven, shelves, towels, door and the small things on the counters), the teak and towel textures on them, and the artwork in the picture frame were made for Ceramica.';
 
 /** Code and fonts shipped in the app. Full licence texts: licences/third-party.txt in the build. */
 export const software: { name: string; licence: string; url: string }[] = [

@@ -46,7 +46,8 @@ npm run shots -- mylabel   # phone, tablet and laptop pictures in shots/mylabel/
 | `src/ui` | The interface: tile card, colour check, credits, messages. |
 | `tests` | Browser tests (Playwright). Unit tests sit next to the code as `*.test.ts`. |
 | `scripts` | Asset preparation, licence list, test server, screenshots. |
-| `public/assets` | Models, tile pictures and the garden view, prepared by `npm run assets`. Fonts come from the Fontsource packages and are bundled by the build. |
+| `scripts/own-models` | Python scripts that build our own bathroom and kitchen models. Only needed to change one of them. |
+| `public/assets` | Models, tile pictures and the garden view, prepared by `npm run assets` and `npm run own-models`. Fonts come from the Fontsource packages and are bundled by the build. |
 
 ## Put it online with Vercel
 
