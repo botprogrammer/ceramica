@@ -33,8 +33,8 @@ On a machine without a graphics card, three browsers at a time, with longer time
 - Type check, lint and 103 unit tests pass.
 - **Glossy and Matt against the version before this part:** normal view and looking down, 1000 × 640, in light mode and in high mode: the floor is identical, pixel for pixel. In high mode one single pixel, on a cushion's edge, differs in some runs and not in others.
 - **Colour check:** Statuario reads neutral and Travertine shows no colour cast, at phone, tablet and laptop size.
-- **Phone and tablet:** opening the room, credits, every finish, downloads only when picked, button names, layout upright and sideways, room switching and tapping to walk all pass. On the phone, error messages and touch gestures pass too.
-- **Laptop:** the same, plus relief turning with a turned tile, keyboard, walls and furniture, and error messages.
+- **Phone and tablet:** opening the room, credits, every finish, downloads only when picked, button names, room switching and tapping to walk all pass. Layout upright and sideways, error messages and touch gestures were tested at phone size only, and pass.
+- **Laptop:** the same as phone and tablet, plus relief turning with a turned tile, keyboard, walls and furniture, and error messages.
 - **Graphics memory** stays flat when changing finishes, tiles and rooms, tested in a 700 × 440 window. At full laptop size both memory tests ran out of time here (4 and 15 minutes) before they could compare.
 - The phone test "every finish looks different" failed once at density 1, where Carving fades more (0.28 against a limit of 0.3). At density 2, which the project itself uses, it passes (0.45). The limit was not changed.
 - **Not checked:** frame rate, real phones and tablets, and the full `npm run check`. The updated `scripts/screenshots.mjs` was not run, as it needs Chrome and a graphics card.
