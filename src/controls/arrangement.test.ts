@@ -83,6 +83,24 @@ describe('arrangement', () => {
     expect(a.getStatus().anyMoved).toBe(false);
   });
 
+  it('counts a full circle as not turned, and turns back the short way', () => {
+    // On open floor, so turning never nudges it.
+    const a = new Arrangement({ ...room, openings: [], furniture: [{ id: 'table', model: 'coffee-table', at: [0, 0, 0], turn: 90 }] });
+    a.setShapes(new Map([['table', table]]));
+    a.viewer = { x: 2, z: 2, yaw: 0 };
+    for (let i = 0; i < 24; i++) expect(a.turn('table', 1)).toBe(true);
+    expect(a.isHome('table')).toBe(true);
+    const circle = a.pose('table')!.turn;
+    a.turn('table', -1);
+    expect(a.isHome('table')).toBe(false);
+    a.reset('table');
+    expect(a.pose('table')!.turn).toBeCloseTo(circle, 5); // 15° on, not 345° back
+    a.turn('table', 1);
+    a.resetAll();
+    expect(a.pose('table')!.turn).toBeCloseTo(circle, 5);
+    expect(a.getStatus().anyMoved).toBe(false);
+  });
+
   it('puts a piece back as near as it fits when its place is taken', () => {
     const a = make();
     a.moveTo('table', -1, 0.5);

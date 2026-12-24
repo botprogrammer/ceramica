@@ -76,3 +76,18 @@ Upright phones see little across, so each room has its own portrait camera, furt
 
 ## GitHub checks run only by hand
 The owner switched off the automatic checks on every push. The workflow file stays, and runs when started from the Actions tab (CI, then Run workflow). While a part is being built, only the type check, the unit tests and the browser tests for what changed are run; the full set (`npm run check`) runs once, at the end of the part.
+
+## Walking: tap the floor, along a route round the furniture
+The old walking area is gone; the whole floor is open. A tap finds a route over 10 cm squares (`controls/path.ts`) and the camera follows it exactly, so it never cuts through a corner. If furniture is moved or put back onto the route, a new one is found from where you are; if it lands where you stand, the walk ends and you step out of its way. If there is no way round, you walk straight until something is in the way.
+A walk starts from where the eye is now, not from where it was still gliding to, so the view never jumps.
+
+## Furniture: tap to select, then drag
+Only the selected piece can be dragged, so looking around never moves furniture by accident. A tap away only lets go; the next tap walks.
+- Pieces stop at walls, curtains, sills, other pieces and the visitor. A turn that won't fit is refused with a short note.
+- Turns are 15° a press. A full circle counts as not turned, and Reset turns a piece back the short way.
+- A piece grabbed above 0.7 m (a vase on the console) is held by the point straight below. Near eye level, a tiny finger movement would otherwise send it across the room.
+- Hiding the buttons with the eye also lets go of the selected piece, so the clean view has no outline in it.
+- After Esc, Reset or Reset room, keyboard focus stays on the furniture bar or returns to "Move furniture".
+
+## Checking without a graphics card
+Part 4A was finished on a cloud machine with software graphics (about one frame a second). Behaviour was checked there with the same browser tests, given longer time limits. Frame rate and the look were not judged there, and no quality setting was changed to suit it.

@@ -13,7 +13,7 @@ import { reducedMotion } from '../reducedMotion';
 import { exposeForTests } from '../testHooks';
 import type { Arrangement } from './arrangement';
 import { isFree, pushOut, slide, type Point } from './collision';
-import { findPath, pointAlong, routeLength } from './path';
+import { findPath, pointAlong, routeClear, routeLength, straightUntilBlocked } from './path';
 import { anglesBetween, dragLook, ease, lookDirection, stepFrom, verticalFov, type Limits } from './view';
 
 export const BODY = 0.3; // metres: how close the viewer may come to walls and furniture
@@ -100,11 +100,12 @@ export function CameraRig({ room, arrangement, steer, marks }: Props) {
       goal.current.pitch = next.pitch;
     };
     const walkTo = (to: Point) => {
-      const g = goal.current;
-      const from = { x: g.x, z: g.z };
+      stopWalking();
+      // From where the eye is now, not where it was still gliding to, so the view never jumps.
+      const from = { x: shown.current.x, z: shown.current.z };
       const boxes = arrangement.footprints();
       // No way round (a closed-off corner): go as far as a straight walk gets.
-      const route = findPath(from, to, BODY, walls, boxes) ?? [slide(from, to, BODY, walls, boxes)];
+      const route = findPath(from, to, BODY, walls, boxes) ?? [straightUntilBlocked(from, to, BODY, walls, boxes)];
       const length = routeLength(from, route);
       if (length < 0.05) return;
       // Short walks at a stroll, long ones a little quicker, so none takes much more than 2 s.
@@ -155,6 +156,22 @@ export function CameraRig({ room, arrangement, steer, marks }: Props) {
     if (turn) g.yaw += turn * TURN_SPEED * dt;
     if (fwd || side) steer.current?.move(side * WALK_SPEED * dt, -fwd * WALK_SPEED * dt);
 
+    // Furniture was moved or put back: step out of its way if you stand there,
+    // or find a new way round if it now stands on the route you are walking.
+    if (arrangement.version !== seen.current) {
+      seen.current = arrangement.version;
+      const { walls } = arrangement;
+      const boxes = arrangement.footprints();
+      const w = walk.current;
+      if (!isFree(g, BODY, walls, boxes)) {
+        walk.current = null;
+        const p = pushOut(g, BODY, walls, boxes);
+        g.x = p.x; g.z = p.z;
+      } else if (w && !routeClear(w.from, w.route, BODY, walls, boxes)) {
+        steer.current?.walkTo(w.route[w.route.length - 1]);
+      }
+    }
+
     // Walking to a tapped spot: exactly along the route (which is clear of everything),
     // setting off and slowing down smoothly, rather than easing after it and cutting corners.
     const w = walk.current;
@@ -168,15 +185,6 @@ export function CameraRig({ room, arrangement, steer, marks }: Props) {
       if (t >= 1) walk.current = null;
     }
 
-    // Furniture was moved or put back where you stand: step out of its way.
-    if (arrangement.version !== seen.current) {
-      seen.current = arrangement.version;
-      const boxes = arrangement.footprints();
-      if (!isFree(g, BODY, arrangement.walls, boxes)) {
-        const p = pushOut(g, BODY, arrangement.walls, boxes);
-        g.x = p.x; g.z = p.z;
-      }
-    }
     arrangement.viewer = { x: g.x, z: g.z, yaw: g.yaw };
 
     const rate = reducedMotion() ? Infinity : GLIDE;

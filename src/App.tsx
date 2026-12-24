@@ -113,6 +113,11 @@ export function App() {
   const onContextLost = useCallback(() => setProblem('lost-graphics'), []);
   const closeCompare = useCallback(() => setCompareOpen(false), []);
   const closeCredits = useCallback(() => { location.hash = ''; }, []);
+  // A clean view shows only the room, so hiding the buttons also lets go of any selected piece.
+  const onHide = (hide: boolean) => {
+    if (hide) arrangement.select(null);
+    setHidden(hide);
+  };
   const retry = () => {
     setProblem(null);
     setAttempt((n) => n + 1);
@@ -159,7 +164,7 @@ export function App() {
           </p>
         )}
       </div>
-      <Corner hidden={hidden} onHide={setHidden} />
+      <Corner hidden={hidden} onHide={onHide} />
 
       <Loader progress={progress} done={ready} />
       {problem && <Problem kind={problem} onRetry={retry} overlay />}

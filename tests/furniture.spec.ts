@@ -155,6 +155,42 @@ test.describe('keyboard', () => {
     await expect(bar(page).getByText('Side table')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(bar(page).getByText('Side table')).toHaveCount(0);
+    await expect(enter).toBeFocused(); // carry on from where you were
+
+    // Hiding the buttons lets go too, so the clean view has no outline in it.
+    await page.keyboard.press('Enter');
+    await expect(bar(page).getByText('Sofa')).toBeVisible();
+    const eye = page.getByRole('button', { name: 'Hide buttons' });
+    await eye.click();
+    await eye.click();
+    await expect(bar(page).getByText('Sofa')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Reset room' })).toBeVisible(); // the sofa stays where it was put
+  });
+
+  test('putting the room back while you walk never walks you into a piece', async ({ page }) => {
+    await openRoom(page);
+    await page.getByRole('button', { name: 'Move furniture' }).focus();
+    await page.keyboard.press('Enter');
+    for (let i = 0; i < 12 && !(await bar(page).getByText('Armchair').isVisible()); i++) await page.getByRole('button', { name: 'Next piece' }).click();
+    const home = (await piece(page, 'armchair')).pose!;
+    // Move the armchair well away, by the arrow keys, sent all at once.
+    await page.evaluate(() => {
+      const button = document.querySelector('.furniture button')!;
+      for (let i = 0; i < 40; i++) button.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+    });
+    const now = (await piece(page, 'armchair')).pose!;
+    expect(Math.hypot(now.x - home.x, now.z - home.z)).toBeGreaterThan(1);
+    // Walk to where it stood, and put the room back as the walk sets off.
+    await page.evaluate((p) => {
+      window.ceramica?.walkTo?.(p);
+      document.querySelector<HTMLButtonElement>('.reset-room')!.click();
+    }, { x: home.x, z: home.z });
+    const feet = (await pieces(page)).map((p) => p.foot as Footprint);
+    for (let i = 0; i < 12; i++) {
+      expect(isFree(await view(page), 0.29, walls, feet)).toBe(true);
+      await page.waitForTimeout(300);
+    }
+    expect((await pieces(page)).every((p) => p.home)).toBe(true);
   });
 });
 

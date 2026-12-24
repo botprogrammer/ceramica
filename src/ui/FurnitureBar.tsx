@@ -44,6 +44,11 @@ const Icon = ({ d }: { d: string }) => (
 const TURN_LEFT = 'M9 5H4v5M4.6 9.5A8 8 0 1 1 6 17';
 const TURN_RIGHT = 'M15 5h5v5M19.4 9.5A8 8 0 1 0 18 17';
 
+/** Puts focus on the bar's first button that shows (phones hide ‹ ›). */
+function focusFirst(bar: HTMLElement | null) {
+  [...(bar?.querySelectorAll('button') ?? [])].find((b) => b.offsetParent !== null)?.focus();
+}
+
 export function FurnitureBar({ arrangement }: { arrangement: Arrangement }) {
   const status = useSyncExternalStore(arrangement.subscribe, arrangement.getStatus);
   const { selected, label, selectedMoved, anyMoved } = status;
@@ -61,18 +66,21 @@ export function FurnitureBar({ arrangement }: { arrangement: Arrangement }) {
     return () => clearTimeout(t);
   }, [note]);
 
-  // Esc lets go of the selected piece, wherever focus is.
+  // Esc lets go of the selected piece, wherever focus is. (If it was on the bar, it goes back to "Move furniture".)
   useEffect(() => {
     if (!selected) return;
-    const onKey = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape') arrangement.select(null); };
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (bar.current?.contains(document.activeElement)) enter.current?.focus();
+      arrangement.select(null);
+    };
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
   }, [selected, arrangement]);
 
-  // Selected from the keyboard: put focus on the bar's first button that shows (phones hide ‹ ›).
+  // Selected from the keyboard: put focus on the bar.
   useEffect(() => {
-    const first = [...(bar.current?.querySelectorAll('button') ?? [])].find((b) => b.offsetParent !== null);
-    if (selected && fromKeyboard.current) first?.focus();
+    if (selected && fromKeyboard.current) focusFirst(bar.current);
     fromKeyboard.current = false;
   }, [selected]);
 
@@ -89,6 +97,19 @@ export function FurnitureBar({ arrangement }: { arrangement: Arrangement }) {
     e.preventDefault();
     e.stopPropagation(); // the arrows move the piece here, not the view
     arrangement.moveBy(selected, step[0], step[1]);
+  };
+
+  // The reset buttons go grey or away once used. Keyboard users keep their place: on the bar, or "Move furniture".
+  const reset = (e: MouseEvent) => {
+    if (!selected) return;
+    if (!arrangement.reset(selected)) setNote({ id: selected, text: 'Something is in its place' });
+    else if (e.detail === 0) focusFirst(bar.current);
+  };
+  const resetRoom = (e: MouseEvent) => {
+    arrangement.resetAll();
+    if (e.detail !== 0) return;
+    if (selected) focusFirst(bar.current);
+    else enter.current?.focus();
   };
 
   const done = (e: MouseEvent) => {
@@ -123,17 +144,11 @@ export function FurnitureBar({ arrangement }: { arrangement: Arrangement }) {
               <button className="ink round-ink" aria-label={`Turn the ${label.toLowerCase()} right`} title="Turn right" {...turnRight}>
                 <Icon d={TURN_RIGHT} />
               </button>
-              <button
-                className="ink"
-                disabled={!selectedMoved}
-                onClick={() => { if (!arrangement.reset(selected)) setNote({ id: selected, text: 'Something is in its place' }); }}
-              >
-                Reset
-              </button>
+              <button className="ink" disabled={!selectedMoved} onClick={reset}>Reset</button>
               <button className="ink done" onClick={done}>Done</button>
             </>
           )}
-          {anyMoved && <button className="ink reset-room" onClick={() => arrangement.resetAll()}>Reset room</button>}
+          {anyMoved && <button className="ink reset-room" onClick={resetRoom}>Reset room</button>}
         </div>
       )}
     </>

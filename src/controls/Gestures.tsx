@@ -18,6 +18,9 @@ import { along, pick, rayToLevel, type Pick, type Ray, type Vec } from './pick';
 const TAP_PX = 8; // a press that moves less than this is a tap
 const TAP_MS = 600; // ... and is let go within this time
 const FARTHEST_GRAB = 20; // metres: a drag towards the horizon goes no further
+// Metres. A piece grabbed higher than this (a vase on the console, near eye level) is held by the
+// point straight below: sliding it at eye level would send it across the room for a tiny movement.
+const HIGHEST_GRAB = 0.7;
 
 type Props = { arrangement: Arrangement; steer: RefObject<Steering | null>; marks: Marks };
 
@@ -53,21 +56,24 @@ export function Gestures({ arrangement, steer, marks }: Props) {
     let mode: 'look' | 'move' | 'piece' | null = null;
     // The press that may turn out to be a tap: where and when it began, and whether it has moved too far.
     let press: { x: number; y: number; time: number; button: number; still: boolean } | null = null;
-    // Dragging a piece: the height it was grabbed at, and the offset from that point to its origin.
-    let grab: { id: string; y: number; dx: number; dz: number } | null = null;
+    // Dragging a piece: the height it is held at, the offset from that point to its origin (metres),
+    // and from the finger to that point (pixels; zero unless it was grabbed above HIGHEST_GRAB).
+    let grab: { id: string; y: number; dx: number; dz: number; px: number; py: number } | null = null;
     let spread = 0;
     let mid = { x: 0, y: 0 };
     const metresPerPx = () => 3 / Math.min(live.current.width, live.current.height);
 
-    const startGrab = (id: string, at: Vec) => {
+    const startGrab = (id: string, at: Vec, clientX: number, clientY: number) => {
       const pose = arrangement.pose(id);
       if (!pose) return false;
-      grab = { id, y: at.y, dx: pose.x - at.x, dz: pose.z - at.z };
+      const y = Math.min(at.y, HIGHEST_GRAB);
+      const held = onScreen(at.x, y, at.z);
+      grab = { id, y, dx: pose.x - at.x, dz: pose.z - at.z, px: held.x - clientX, py: held.y - clientY };
       return true;
     };
     const dragPiece = (clientX: number, clientY: number) => {
       if (!grab) return;
-      const ray = rayAt(clientX, clientY);
+      const ray = rayAt(clientX + grab.px, clientY + grab.py);
       const t = rayToLevel(ray, grab.y);
       if (t === null || t > FARTHEST_GRAB) return;
       const p = along(ray, t);
@@ -120,7 +126,7 @@ export function Gestures({ arrangement, steer, marks }: Props) {
       // Pressing on the selected piece picks it up; anywhere else looks around.
       const sel = arrangement.selected;
       const hit = sel ? pickAt(e.clientX, e.clientY) : null;
-      mode = sel && hit?.kind === 'piece' && hit.id === sel && startGrab(sel, hit.at) ? 'piece' : 'look';
+      mode = sel && hit?.kind === 'piece' && hit.id === sel && startGrab(sel, hit.at, e.clientX, e.clientY) ? 'piece' : 'look';
       if (mode === 'piece') el.style.cursor = 'grabbing';
     };
 

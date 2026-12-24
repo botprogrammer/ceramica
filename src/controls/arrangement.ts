@@ -45,7 +45,12 @@ export function footprintOf(shape: Shape, pose: Pose): Footprint {
   };
 }
 
-const same = (a: Pose, b: Pose) => Math.abs(a.x - b.x) < 1e-4 && Math.abs(a.z - b.z) < 1e-4 && Math.abs(a.turn - b.turn) < 1e-4;
+const FULL_TURN = 2 * Math.PI;
+/** `turn`, plus or minus whole turns, as close as possible to `now`: so a piece turns back the short way. */
+const nearestTurn = (turn: number, now: number) => turn + FULL_TURN * Math.round((now - turn) / FULL_TURN);
+
+/** The same place, facing the same way (a full circle counts as not turned). */
+const same = (a: Pose, b: Pose) => Math.abs(a.x - b.x) < 1e-4 && Math.abs(a.z - b.z) < 1e-4 && Math.abs(a.turn - nearestTurn(b.turn, a.turn)) < 1e-4;
 
 export class Arrangement {
   readonly walls: Bounds;
@@ -205,8 +210,9 @@ export class Arrangement {
 
   /** Puts a piece back where the room had it, or as near as it fits if something now stands there. */
   reset(id: string): boolean {
-    const home = this.start.get(id), shape = this.shapes.get(id);
-    if (!home || !shape) return false;
+    const start = this.start.get(id), pose = this.poses.get(id), shape = this.shapes.get(id);
+    if (!start || !pose || !shape) return false;
+    const home = { ...start, turn: nearestTurn(start.turn, pose.turn) };
     const f = footprintOf(shape, home);
     const got = nearestFit(f, this.around(id, true), 1.0);
     if (!got) return false;
@@ -216,7 +222,9 @@ export class Arrangement {
 
   /** Every piece back where the room had it. (The camera then steps out of the way if it must.) */
   resetAll() {
-    for (const [id, pose] of this.start) this.poses.set(id, pose);
+    for (const [id, start] of this.start) {
+      this.poses.set(id, { ...start, turn: nearestTurn(start.turn, this.poses.get(id)?.turn ?? start.turn) });
+    }
     this.version++;
     this.changed();
   }

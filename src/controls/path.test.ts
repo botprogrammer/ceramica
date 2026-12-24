@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isFree, type Bounds, type Footprint, type Point } from './collision';
-import { clearLine, findPath, pointAlong, routeLength } from './path';
+import { clearLine, findPath, pointAlong, routeClear, routeLength, straightUntilBlocked } from './path';
 
 const walls: Bounds = { x0: -3.75, x1: 3.75, z0: -3, z1: 3 };
 const r = 0.3;
@@ -44,6 +44,17 @@ describe('walking routes', () => {
     const inside = { x: -3.2, z: -2.4 };
     expect(isFree(inside, r, walls, [a, b])).toBe(true);
     expect(findPath({ x: 0, z: 2 }, inside, r, walls, [a, b])).toBeNull();
+    // So walk straight towards it and stop in front of what is in the way.
+    const from = { x: 0, z: 2 };
+    const stop = straightUntilBlocked(from, inside, r, walls, [a, b]);
+    expect(clearLine(from, stop, r, walls, [a, b])).toBe(true);
+    expect(routeLength(from, [stop])).toBeGreaterThan(3);
+  });
+
+  it('notices when a piece has been put down on the route', () => {
+    const from = { x: -2, z: 2 }, route = [{ x: 2, z: 2 }, { x: 2, z: -2 }];
+    expect(routeClear(from, route, r, walls, [sofa])).toBe(true);
+    expect(routeClear(from, route, r, walls, [sofa, { ...sofa, x: 2, z: -1 }])).toBe(false);
   });
 });
 

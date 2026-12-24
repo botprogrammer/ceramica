@@ -90,6 +90,23 @@ export function findPath(from: Point, to: Point, r: number, walls: Bounds, boxes
   return route;
 }
 
+/** The furthest point of the straight line from `from` to `to` that can be reached before something blocks it. */
+export function straightUntilBlocked(from: Point, to: Point, r: number, walls: Bounds, boxes: Footprint[]): Point {
+  const n = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.z - from.z) / (CELL / 2)));
+  let at = from;
+  for (let i = 1; i <= n; i++) {
+    const p = { x: from.x + ((to.x - from.x) * i) / n, z: from.z + ((to.z - from.z) * i) / n };
+    if (!isFree(p, r, walls, boxes)) break;
+    at = p;
+  }
+  return at;
+}
+
+/** Is every stretch of a route walked from `from` clear? (Furniture may have moved since it was found.) */
+export function routeClear(from: Point, route: Point[], r: number, walls: Bounds, boxes: Footprint[]): boolean {
+  return route.every((p, i) => clearLine(i ? route[i - 1] : from, p, r, walls, boxes));
+}
+
 /** Length of a route walked from `from`. */
 export function routeLength(from: Point, route: Point[]): number {
   let at = from, d = 0;
