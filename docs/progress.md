@@ -8,7 +8,7 @@ Not merged into `main`: the full set (`npm run check`) and the frame rate still 
 
 ### What works
 - **Options** on the tile card opens Size, Pattern and Grout, one at a time, and closes again. "Compare colour" is in there now. On a phone the folded card is as tall as before (it ends at 24% of the screen); open, it ends at 35%.
-- **Pattern:** straight or half offset. The shader and `src/tiles/layout.ts` give the same tile for 120 spots in the room, for a long and a square tile, in both patterns (compared on the graphics chip).
+- **Pattern:** straight or half offset. The shader and `src/tiles/layout.ts` give the same tile for 120 spots in the room, for a long and a square tile, in both patterns (a browser test runs the real shader code and compares).
 - **Grout:** White, Ivory, Warm grey, Cement grey, Taupe and Charcoal. Taupe was added to the planned five because Travertine already had it.
 - **Size:** both sample tiles are made in one size, so they show it as text. A photo offers eight common sizes.
 - **Your own tile:** "+ Photo" on the card, choose a photo, drag four corners (with a magnifier, or the arrow keys), pick a size, lay it. Glossy, satin and matt. "+ Photo" again adjusts the same photo or takes another.
@@ -20,7 +20,8 @@ Not merged into `main`: the full set (`npm run check`) and the frame rate still 
 4. The tip sits under the "Choose a photo" button. That button is on the photo screen, one tap after "+ Photo", because a line of text on the folded card would have made it taller.
 
 ### Measured
-- First view, straight layout and today's grout: every pixel of the room is the same as in the approved 4B-1 build, in light and in high mode (Glossy, Matt, Travertine).
+- First view, straight layout and today's grout: every pixel of the room is the same as in the approved 4B-1 build. Checked on the final build at phone width (Glossy, Matt, light mode), and after the first of the two commits also with Travertine and in high mode.
+- On tablet and laptop the card is 520 pixels wide instead of 420, so three tile pictures, "+ Photo" and the size fit on one line. It is no taller, but hides a little more floor.
 - Shape estimate on made-up photos with corners a few pixels off: under 1% miss by more than 10% (3% for photos zoomed in twice). See `docs/decisions.md`.
 - Straightening takes 0.04 to 0.3 seconds here in Node, at most 1000 to 2048 pixels long. A phone will be slower.
 - An uploaded 600 × 1200 tile takes at most 11 MB of graphics memory, a square one at most 22 MB (Statuario: 64 MB). Graphics objects stay flat after five photos and three size changes.
@@ -34,11 +35,22 @@ Not merged into `main`: the full set (`npm run check`) and the frame rate still 
 - The size row on a phone scrolls sideways; only the first three to four sizes show at once.
 
 ### Checked here (software graphics)
-Type check, lint and 142 unit tests pass. The browser tests on the final build are still running; their results will be added here.
+Type check, lint and 142 unit tests pass. Browser tests on the final build, all passing:
+- **Photo:** the whole way from photo to floor, and the editor's layout, on phone, tablet and laptop. Sideways, huge, damaged, empty, tiny, HEIC and non-photo files on phone and laptop. Crossed corners, keyboard and memory on laptop.
+- **Options:** all on phone; folding and card height on tablet and laptop.
+- **The rest:** opening the room, credits, downloads only when picked, error messages, engine and memory on laptop; colour check (Statuario neutral, Travertine no colour cast) and layout, upright and sideways, on phone; button names on all three; walking and "every finish looks different" on phone and laptop.
+
+One failure on the way: "every finish looks different" missed its limit for Carving against Matt (0.05, limit 0.3) in the small 700 × 440 window some laptop tests use here to save time. The approved 4B-1 build gives exactly the same number there. At the project's own sizes it passes (0.39 on laptop, 0.45 on phone). The test and its limit were not changed.
+
+Pattern and grout pictures on tablet and laptop were tested after the first commit, not again on the final build. Not run again in this part: touch gestures, switching rooms and the colour check on tablet and laptop.
+
+Screenshots in `shots/p4b2/`, drawn in high mode: Options folded and open, the corner editor, and an uploaded tile on the floor, on phone, tablet and laptop. The photo in them is made up: a marble tile drawn on a wooden table, seen at a slant.
+
+The preview link holds this build.
 
 ### Not checked
 - Frame rate, real phones, and Safari: choosing from the camera and gallery, HEIC photos on an iPhone, dragging corners with a real finger.
-- The full `npm run check`.
+- The full `npm run check`, which CLAUDE.md asks for before a merge.
 - `scripts/screenshots.mjs` was updated for the Options button but not run.
 
 ## Part 4B-1: satin, carving and textured (branch `part-4b`, approved by the owner)
