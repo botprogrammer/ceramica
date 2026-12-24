@@ -1,6 +1,6 @@
 // The kitchen: tiles between the counter and the ceiling, and its own tiles kept apart from the other rooms'.
 import { expect, test, type Page } from '@playwright/test';
-import { blockChange, openRoom, settle, tapAt, view, waitForQualityDecision } from './helpers';
+import { blockChange, openRoom, settle, view, waitForQualityDecision } from './helpers';
 
 const goToKitchen = async (page: Page) => {
   await page.getByRole('button', { name: /^Kitchen,/ }).click();
@@ -48,18 +48,17 @@ test('the wall can go back to paint, without turning the view: it is already in 
   expect((await blockChange(tiled, await roomShot(page))).strong).toBeGreaterThan(5); // cream paint, where marble was
 });
 
-test('you can walk to the sink, but not into the cabinets', async ({ page, hasTouch }) => {
+test('you can walk to the sink, but not into the cabinets', async ({ page }) => {
   await page.goto('/?test&room=kitchen');
   await page.waitForSelector('html[data-room="kitchen"][data-ready="1"]', { state: 'attached', timeout: 120_000 });
-  const { width, height } = page.viewportSize()!;
-  const start = await view(page);
-  await tapAt(page, hasTouch, { x: width * 0.35, y: height * 0.8 }); // the floor ahead
-  await page.waitForTimeout(4000);
-  const there = await view(page);
-  expect(Math.hypot(there.x - start.x, there.z - start.z)).toBeGreaterThan(0.2);
-  await page.evaluate(() => window.ceramica?.place?.({ x: -1.7, z: -1.6 }, [-2, 1, -1.9])); // inside the corner cabinet
-  await settle(page);
-  const kept = await view(page);
-  expect(kept.x).toBeGreaterThan(-1.4); // the cabinets are 0.6 m deep, and the wall is at -2
-  expect(kept.z).toBeGreaterThan(-1.3);
+  const walk = async (x: number, z: number) => {
+    await page.evaluate((p) => window.ceramica?.walkTo?.(p), { x, z });
+    await page.waitForTimeout(4000);
+    return view(page);
+  };
+  const bySink = await walk(-0.9, 0);
+  expect(Math.hypot(bySink.x + 0.9, bySink.z)).toBeLessThan(0.1);
+  const corner = await walk(-1.7, -1.6); // where the two runs of cabinets meet
+  expect(corner.x).toBeGreaterThan(-1.4); // the cabinets reach 0.64 m into the room, and the walls are at -2 and -1.9
+  expect(corner.z).toBeGreaterThan(-1.3);
 });
