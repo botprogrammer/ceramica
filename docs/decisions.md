@@ -1,0 +1,65 @@
+# Decisions
+
+Important choices, why we made them, and what would make us change them. Newest last.
+
+## Stack: React, TypeScript, three.js through react-three-fiber
+The PRD asks for React, TypeScript and three.js. react-three-fiber lets the 3D scene be written as React components, which keeps the UI and the scene in one model.
+three.js is pinned to 0.187 because `postprocessing` (ambient occlusion, bloom, tone mapping) does not yet support 0.188.
+
+## No compression that needs a decoder (Draco, Meshopt, KTX2)
+Models use WebP textures and quantised geometry (KHR_mesh_quantization). three.js reads both natively, so no decoder has to be downloaded or compiled, and nothing is fetched from another site. Meshes are simplified at build time instead (`scripts/build-assets.mjs`). The whole room is 7.4 MB.
+
+## Glossy reflections: a real mirror image, not screen-space reflections
+The floor is a flat plane, so the room is drawn a second time, mirrored, into a texture (`engine/PlanarReflection.ts`). The tile's PBR material uses that image in place of the environment reflection, so Fresnel decides its strength and roughness decides its blur. Screen-space reflections can't show what is off-screen and break up at the edges. The mirror image is drawn at 0.45–0.6 of the screen size to save GPU time.
+
+## Light: sun, window area lights and a captured bounce, not an HDRI alone
+The owner asked for a closed room: soft shading in corners and on the ceiling, light coming from the window, and a sun patch on the floor.
+- The sun is a directional light with soft shadows, so the window bars show in the sun patch.
+- Each window is also a rectangular area light, for soft sky light.
+- Bounce light: the lit room is photographed from its centre twice (so light bounces twice), and that image lights every surface.
+- Ambient occlusion (N8AO) adds soft dark where surfaces meet.
+Shadow maps are drawn once, because nothing moves yet. This changes when furniture can move (step 2).
+
+## True tile colour: neutral tone mapping, nothing applied to the tile
+Tone mapping is Khronos PBR Neutral, which keeps hues and saturation. The tile's colour image goes straight into the material: no tint, grading or contrast. The colour check (Compare colour) measures this live.
+
+## GPU memory caps
+A tablet at full pixel density ran out of graphics memory and lost the 3D view. So:
+- the canvas is capped at about 3 megapixels;
+- edge smoothing (MSAA) is used only at low pixel density;
+- glass doesn't use refraction (each camera, including the mirror, would need an extra full-screen image).
+If the frame rate stays under 45 fps for about 3 seconds, the app switches to a lighter mode by itself.
+
+## Controls: every drag grabs the room
+The owner found looking around reversed on their phone. Every drag now moves the room with the finger, like a 360° photo, at 1:1 speed. Two fingers and right-drag grab the floor the same way. On the keyboard, ← → turn, ↑ ↓ move, and A D step sideways.
+
+## Data as typed TypeScript files, not JSON
+Rooms, furniture and tiles are typed TS objects in `src/data/`. Mistakes show up when the build type-checks, with no validation code to write or maintain. When the factory needs to add tiles itself (version 2, admin page), the tile list moves to JSON or a database, with validation at that point.
+
+## Tile layout follows a tiler's rules
+Left to right, the tiles are centred: a tile or a joint sits on the centre line, whichever leaves the bigger cut pieces at the walls. Front to back, full tiles start along the back wall. Faces are mixed by an integer hash that the TypeScript code and the shader share exactly (`tiles/layout.ts` and `engine/tileMaterial.ts`), and a browser test checks that they agree.
+
+## Lint: oxlint, not ESLint
+The project uses TypeScript 7, the new native compiler. typescript-eslint supports TypeScript only below 6.1, so ESLint would have meant pinning an older TypeScript. oxlint is a single MIT-licensed tool with the TypeScript and React rules we need. Its `react/immutability` rule is switched off for `src/engine` and `src/controls`: changing three.js objects in place (uniforms, camera settings) is how three.js is meant to be used.
+
+## drei removed
+We used only its frame-rate monitor, and it pulled in many packages under other licences. `engine/FrameRateGuard.tsx` does the same job in 40 lines.
+
+## Uploaded photos stay on the device
+A tile photo is read in the browser and drawn as a texture; it is never sent anywhere. The content security policy (`connect-src 'self'`) also stops the page from talking to any other site.
+
+## Tests
+- Unit tests (Vitest) cover the pure rules: tile layout, collision, camera, walls, colour, photo checks.
+- Browser tests (Playwright) run the built app on phone, tablet and laptop sizes, with requests to other sites blocked.
+- Tests are never retried automatically, so a flaky test shows up and gets fixed.
+- On CI there is no GPU, so Chrome uses software WebGL. That is slow but checks the same behaviour.
+
+## The frame-rate guard waits until the room is lit
+The guard used to start counting when the canvas appeared. The first frames after loading are slow on every device, because shaders are being built and the bounce light captured, so a fast laptop could be pushed into light mode for the whole visit. It now waits 3 seconds after the room is lit, then samples for 3 seconds. The chosen mode is on the page as `data-quality` (high or low).
+Measured on the development laptop (1440 × 900):
+- on the NVIDIA GTX 1650: about 60 fps in high mode;
+- on its built-in AMD Radeon chip: about 21 fps in high mode, so the guard rightly switches to light mode (about 49 fps).
+Laptops that only have built-in graphics will often run in light mode.
+
+## Browser tests run one at a time, on the real graphics card
+Windows gives Chrome the built-in graphics chip unless told otherwise, so the tests and screenshots pass `--force_high_performance_gpu`. Two test browsers at once shared one graphics card and pushed each other into light mode partway through a test, so tests now run one at a time. Tests that compare pictures or count GPU objects first wait for the frame-rate guard's decision, because on CI (software graphics) the guard switches to light mode after about 6 seconds.

@@ -1,0 +1,50 @@
+# Licences
+
+Everything Ceramica ships allows commercial use. This list is for the owner. Visitors see the same credits on the app's Credits page (from `src/data/credits.ts`), and the full licence texts of all code and fonts are generated at build time into `licences/third-party.txt`.
+
+Each was checked against its source's own licence file (the Khronos `LICENSE.md` and `README.md` per model, Poly Haven's and ambientCG's CC0 terms, and each npm package's licence).
+
+## 3D models, textures, HDRI
+
+| Asset | Used as | Author | Licence | Commercial use |
+|---|---|---|---|---|
+| Glam Velvet Sofa (Khronos glTF Sample Assets) | Sofa | © 2021 Wayfair, LLC (Eric Chadwick) | CC BY 4.0 | Yes, with credit |
+| Sheen Chair (Khronos) | Armchair | © 2020 Wayfair, LLC (Eric Chadwick) | CC0 1.0 | Yes |
+| Diffuse Transmission Plant (Khronos) | Corner plant | © 2024 Darmstadt Graphics Group GmbH (Eric Chadwick); original plant by Rico Cilliers, public domain | CC BY 4.0 | Yes, with credit |
+| Glass Vase with Flowers (Khronos) | Flowers | Eric Chadwick, Rico Cilliers | CC0 1.0 | Yes |
+| Modern Wooden Cabinet (Poly Haven) | Console | Patrik Pangerl | CC0 1.0 | Yes |
+| Modern Coffee Table 01 (Poly Haven) | Coffee table | Amin | CC0 1.0 | Yes |
+| Side Table Tall 01 (Poly Haven) | Side table | James Ray Cock | CC0 1.0 | Yes |
+| Brass Vase 01 (Poly Haven) | Brass vase | Rico Cilliers | CC0 1.0 | Yes |
+| Brass Pot 01 (Poly Haven) | Brass pot | Rico Cilliers | CC0 1.0 | Yes |
+| Brass Diya Lantern (Poly Haven) | Lantern | Bhargav Kubal | CC0 1.0 | Yes |
+| Carved Wooden Elephant (Poly Haven) | Elephant | Greg Zaal | CC0 1.0 | Yes |
+| Ceramic Vase 02 (Poly Haven) | Vase | James Ray Cock | CC0 1.0 | Yes |
+| Hanging Picture Frame 02 (Poly Haven) | Picture frame | James Ray Cock | CC0 1.0 | Yes |
+| Throw Pillows 01 (Poly Haven) | Cushions | Serhii Khromov | CC0 1.0 | Yes |
+| Marble 019 (ambientCG) | Sample tile | Lennart Demes | CC0 1.0 | Yes |
+| Ninomaru Teien HDRI (Poly Haven) | Garden view and its light | Greg Zaal | CC0 1.0 | Yes |
+| Artwork in the picture frame | Art | Made for Ceramica | Ours | Yes |
+
+**CC BY 4.0** means:
+- keep the credit (author, licence, link);
+- say what we changed;
+- don't suggest the author endorses us.
+
+All of this is on the Credits page. The Khronos licences exclude logos and trademarks. We use none: no Wayfair branding appears anywhere.
+
+## Fonts
+
+| Font | Licence | Commercial use |
+|---|---|---|
+| Inter (Rasmus Andersson) | SIL Open Font Licence 1.1 | Yes; the licence text ships with the app |
+| Fraunces (Undercase Type) | SIL Open Font Licence 1.1 | Yes; the licence text ships with the app |
+
+## Code shipped to visitors
+
+`scripts/licences.mjs` lists the 22 packages in the build and their licences: MIT (17), OFL-1.1 (2 fonts), Zlib (postprocessing), CC0 (N8AO) and BSD-3-Clause (ieee754). All allow commercial use. The build fails if a package has no licence.
+
+## Adding an asset
+1. Read the source's licence file. Only CC0, CC BY, MIT, OFL or similar licences that allow commercial use are acceptable.
+2. Add it to `scripts/fetch-sources.mjs` (download) and `scripts/build-assets.mjs` (prepare).
+3. Add a line to `src/data/credits.ts` and to the table above, including what we changed.
