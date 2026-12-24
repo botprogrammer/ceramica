@@ -117,6 +117,18 @@ export async function openCompare(page: Page) {
   await page.getByRole('button', { name: 'Compare colour' }).click();
 }
 
+/** Opens a room from its address and runs the colour check there, on the floor it opens with. */
+export async function colourCheckIn(page: Page, room: string) {
+  await page.goto(`/?test&room=${room}`);
+  await page.waitForSelector(`html[data-room="${room}"][data-ready="1"]`, { state: 'attached', timeout: 120_000 });
+  await openCompare(page);
+  const panel = page.getByRole('complementary', { name: 'Colour comparison' });
+  await expect(panel.getByText(/#[0-9a-f]{6} · L \d+/)).toHaveCount(2);
+  await settle(page);
+  console.log(`${room}:`, (await panel.locator('.avg').allTextContents()).join(' against '));
+  await expect(panel.getByText(/Both read as neutral white-grey: no colour cast/)).toBeVisible();
+}
+
 type Pt = { x: number; y: number };
 
 /** A tap: a real touch on phones and tablets (`touch`), a click on the laptop. */

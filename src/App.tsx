@@ -123,9 +123,7 @@ export function App() {
     if (!request) return;
     capture.current = null;
     const c = gl.domElement;
-    const size = Math.min(c.width, c.height) * 0.16;
-    const spot = pickFloorSpot(camera, size / 2 / Math.max(c.width, c.height), room, layout.boxes);
-    request(c, spot && { x: spot.u * c.width, y: spot.v * c.height, size });
+    request(c, pickFloorSpot(camera, c.width, c.height, room, layout.boxes));
   }, [room]);
   const requestCapture = useCallback((cb: CaptureRequest) => { capture.current = cb; }, []);
   const onContextLost = useCallback(() => setProblem('lost-graphics'), []);

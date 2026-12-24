@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import sharp from 'sharp';
 import { bathroom } from '../src/data/rooms/bathroom';
-import { openRoom, pick } from './helpers';
+import { colourCheckIn, openRoom, pick } from './helpers';
 
 const go = async (page: Page, label: string, id: string) => {
   await page.getByRole('button', { name: new RegExp(`^${label},`) }).click();
@@ -44,3 +44,5 @@ test('the mirror shows the room behind you', async ({ page }) => {
   expect(channels[1].mean).toBeGreaterThan(40); // not black
   expect(channels[2].stdev).toBeGreaterThan(15); // brown door against white tiles, not one flat colour
 });
+
+test('the white marble reads neutral in the bathroom too', ({ page }) => colourCheckIn(page, 'bathroom'));

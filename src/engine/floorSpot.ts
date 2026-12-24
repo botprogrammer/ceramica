@@ -41,8 +41,11 @@ function reachesOpening(q: THREE.Vector3, dir: THREE.Vector3, room: Room, boxes:
   return false;
 }
 
-/** The centre of a free floor patch in 0..1 screen coordinates, or null. */
-export function pickFloorSpot(camera: THREE.Camera, half: number, room: Room, boxes: THREE.Box3[]): { u: number; v: number } | null {
+/** Sizes to try, as a part of the picture's shorter side. A small room shows little open floor at once. */
+const SIZES = [0.16, 0.1, 0.06];
+
+/** A free square of floor on a picture of `width` × `height` pixels: its centre and its side, or null. */
+export function pickFloorSpot(camera: THREE.Camera, width: number, height: number, room: Room, boxes: THREE.Box3[]): { x: number; y: number; size: number } | null {
   const toSun = new THREE.Vector3(...room.sun.direction).normalize().negate();
   const eye = new THREE.Vector3().setFromMatrixPosition(camera.matrixWorld);
   const inSun = (q: THREE.Vector3) => reachesOpening(q, toSun, room, boxes);
@@ -53,15 +56,18 @@ export function pickFloorSpot(camera: THREE.Camera, half: number, room: Room, bo
   };
 
   const us = [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8];
-  const vs = [0.72, 0.64, 0.8, 0.56, 0.88, 0.5];
+  const vs = [0.72, 0.64, 0.8, 0.56, 0.88, 0.5, 0.94];
   // Without sun and reflections if there is such a patch in view; otherwise at least without sun.
   for (const spoilt of [(q: THREE.Vector3) => inSun(q) || mirrorsWindow(q), inSun]) {
-    for (const v of vs) for (const u of us) {
-      const clear = [[0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1]].every(([a, b]) => {
-        const q = floorPoint(camera, u + a * half, v + b * half, room, boxes);
-        return q !== null && !spoilt(q);
-      });
-      if (clear) return { u, v };
+    for (const part of SIZES) {
+      const size = Math.min(width, height) * part;
+      for (const v of vs) for (const u of us) {
+        const clear = [[0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1]].every(([a, b]) => {
+          const q = floorPoint(camera, u + (a * size) / 2 / width, v + (b * size) / 2 / height, room, boxes);
+          return q !== null && !spoilt(q);
+        });
+        if (clear) return { x: u * width, y: v * height, size };
+      }
     }
   }
   return null;

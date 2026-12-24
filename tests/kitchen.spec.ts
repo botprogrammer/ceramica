@@ -1,6 +1,6 @@
 // The kitchen: tiles between the counter and the ceiling, and its own tiles kept apart from the other rooms'.
 import { expect, test, type Page } from '@playwright/test';
-import { blockChange, openRoom, settle, view, waitForQualityDecision } from './helpers';
+import { blockChange, colourCheckIn, openRoom, settle, view, waitForQualityDecision } from './helpers';
 
 const goToKitchen = async (page: Page) => {
   await page.getByRole('button', { name: /^Kitchen,/ }).click();
@@ -62,3 +62,5 @@ test('you can walk to the sink, but not into the cabinets', async ({ page }) => 
   expect(corner.x).toBeGreaterThan(-1.4); // the cabinets reach 0.64 m into the room, and the walls are at -2 and -1.9
   expect(corner.z).toBeGreaterThan(-1.3);
 });
+
+test('the white marble reads neutral in the kitchen too', ({ page }) => colourCheckIn(page, 'kitchen'));
