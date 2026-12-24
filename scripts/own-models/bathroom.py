@@ -321,8 +321,8 @@ def door(k):
     for i in range(n):
         a = -w / 2 + w * i / n
         wood_uv(box(f'board{i}', (a + .001, -.018, .008), (a + w / n - .001, -.002, h), k.teak, .0015), 'z', seed=i)
-    # Seen only through the fine grooves. Not black: from a distance, or in the mirror, thin black lines break into dots.
-    box('behind', (-w / 2, -.0145, .006), (w / 2, -.001, h), material('groove', '#4a2d19', .7), 0)
+    # Seen only through the fine grooves and beside the frame. Not black: from a distance, or in the mirror, thin black lines break into dots.
+    box('behind', (-w / 2 - .003, -.0145, .006), (w / 2 + .003, -.001, h + .003), material('groove', '#4a2d19', .7), 0)
     x = w / 2 - .065
     lathe('rose', [(0, .008), (.024, .008), (.026, .006), (.026, 0)], k.brass, at=(x, -.018, 1.0), steps=40, axis='y')
     tube('lever', soft([(x, -.024, 1.0), (x, -.066, 1.0), (x - .125, -.066, 1.0)], .016), .0085, k.brass, 20)

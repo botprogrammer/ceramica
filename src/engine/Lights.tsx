@@ -13,8 +13,10 @@ RectAreaLightUniformsLib.init();
 
 const SKY_LIGHT = 7.0; // brightness of the sky seen through an opening
 
+// Plain white, not the windows' faint blue: a room tiled all over has no cream walls to
+// warm the light, and white marble must still read neutral.
 function skylight({ x, z, width, depth }: NonNullable<Room['skylight']>, room: Room) {
-  const light = new THREE.RectAreaLight('#f4f6fb', SKY_LIGHT * room.exposure, width, depth);
+  const light = new THREE.RectAreaLight('#f7f7f7', SKY_LIGHT * room.exposure, width, depth);
   light.position.set(x, room.height - 0.01, z);
   light.lookAt(x, 0, z);
   return light;

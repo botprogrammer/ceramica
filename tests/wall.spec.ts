@@ -86,7 +86,7 @@ test('the switch never covers the room sizes or runs off the screen', async ({ p
   for (const size of phone ? [{ width: 390, height: 844 }, { width: 360, height: 740 }, { width: 844, height: 390 }, { width: 667, height: 375 }] : [viewport!]) {
     await page.setViewportSize(size);
     const boxes: { x: number; y: number; width: number; height: number }[] = [];
-    for (const name of ['What to tile', 'Room size']) boxes.push((await page.getByRole('group', { name }).boundingBox())!);
+    for (const name of ['What to tile', 'Room']) boxes.push((await page.getByRole('group', { name, exact: true }).boundingBox())!);
     boxes.push((await page.getByRole('region', { name: /tile$/ }).boundingBox())!);
     for (const b of boxes) {
       expect(b.x).toBeGreaterThanOrEqual(0);
