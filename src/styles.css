@@ -40,13 +40,44 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--green); outline
 }
 .brand .word { font: 600 24px/1.05 'Fraunces', Georgia, serif; letter-spacing: 0.01em; }
 .brand .sub { font-size: 13px; opacity: 0.92; }
-.credits-link {
-  position: fixed; top: calc(16px + var(--safe-t)); right: 16px;
-  color: #fff; font-size: 14px; text-decoration: none; padding: 10px 12px;
-  border-radius: 999px; background: rgba(30, 22, 14, 0.22); backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+/* Top-right corner: Credits, full screen, and the eye that hides the other buttons */
+.corner {
+  position: fixed; top: calc(16px + var(--safe-t)); right: calc(14px + env(safe-area-inset-right, 0px));
+  display: flex; align-items: center; gap: 8px; z-index: 5; transition: opacity 0.3s;
 }
-.credits-link:hover { background: rgba(30, 22, 14, 0.34); }
+.corner.faint { opacity: 0.45; }
+.corner.faint:hover, .corner.faint:focus-within { opacity: 0.9; }
+.credits-link, .round {
+  color: #fff; background: rgba(30, 22, 14, 0.22); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border: 0; border-radius: 999px;
+}
+.credits-link { font-size: 14px; text-decoration: none; padding: 10px 12px; }
+.round { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; cursor: pointer; }
+.round svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.credits-link:hover, .round:hover { background: rgba(30, 22, 14, 0.34); }
+
+/* Everything but the corner hides with the eye button */
+.hud > * { transition: opacity 0.3s, visibility 0.3s; }
+.hud-hidden > * { opacity: 0; visibility: hidden; pointer-events: none; }
+
+/* Room size, top centre */
+.rooms {
+  position: fixed; top: calc(16px + var(--safe-t)); left: 50%; transform: translateX(-50%);
+  display: flex; gap: 2px; padding: 3px; border-radius: 999px;
+  background: rgba(30, 22, 14, 0.22); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.rooms button {
+  border: 0; background: transparent; color: #fff; font-size: 14px; font-weight: 560;
+  padding: 0 14px; min-height: 36px; border-radius: 999px; cursor: pointer; transition: background 0.25s, color 0.25s;
+}
+.rooms button:hover { background: rgba(255, 255, 255, 0.14); }
+.rooms button.on { background: var(--card); color: var(--ink); }
+
+.switching {
+  position: fixed; left: 50%; transform: translateX(-50%); top: calc(64px + var(--safe-t)); margin: 0;
+  padding: 8px 14px; border-radius: 999px; font-size: 13px; color: #fff; white-space: nowrap;
+  background: rgba(30, 22, 14, 0.5); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
 
 /* Tile card, bottom */
 .card {
@@ -148,14 +179,51 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--green); outline
 @keyframes rise { from { opacity: 0; transform: translate(-50%, 12px); } }
 .compare { animation-name: fade; }
 @keyframes fade { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes fade-x { from { opacity: 0; transform: translate(-50%, -6px); } }
 @keyframes lay { 0%, 100% { opacity: 0.35; transform: translateY(2px); } 40%, 60% { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
-@media (max-width: 480px) {
-  .brand .word { font-size: 21px; }
-  .hint { bottom: calc(146px + var(--safe-b)); }
+/* Phones, upright: every control at the top, small, so the floor stays clear.
+   The view starts further back and lower (each room's camera.portrait). */
+@media (max-width: 600px) and (orientation: portrait) {
+  .brand .word { font-size: 20px; }
+  .brand .sub { font-size: 12px; }
+  .rooms { top: calc(66px + var(--safe-t)); }
+  .rooms button { font-size: 13px; min-height: 32px; padding: 0 13px; }
+  .card { top: calc(110px + var(--safe-t)); bottom: auto; animation-name: fade-x; }
+  .switching { top: calc(176px + var(--safe-t)); }
+  .compare { top: calc(176px + var(--safe-t)); }
+  .hint { bottom: calc(24px + var(--safe-b)); }
+}
+/* Phones, sideways: a wide view with one slim row of controls along the top. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .stage::after { height: calc(80px + var(--safe-t)); }
+  .brand { top: 10px; left: calc(14px + env(safe-area-inset-left, 0px)); }
+  .brand .word { font-size: 18px; }
+  .brand .sub { display: none; }
+  .corner { top: 8px; }
+  .rooms { top: 8px; }
+  .rooms button { font-size: 13px; min-height: 32px; padding: 0 12px; }
+  .card {
+    top: 54px; bottom: auto; left: auto; right: calc(14px + env(safe-area-inset-right, 0px));
+    transform: none; width: 380px; animation-name: fade;
+  }
+  .switching { top: 54px; }
+  .compare { top: 112px; max-height: calc(100vh - 122px); overflow-y: auto; }
+  .hint { bottom: calc(14px + var(--safe-b)); }
+}
+/* The compact tile card used on phones: one row, the swatch, name, finish and colour check. */
+@media (max-width: 600px) and (orientation: portrait), (max-height: 500px) and (orientation: landscape) {
+  .card { grid-template-columns: 1fr auto; align-items: center; gap: 8px; padding: 6px 6px 6px 8px; border-radius: 14px; }
+  .tile-info { gap: 8px; grid-template-columns: auto 1fr; }
+  .swatch { width: 36px; height: 18px; }
+  .tile-name { font-size: 14px; }
+  .tile-meta { display: none; }
+  .tile-info .link { grid-column: 2; justify-self: start; padding: 0; min-height: 24px; font-size: 12px; }
+  .seg { padding: 3px; gap: 3px; border-radius: 10px; }
+  .seg button { min-height: 36px; font-size: 14px; padding: 0 12px; }
 }
 
 .sample-mark {

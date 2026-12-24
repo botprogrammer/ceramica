@@ -52,7 +52,8 @@ export function Scene({ room, tile, finish, assets, quality, pixelRatio, onReady
   if (!atlas) throw new Error(`Tile "${tile.id}" was not loaded`);
   return (
     <>
-      <CameraRig room={room} footprints={layout.footprints} />
+      {/* A new room starts from its own view: keyed so the camera state starts afresh. */}
+      <CameraRig key={room.id} room={room} footprints={layout.footprints} />
       <Lights room={room} />
       <RoomShell room={room} m={m} />
       <Openings room={room} m={m} />

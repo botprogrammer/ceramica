@@ -66,3 +66,10 @@ Windows gives Chrome the built-in graphics chip unless told otherwise, so the te
 
 ## CI runs the browser tests at one size
 CI machines have no graphics card, and software graphics draw this scene (mirror reflection, ambient occlusion, soft shadows) very slowly: the full three-size run did not finish within 40 minutes. So GitHub runs the type check, lint, unit tests, build, and the browser tests at the laptop size. The full run on phone, tablet and laptop sizes, on a real graphics card, is the local check before every commit (`npm run check`).
+
+## Three room sizes, each loading only its own furniture
+Cosy (5.4 × 4.8 m, 3.0 m ceiling), Spacious (7.5 × 6 m, 3.2 m, the default) and Grand (10 × 7.5 m, 3.6 m). Bigger rooms get wider openings (glass doors to the garden), longer views, and furniture against the walls, so the first view crosses a wide stretch of open floor. Models are never stretched. The pouffe we tried sat too close to the camera in every layout, and the round dining table on Poly Haven is bar height (1.0 m), so the Grand room has a 0.75 m bistro table with two chairs instead.
+Each room downloads only the models it uses; switching rooms downloads only what is missing, and everything stays loaded for the visit. The first visit to Spacious is 8.4 MB; Cosy needs nothing more, Grand about 1.3 MB more.
+
+## Phones: controls at the top, separate portrait camera
+Upright phones see little across, so each room has its own portrait camera, further back and looking lower, and all controls sit small at the top, leaving the floor clear. Sideways phones get one slim row along the top and the full wide view; a full-screen button appears where the browser allows it (not iPhone Safari). A faint eye button hides every other control for a clean view.

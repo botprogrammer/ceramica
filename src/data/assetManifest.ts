@@ -9,6 +9,14 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 632450
   },
   {
+    "url": "assets/models/bistro-table.glb",
+    "bytes": 170256
+  },
+  {
+    "url": "assets/models/brass-jug.glb",
+    "bytes": 197320
+  },
+  {
     "url": "assets/models/brass-pot.glb",
     "bytes": 121488
   },
@@ -33,12 +41,24 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 254716
   },
   {
+    "url": "assets/models/dining-chair.glb",
+    "bytes": 222516
+  },
+  {
     "url": "assets/models/diya-lantern.glb",
     "bytes": 385964
   },
   {
     "url": "assets/models/elephant.glb",
     "bytes": 144864
+  },
+  {
+    "url": "assets/models/lounge-chair.glb",
+    "bytes": 395244
+  },
+  {
+    "url": "assets/models/low-table.glb",
+    "bytes": 142168
   },
   {
     "url": "assets/models/picture-frame.glb",
@@ -57,8 +77,20 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 178292
   },
   {
+    "url": "assets/models/slim-vase.glb",
+    "bytes": 281212
+  },
+  {
     "url": "assets/models/sofa.glb",
     "bytes": 506888
+  },
+  {
+    "url": "assets/models/teak-armchair.glb",
+    "bytes": 460096
+  },
+  {
+    "url": "assets/models/terracotta-plant.glb",
+    "bytes": 576384
   },
   {
     "url": "assets/models/vase-flowers.glb",
@@ -73,4 +105,4 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 72564
   }
 ];
-export const ASSET_BYTES = 7735625;
+export const ASSET_BYTES = 10180821;

@@ -1,5 +1,7 @@
-// Downloads every file the room needs once, with byte-accurate progress, then
-// turns the bytes into three.js objects without any further network requests.
+// Downloads what a room needs, with byte-accurate progress, then turns the bytes
+// into three.js objects without any further network requests. The tile and the
+// garden come with the first room; after that, only models not loaded yet are
+// downloaded. Everything loaded is kept for the whole visit.
 //
 // Hosts that block requests to other sites may also block fetch() of blob:
 // URLs, so images are decoded through <img> elements (blob: images are
@@ -7,9 +9,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
-import { ASSETS, ASSET_BYTES } from '../data/assetManifest';
-import { models as modelList } from '../data/furniture';
+import { ASSETS } from '../data/assetManifest';
+import { findModel } from '../data/furniture';
 import { tiles } from '../data/tiles';
+import type { Room } from '../data/types';
 import { prepareModel } from './restyle';
 
 export type Progress = { loaded: number; total: number; stage: 'download' | 'prepare' };
@@ -91,32 +94,49 @@ function gltfLoader() {
   return loader;
 }
 
-export async function loadAssets(onProgress: (p: Progress) => void): Promise<Assets> {
+const SIZES = new Map(ASSETS.map((a) => [a.url, a.bytes]));
+const GARDEN_VIEW = 'assets/garden.webp';
+const GARDEN_LIGHT = 'assets/garden.hdr';
+
+/**
+ * Loads what `room` needs. Pass what is already loaded (`have`) to download only
+ * the models that are missing; the result contains everything, old and new.
+ */
+export async function loadAssets(room: Room, onProgress: (p: Progress) => void, have: Assets | null = null): Promise<Assets> {
+  const newModels = [...new Set(room.furniture.map((p) => p.model))].filter((id) => !have?.models.has(id)).map(findModel);
+  const urls = newModels.map((m) => m.file);
+  if (!have) urls.push(...tiles.flatMap((t) => [t.atlas.url, t.swatchUrl]), GARDEN_VIEW, GARDEN_LIGHT);
+  const total = urls.reduce((n, url) => {
+    const size = SIZES.get(url);
+    if (size === undefined) throw new LoadError('damaged', `${url} is missing from the asset list (run npm run assets)`);
+    return n + size;
+  }, 0);
+
   let loaded = 0;
   let last = 0;
   const tick = (n: number) => {
     loaded += n;
     const now = performance.now();
-    if (now - last > 50 || loaded >= ASSET_BYTES) { last = now; onProgress({ loaded, total: ASSET_BYTES, stage: 'download' }); }
+    if (now - last > 50 || loaded >= total) { last = now; onProgress({ loaded, total, stage: 'download' }); }
   };
-  onProgress({ loaded: 0, total: ASSET_BYTES, stage: 'download' });
+  onProgress({ loaded: 0, total, stage: 'download' });
 
   // Up to 4 downloads at a time, biggest first, so the bar moves steadily.
-  const queue = [...ASSETS].sort((a, b) => b.bytes - a.bytes);
+  const queue = [...urls].sort((a, b) => (SIZES.get(b) ?? 0) - (SIZES.get(a) ?? 0));
   const bytes = new Map<string, ArrayBuffer>();
   await Promise.all(Array.from({ length: 4 }, async () => {
-    for (let a = queue.shift(); a; a = queue.shift()) bytes.set(a.url, await download(a.url, tick));
+    for (let url = queue.shift(); url; url = queue.shift()) bytes.set(url, await download(url, tick));
   }));
-  onProgress({ loaded: ASSET_BYTES, total: ASSET_BYTES, stage: 'prepare' });
+  onProgress({ loaded: total, total, stage: 'prepare' });
   const file = (url: string) => {
     const b = bytes.get(url);
-    if (!b) throw new LoadError('damaged', `${url} is missing from the asset list (run npm run assets)`);
+    if (!b) throw new LoadError('damaged', `${url} was not downloaded`);
     return b;
   };
 
   const loader = gltfLoader();
-  const models = new Map<string, THREE.Object3D>();
-  await Promise.all(modelList.map(async (m) => {
+  const models = new Map(have?.models);
+  await Promise.all(newModels.map(async (m) => {
     try {
       const gltf = await loader.parseAsync(file(m.file), '');
       prepareModel(gltf.scene, m);
@@ -125,6 +145,8 @@ export async function loadAssets(onProgress: (p: Progress) => void): Promise<Ass
       throw e instanceof LoadError ? e : new LoadError('damaged', `${m.file}: ${String(e)}`);
     }
   }));
+
+  if (have) return { ...have, models };
 
   const atlases = new Map<string, THREE.Texture>();
   const swatches = new Map<string, string>();
@@ -138,14 +160,14 @@ export async function loadAssets(onProgress: (p: Progress) => void): Promise<Ass
     swatches.set(t.id, URL.createObjectURL(new Blob([file(t.swatchUrl)], { type: 'image/webp' })));
   }
 
-  const gardenView = new THREE.Texture(await imageFromBytes(file('assets/garden.webp'), 'image/webp', 'The garden view'));
+  const gardenView = new THREE.Texture(await imageFromBytes(file(GARDEN_VIEW), 'image/webp', 'The garden view'));
   gardenView.colorSpace = THREE.SRGBColorSpace;
   gardenView.mapping = THREE.EquirectangularReflectionMapping;
   gardenView.needsUpdate = true;
 
   let hdr;
   try {
-    hdr = new HDRLoader().setDataType(THREE.HalfFloatType).parse(file('assets/garden.hdr'));
+    hdr = new HDRLoader().setDataType(THREE.HalfFloatType).parse(file(GARDEN_LIGHT));
   } catch (e) {
     throw new LoadError('damaged', `garden.hdr: ${String(e)}`);
   }

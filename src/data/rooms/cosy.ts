@@ -1,10 +1,11 @@
-// The living room from step 1: 5.4 × 4.8 m, one window in the back wall.
+// Cosy: the living room from step 1, 5.4 × 4.8 m with a 3.0 m ceiling and one window.
 // A warm, modern Indian home: cream walls, teak, brass and one deep green accent.
 import type { Room } from '../types';
 
-export const livingRoom: Room = {
-  id: 'living',
+export const cosy: Room = {
+  id: 'cosy',
   name: 'Living room',
+  size: 'Cosy',
   width: 5.4,
   depth: 4.8,
   height: 3.0,
@@ -58,6 +59,9 @@ export const livingRoom: Room = {
   camera: {
     eye: [1.3, 1.5, 1.5],
     lookAt: [-1.35, 0.72, -1.35],
+    // From the corner, a little further back, turned so the chair, window,
+    // sun patch and sofa all fit, and looking lower so the floor fills the view.
+    portrait: { eye: [1.75, 1.5, 2.05], lookAt: [-1.15, 0.5, -1.5] },
     area: { x: [0.3, 2.25], z: [0.5, 2.2] },
   },
 };

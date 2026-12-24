@@ -5,7 +5,8 @@
 // - A strict Content-Security-Policy (only the site's own files; images may be
 //   data:/blob:; fetch only to 'self') mimics the preview host.
 // - Every request to another origin is blocked and reported.
-// - Phone, tablet and laptop: glossy, matt, and glossy after moving.
+// - Phone (upright and sideways), tablet and laptop: glossy, matt, and glossy
+//   after moving in the default room, then the other room sizes.
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from '@playwright/test';
@@ -20,6 +21,7 @@ const server = await serveDist(PORT);
 
 const VIEWPORTS = [
   { name: 'phone', width: 390, height: 844, dpr: 2, touch: true },
+  { name: 'side', width: 844, height: 390, dpr: 2, touch: true }, // a phone held sideways
   { name: 'tablet', width: 820, height: 1180, dpr: 2, touch: true },
   { name: 'laptop', width: 1440, height: 900, dpr: 1.5, touch: false },
 ];
@@ -72,6 +74,18 @@ for (const vp of VIEWPORTS.filter((v) => !only || v.name === only)) {
     await page.getByRole('button', { name: 'Compare colour' }).click();
     await page.waitForTimeout(2000);
     await page.screenshot({ path: path.join(OUT, `${vp.name}-4-compare.jpg`), type: 'jpeg', quality: 88 });
+  }
+  // The other room sizes, each opened from its address.
+  for (const id of ['cosy', 'grand']) {
+    await page.goto(`http://localhost:${PORT}/?test&room=${id}`);
+    await page.waitForSelector(`html[data-ready="1"][data-room="${id}"]`, { timeout: 180000 });
+    await page.waitForTimeout(2500);
+    await page.screenshot({ path: path.join(OUT, `${vp.name}-6-${id}.jpg`), type: 'jpeg', quality: 88 });
+  }
+  if (vp.name === 'phone') {
+    await page.getByRole('button', { name: 'Hide buttons' }).click();
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: path.join(OUT, `${vp.name}-7-hidden.jpg`), type: 'jpeg', quality: 88 });
   }
   if (vp.name === 'phone') {
     await page.goto(`http://localhost:${PORT}/#credits`);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { checkOpenings, roomToWall, skirtingRuns, wallFrame, wallPieces, wallToRoom } from './walls';
-import { livingRoom } from '../data/rooms/living';
+import { cosy as livingRoom } from '../data/rooms/cosy';
 import type { Opening } from '../data/types';
 
 const window1: Opening = { kind: 'window', wall: 'back', center: -1.15, width: 1.8, sill: 0.42, head: 2.62, panes: 3, curtains: true };

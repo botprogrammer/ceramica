@@ -1,6 +1,6 @@
 // Downloads the original, unoptimised source assets into assets-src/ (git-ignored).
 // Run once on a fresh clone: `node scripts/fetch-sources.mjs`, then `npm run assets`.
-// Files that already exist are skipped. Licences: see src/credits.ts.
+// Files that already exist are skipped. Licences: see src/data/credits.ts.
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -11,6 +11,9 @@ const khronos = ['GlamVelvetSofa', 'SheenChair', 'DiffuseTransmissionPlant', 'Gl
 const polyhaven = [
   'modern_wooden_cabinet', 'modern_coffee_table_01', 'side_table_tall_01', 'brass_vase_01', 'brass_pot_01',
   'brass_diya_lantern', 'carved_wooden_elephant', 'throw_pillows_01', 'ceramic_vase_02', 'hanging_picture_frame_02',
+  // Part 3: the bigger rooms
+  'modern_arm_chair_01', 'mid_century_lounge_chair', 'round_wooden_table_02', 'dining_chair_02',
+  'potted_plant_02', 'brass_vase_02', 'ceramic_vase_03', 'side_table_01',
 ];
 
 async function get(url, file) {

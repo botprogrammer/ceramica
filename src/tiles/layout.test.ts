@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { atlasCell, cutsAcross, faceOf, tileAt, tileGrid, tileHash } from './layout';
 import { tiles } from '../data/tiles';
-import { livingRoom } from '../data/rooms/living';
+import { cosy as livingRoom } from '../data/rooms/cosy';
 
 const statuario = tiles[0];
 const grid = tileGrid(statuario, livingRoom);

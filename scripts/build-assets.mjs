@@ -117,6 +117,15 @@ const MODELS = [
   { id: 'ceramic-vase', src: 'polyhaven/ceramic_vase_02', tex: 512 },
   { id: 'picture-frame', src: 'polyhaven/hanging_picture_frame_02', tex: 512, art: true },
   { id: 'pillows', src: 'polyhaven/throw_pillows_01', tex: 512, tint: '#c99a45' },
+  // Part 3: the bigger rooms
+  { id: 'teak-armchair', src: 'polyhaven/modern_arm_chair_01', tex: 1024 },
+  { id: 'lounge-chair', src: 'polyhaven/mid_century_lounge_chair', tex: 1024 },
+  { id: 'bistro-table', src: 'polyhaven/round_wooden_table_02', tex: 512 },
+  { id: 'dining-chair', src: 'polyhaven/dining_chair_02', tex: 512, simplify: 0.4 },
+  { id: 'terracotta-plant', src: 'polyhaven/potted_plant_02', tex: 512, simplify: 0.3, error: 0.006 }, // many small leaves: needs a looser limit
+  { id: 'brass-jug', src: 'polyhaven/brass_vase_02', tex: 512 },
+  { id: 'slim-vase', src: 'polyhaven/ceramic_vase_03', tex: 512 },
+  { id: 'low-table', src: 'polyhaven/side_table_01', tex: 512 },
 ];
 
 function srcFile(rel) {
@@ -184,7 +193,7 @@ for (const m of MODELS) {
       }
     },
     // Fewer triangles where the eye can't tell; error is relative to the model's size.
-    ...(m.simplify ? [simplify({ simplifier: MeshoptSimplifier, ratio: m.simplify, error: 0.0007 })] : []),
+    ...(m.simplify ? [simplify({ simplifier: MeshoptSimplifier, ratio: m.simplify, error: m.error ?? 0.0007 })] : []),
     textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [m.tex, m.tex], quality: 82 }),
     quantize({ quantizePosition: 14, quantizeNormal: 10, quantizeTexcoord: 12 }),
   );

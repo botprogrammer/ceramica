@@ -5,14 +5,14 @@
 //          pinch out or wheel up steps forward; ↑ ↓ W S forward/back, A D sideways.
 // Movement eases smoothly (so reflections glide), and the viewer can't pass
 // through walls or furniture (collision.ts).
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { Room } from '../data/types';
 import { reducedMotion } from '../reducedMotion';
 import { exposeForTests } from '../testHooks';
 import { slide, type Footprint } from './collision';
-import { anglesBetween, dragLook, ease, lookDirection, stepFrom, verticalFov, type Angles, type Limits } from './view';
+import { anglesBetween, dragLook, ease, lookDirection, stepFrom, verticalFov, type Limits } from './view';
 
 const BODY = 0.3; // metres: how close the viewer may come to walls and furniture
 const TURN_SPEED = 1.0; // radians per second for ← →
@@ -20,11 +20,6 @@ const WALK_SPEED = 1.1; // metres per second for ↑ ↓ W S A D
 const GLIDE = 5; // how quickly the view catches up with input
 const MOVE_KEYS = new Set(['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd']);
 
-// On tall screens: turn a little right so the chair, window, sun patch and sofa
-// all fit, and look a little lower so the floor fills more of the view.
-const PORTRAIT = { yaw: -0.12, pitch: -0.07 };
-
-const portraitTurn = (s: { width: number; height: number }) => (s.width < s.height ? PORTRAIT.yaw : 0);
 
 /** Keys typed into a text field are not for the camera. Buttons don't use arrows. */
 function isTyping(t: EventTarget | null) {
@@ -35,14 +30,17 @@ function isTyping(t: EventTarget | null) {
 
 export function CameraRig({ room, footprints }: { room: Room; footprints: Footprint[] }) {
   const { camera, gl, size } = useThree();
-  const start = anglesBetween(room.camera.eye, room.camera.lookAt);
+  // Upright phones start from the room's portrait view (further back, looking lower).
+  // Turning the phone later keeps you where you are.
+  const [startView] = useState(() => (size.width < size.height ? room.camera.portrait : room.camera));
+  const start = anglesBetween(startView.eye, startView.lookAt);
   const limits: Limits = {
     yaw: [start.yaw - 0.75, start.yaw + 0.75],
     pitch: [-0.55, 0.3],
   };
 
   // Where the input wants to be (goal) and where the camera is now (shown).
-  const initial = { x: room.camera.eye[0], z: room.camera.eye[2], yaw: start.yaw, pitch: start.pitch };
+  const initial = { x: startView.eye[0], z: startView.eye[2], yaw: start.yaw, pitch: start.pitch };
   const goal = useRef(initial);
   const shown = useRef({ ...initial });
   const keys = useRef(new Set<string>());
@@ -69,7 +67,7 @@ export function CameraRig({ room, footprints }: { room: Room; footprints: Footpr
     /** Step right / back (metres), relative to where you face. */
     const move = (right: number, back: number) => {
       const g = goal.current;
-      const s = stepFrom(g.yaw + portraitTurn(live.current.size), -back, right);
+      const s = stepFrom(g.yaw, -back, right);
       const to = { x: g.x + s.dx, z: g.z + s.dz };
       // For now you stay inside a small area (walking everywhere comes in step 2).
       to.x = Math.min(area.x[1], Math.max(area.x[0], to.x));
@@ -193,11 +191,10 @@ export function CameraRig({ room, footprints }: { room: Room; footprints: Footpr
     n.yaw = ease(n.yaw, g.yaw, dt, rate);
     n.pitch = ease(n.pitch, g.pitch, dt, rate);
 
-    const portrait = size.width < size.height;
-    const view: Angles = { yaw: n.yaw + portraitTurn(size), pitch: n.pitch + (portrait ? PORTRAIT.pitch : 0) };
-    const [dx, dy, dz] = lookDirection(view);
-    camera.position.set(n.x, room.camera.eye[1], n.z);
-    camera.lookAt(n.x + dx, room.camera.eye[1] + dy, n.z + dz);
+    const [dx, dy, dz] = lookDirection({ yaw: n.yaw, pitch: n.pitch });
+    const eyeHeight = startView.eye[1];
+    camera.position.set(n.x, eyeHeight, n.z);
+    camera.lookAt(n.x + dx, eyeHeight + dy, n.z + dz);
   }, -2);
 
   return null;

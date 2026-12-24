@@ -22,6 +22,14 @@ Each was checked against its source's own licence file (the Khronos `LICENSE.md`
 | Ceramic Vase 02 (Poly Haven) | Vase | James Ray Cock | CC0 1.0 | Yes |
 | Hanging Picture Frame 02 (Poly Haven) | Picture frame | James Ray Cock | CC0 1.0 | Yes |
 | Throw Pillows 01 (Poly Haven) | Cushions | Serhii Khromov | CC0 1.0 | Yes |
+| Modern Arm Chair 01 (Poly Haven) | Teak armchair | Vibrant Nordic | CC0 1.0 | Yes |
+| Mid Century Lounge Chair (Poly Haven) | Lounge chair | Kuutti Siitonen | CC0 1.0 | Yes |
+| Round Wooden Table 02 (Poly Haven) | Breakfast table | Ulan Cabanilla | CC0 1.0 | Yes |
+| Dining Chair 02 (Poly Haven) | Breakfast chairs | James Ray Cock | CC0 1.0 | Yes |
+| Potted Plant 02 (Poly Haven) | Terracotta plant | Rico Cilliers | CC0 1.0 | Yes |
+| Brass Vase 02 (Poly Haven) | Brass jug | Rico Cilliers | CC0 1.0 | Yes |
+| Ceramic Vase 03 (Poly Haven) | Marble vase | James Ray Cock | CC0 1.0 | Yes |
+| Side Table 01 (Poly Haven) | Low table | James Ray Cock | CC0 1.0 | Yes |
 | Marble 019 (ambientCG) | Sample tile | Lennart Demes | CC0 1.0 | Yes |
 | Ninomaru Teien HDRI (Poly Haven) | Garden view and its light | Greg Zaal | CC0 1.0 | Yes |
 | Artwork in the picture frame | Art | Made for Ceramica | Ours | Yes |

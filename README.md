@@ -39,7 +39,7 @@ npm run shots -- mylabel   # phone, tablet and laptop pictures in shots/mylabel/
 
 | Folder | What is in it |
 |---|---|
-| `src/data` | Rooms, furniture, tiles and credits as plain data. Add a room or a tile here; the engine needs no change. |
+| `src/data` | Rooms, furniture, tiles and credits as plain data. Add a room in `src/data/rooms/` (and list it in `rooms/index.ts`) or a tile in `tiles.ts`; the engine needs no change. A room opens directly with `?room=<id>` in the address. |
 | `src/engine` | The 3D scene: room, light, reflections, furniture, effects. |
 | `src/tiles` | Pure tile maths: layout, cuts, which marble face goes where. |
 | `src/controls` | Input, camera and collision. |

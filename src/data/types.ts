@@ -89,6 +89,8 @@ export type Placement = {
 export type Room = {
   id: string;
   name: string;
+  /** The size as the visitor picks it: "Cosy", "Spacious", "Grand". */
+  size: string;
   width: number; // x
   depth: number; // z
   height: number;
@@ -109,6 +111,8 @@ export type Room = {
   camera: {
     eye: Vec3;
     lookAt: Vec3;
+    /** Upright phones see less across, so they start further back and look lower. */
+    portrait: { eye: Vec3; lookAt: Vec3 };
     /** Where you can stand, for now (walking everywhere comes in step 2). */
     area: { x: [number, number]; z: [number, number] };
   };

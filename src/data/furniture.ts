@@ -39,6 +39,22 @@ export const models: Model[] = [
   { id: 'diya-lantern', file: 'assets/models/diya-lantern.glb', label: 'Lantern' },
   { id: 'elephant', file: 'assets/models/elephant.glb', label: 'Elephant' },
   { id: 'ceramic-vase', file: 'assets/models/ceramic-vase.glb', label: 'Vase' },
+
+  // For the bigger rooms
+  {
+    id: 'teak-armchair', file: 'assets/models/teak-armchair.glb', label: 'Teak armchair',
+    changes: [
+      // Ivory linen cushions instead of black leather; the teak frame stays as it is.
+      { match: 'pillow', clear: ['map'], color: '#e6dccb', roughness: 0.85, metalness: 0 },
+    ],
+  },
+  { id: 'lounge-chair', file: 'assets/models/lounge-chair.glb', label: 'Lounge chair' },
+  { id: 'bistro-table', file: 'assets/models/bistro-table.glb', label: 'Round table' },
+  { id: 'dining-chair', file: 'assets/models/dining-chair.glb', label: 'Dining chair' },
+  { id: 'terracotta-plant', file: 'assets/models/terracotta-plant.glb', label: 'Potted plant' },
+  { id: 'brass-jug', file: 'assets/models/brass-jug.glb', label: 'Brass jug' },
+  { id: 'slim-vase', file: 'assets/models/slim-vase.glb', label: 'Marble vase' },
+  { id: 'low-table', file: 'assets/models/low-table.glb', label: 'Low table' },
 ];
 
 export function findModel(id: string): Model {
