@@ -20,7 +20,6 @@ export const CREDITS: Credit[] = [
   { what: 'Sheen Chair', used: 'Armchair', author: '© 2020 Wayfair, LLC', licence: CC0, source: KH + 'SheenChair', changes: 'Mango Velvet variant recoloured oatmeal; label removed; textures converted to WebP.' },
   { what: 'Diffuse Transmission Plant', used: 'Corner plant', author: '© 2024 Darmstadt Graphics Group GmbH; plant scan public domain (Poly Haven)', licence: CC_BY, source: KH + 'DiffuseTransmissionPlant', changes: 'Butterfly removed; textures resized and converted to WebP; geometry quantised.' },
   { what: 'Glass Vase with Flowers', used: 'Flowers on the coffee table', author: 'Public domain (Wayfair / Khronos)', licence: CC0, source: KH + 'GlassVaseFlowers', changes: 'Textures resized and converted to WebP.' },
-  { what: 'Anisotropy Barn Lamp', used: 'Wall lamp above the console', author: '© 2023 Wayfair, LLC', licence: CC_BY, source: KH + 'AnisotropyBarnLamp', changes: 'Textures resized to 512 px and converted to WebP; geometry quantised.' },
   { what: 'Modern Wooden Cabinet', used: 'Teak console', author: 'Patrik Pangerl, Poly Haven', licence: CC0, source: PH + 'modern_wooden_cabinet', changes: 'Textures converted to WebP.' },
   { what: 'Modern Coffee Table 01', used: 'Coffee table', author: 'Amin, Poly Haven', licence: CC0, source: PH + 'modern_coffee_table_01', changes: 'Textures converted to WebP.' },
   { what: 'Side Table Tall 01', used: 'Side table', author: 'James Ray Cock, Poly Haven', licence: CC0, source: PH + 'side_table_tall_01', changes: 'Textures resized and converted to WebP.' },

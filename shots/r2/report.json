@@ -1,0 +1,19 @@
+{
+  "blocked": [],
+  "errors": [
+    "[phone] warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+    "[phone] warning: THREE.WebGLProgram: Program Info Log: (85,12-86): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(85,12-86): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value",
+    "[tablet] warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+    "[tablet] warning: THREE.WebGLProgram: Program Info Log: (85,12-86): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(85,12-86): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value",
+    "[laptop] warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ],
+  "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "timings": {
+    "phone": 10073,
+    "tablet": 3815,
+    "laptop": 3928,
+    "4g-loader-visible": 1557,
+    "4g-loader-text-at-4s": "Laying the tiles · 3.4 of 10.8 MB",
+    "4g-room-ready": 11351
+  }
+}

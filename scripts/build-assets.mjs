@@ -81,7 +81,6 @@ const MODELS = [
   { id: 'chair', src: 'khronos/SheenChair.glb', tex: 1024, variant: 'Mango Velvet', drop: ['label'] },
   { id: 'plant', src: 'khronos/DiffuseTransmissionPlant.glb', tex: 1024, drop: ['wings'] },
   { id: 'vase-flowers', src: 'khronos/GlassVaseFlowers.glb', tex: 512 },
-  { id: 'barn-lamp', src: 'khronos/AnisotropyBarnLamp.glb', tex: 512 },
   { id: 'cabinet', src: 'polyhaven/modern_wooden_cabinet', tex: 1024 },
   { id: 'coffee-table', src: 'polyhaven/modern_coffee_table_01', tex: 1024 },
   { id: 'side-table', src: 'polyhaven/side_table_tall_01', tex: 512 },

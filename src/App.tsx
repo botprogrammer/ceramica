@@ -33,7 +33,13 @@ export function App() {
   const [ready, setReady] = useState(false);
   const [finish, setFinish] = useState<'glossy' | 'matt'>('glossy');
   const [quality, setQuality] = useState<Quality>(initialQuality);
-  const [dpr, setDpr] = useState(() => Math.min(window.devicePixelRatio || 1, touch ? 2 : 2));
+  // Cap the canvas at about 3 megapixels: tablets at DPR 2 otherwise run out of GPU memory.
+  const [dpr, setDpr] = useState(() => {
+    const maxPixels = 3.0e6;
+    const fit = Math.sqrt(maxPixels / (innerWidth * innerHeight));
+    return Math.max(1, Math.min(window.devicePixelRatio || 1, 2, fit));
+  });
+  const [lost, setLost] = useState(false);
   const [page, setPage] = useState(() => (location.hash === '#credits' ? 'credits' : 'room'));
   const [compareOpen, setCompareOpen] = useState(false);
   const capture = useRef<CaptureRequest | null>(null);
@@ -87,6 +93,7 @@ export function App() {
             shadows="percentage"
             gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }}
             camera={{ fov: 55, near: 0.05, far: 60 }}
+            onCreated={({ gl }) => gl.domElement.addEventListener('webglcontextlost', () => setLost(true))}
           >
             <PerformanceMonitor
               onDecline={() => {
@@ -94,7 +101,7 @@ export function App() {
                 setDpr((d) => Math.max(1, d * 0.75));
               }}
             />
-            <Scene assets={assets} gloss={finish === 'glossy' ? 1 : 0} quality={quality} onReady={onReady} onFrame={onFrame} />
+            <Scene assets={assets} gloss={finish === 'glossy' ? 1 : 0} quality={quality} dpr={dpr} onReady={onReady} onFrame={onFrame} />
           </Canvas>
         )}
       </div>
@@ -125,6 +132,12 @@ export function App() {
       )}
 
       <Loader progress={progress} done={ready} />
+      {lost && (
+        <div className="lost" role="alert">
+          <p>The 3D view stopped because the device ran out of graphics memory.</p>
+          <button onClick={() => location.reload()}>Reload the room</button>
+        </div>
+      )}
       {page === 'credits' && <Credits onClose={() => (location.hash = '')} />}
     </>
   );

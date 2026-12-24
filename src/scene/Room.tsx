@@ -146,7 +146,7 @@ export function Room() {
           </mesh>
           <mesh position={[0, 0, 0.003]}>
             <circleGeometry args={[0.045, 32]} />
-            <meshStandardMaterial color="#d9d6cf" roughness={0.3} metalness={0.6} />
+            <meshStandardMaterial color="#f2efe8" roughness={0.5} emissive="#fff6e6" emissiveIntensity={0.08} />
           </mesh>
         </group>
       ))}

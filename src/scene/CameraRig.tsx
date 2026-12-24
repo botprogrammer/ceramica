@@ -135,12 +135,14 @@ export function CameraRig() {
       goal.current.z = clamp(goal.current.z + (-side * s - fwd * c) * speed, MOVE.z[0], MOVE.z[1]);
     }
     const n = now.current, g = goal.current;
+    // Portrait screens: look a little further down, so the floor (the tile) fills more of the view.
+    const portraitTilt = size.width < size.height ? -0.07 : 0;
     const a = 1 - Math.exp(-dt * 5);
     n.x += (g.x - n.x) * a;
     n.z += (g.z - n.z) * a;
     n.yaw += (g.yaw - n.yaw) * a;
     n.pitch += (g.pitch - n.pitch) * a;
-    const yaw = BASE_YAW + n.yaw, pitch = BASE_PITCH + n.pitch;
+    const yaw = BASE_YAW + n.yaw, pitch = BASE_PITCH + n.pitch + portraitTilt;
     camera.position.set(n.x, EYE.y, n.z);
     const dir = new THREE.Vector3(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
     camera.lookAt(camera.position.clone().add(dir));

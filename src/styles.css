@@ -27,6 +27,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--green); outline
 .stage { position: fixed; inset: 0; touch-action: none; }
 .stage canvas { display: block; touch-action: none; }
 
+/* Soft scrim so the white brand text reads over a white ceiling */
+.stage::after {
+  content: ''; position: absolute; inset: 0 0 auto 0; height: calc(120px + var(--safe-t)); pointer-events: none;
+  background: linear-gradient(rgba(35, 26, 17, 0.32), rgba(35, 26, 17, 0));
+}
 /* Brand, top left */
 .brand {
   position: fixed; top: calc(16px + var(--safe-t)); left: 18px;
@@ -160,4 +165,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--green); outline
 .sample-mark {
   position: fixed; border: 1.5px dashed rgba(255, 255, 255, 0.95); border-radius: 4px;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25); pointer-events: none; transition: all 0.3s ease;
+}
+
+.lost {
+  position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px;
+  background: rgba(243, 236, 224, 0.94); z-index: 30; text-align: center; padding: 24px;
+}
+.lost button {
+  min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--green); color: #fff;
+  font-weight: 600; cursor: pointer;
 }

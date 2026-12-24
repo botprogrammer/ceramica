@@ -5,7 +5,7 @@
 // grading or contrast is applied to it; only the shared lighting and the
 // neutral tone mapper act on it, exactly as on every other surface.
 //
-// Shine: the floor is a normal PBR (MeshStandardMaterial) surface. For the
+// Shine: the floor is a normal PBR (MeshPhysicalMaterial) surface. For the
 // glossy finish, the environment reflection term ("radiance") is replaced by a
 // real mirror image of the room rendered from below the floor (PlanarReflection),
 // so the PBR Fresnel decides how strong it is: faint straight down, strong at
@@ -54,7 +54,9 @@ export function createTileMaterial(atlas: THREE.Texture, spec: TileSpec, origin:
     uReflLod: { value: 6 },
   };
 
-  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0 });
+  // Polished porcelain is a glass glaze over the body: index of refraction about
+  // 1.5-1.6 (F0 4-5 %). We use 1.6. The same value is used for both finishes.
+  const mat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 1, metalness: 0, ior: 1.6, specularIntensity: 1 });
   mat.name = 'tile-floor';
   // A dummy map so three declares vMapUv etc.; the real lookup happens below.
   mat.onBeforeCompile = (shader) => {
@@ -82,6 +84,7 @@ export function createTileMaterial(atlas: THREE.Texture, spec: TileSpec, origin:
         uniform float uReflOn;
         uniform float uReflLod;
         float tGrout;      // 1 in the joint, 0 on the tile face
+        vec3 tReflDebug;
         vec2 tSlope;       // tiny surface slope (bevel + lippage), world xz
         float hash12(vec2 p) {
           vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -156,15 +159,27 @@ export function createTileMaterial(atlas: THREE.Texture, spec: TileSpec, origin:
         {
           vec4 rc = uReflMatrix * vec4(vWPos, 1.0);
           vec2 ruv = rc.xy / rc.w + tSlope * 0.6;
-          float lod = clamp(log2(1.0 + material.roughness * 48.0), 0.0, uReflLod);
+          // Polished glaze: nearly sharp. Rougher surfaces sample blurrier mip levels.
+          float lod = clamp((material.roughness - 0.04) * 14.0, 0.0, uReflLod);
           vec3 refl = textureLod(uRefl, ruv, lod).rgb;
           float w = uReflOn * (1.0 - tGrout) * (1.0 - smoothstep(0.12, 0.4, material.roughness));
           radiance = mix(radiance, refl, w);
+          #ifdef REFL_DEBUG
+          tReflDebug = refl;
+          #endif
         }
         #endif`,
       );
   };
-  mat.customProgramCacheKey = () => 'tile-floor-v1';
+  if (import.meta.env.VITE_REFL_DEBUG) {
+    mat.defines = { REFL_DEBUG: '' };
+    const prev = mat.onBeforeCompile;
+    mat.onBeforeCompile = (sh, r) => {
+      prev(sh, r);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n#ifdef REFL_DEBUG\ngl_FragColor = vec4(tReflDebug, 1.0);\n#endif');
+    };
+  }
+  mat.customProgramCacheKey = () => 'tile-floor-v1' + (import.meta.env.VITE_REFL_DEBUG ? '-dbg' : '');
   return { material: mat, uniforms };
 }
 

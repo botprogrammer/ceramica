@@ -14,7 +14,7 @@ import { chromium } from 'playwright';
 const round = process.argv[2] || 'tmp';
 const OUT = path.resolve('shots', round);
 fs.mkdirSync(OUT, { recursive: true });
-const DIST = path.resolve('dist');
+const DIST = path.resolve(process.env.DIST || 'dist');
 const PORT = 4179;
 
 const CSP = [
@@ -100,6 +100,27 @@ for (const vp of VIEWPORTS.filter((v) => !only || v.name === only)) {
   }
   await ctx.close();
 }
+// Loading on a "normal 4G" phone connection (12 Mbit/s down, 70 ms latency):
+// a mid-load screenshot of the progress screen, and time until the room is ready.
+if (!only || only === 'phone') {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage();
+  const cdp = await ctx.newCDPSession(page);
+  await cdp.send('Network.enable');
+  await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
+  await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 70, downloadThroughput: (12e6 / 8), uploadThroughput: (4e6 / 8) });
+  const t0 = Date.now();
+  await page.goto(`http://localhost:${PORT}/`);
+  await page.waitForSelector('.loader-bar', { timeout: 30000 });
+  report.timings['4g-loader-visible'] = Date.now() - t0;
+  await page.waitForTimeout(Math.max(0, 4000 - (Date.now() - t0)));
+  await page.screenshot({ path: path.join(OUT, 'phone-4g-loading.jpg'), type: 'jpeg', quality: 85 });
+  report.timings['4g-loader-text-at-4s'] = await page.textContent('.loader-text');
+  await page.waitForSelector('html[data-ready="1"]', { timeout: 240000 });
+  report.timings['4g-room-ready'] = Date.now() - t0;
+  await ctx.close();
+}
+
 await browser.close();
 server.close();
 fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 2));

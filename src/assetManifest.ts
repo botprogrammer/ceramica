@@ -9,10 +9,6 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 1892935
   },
   {
-    "url": "assets/models/barn-lamp.glb",
-    "bytes": 331512
-  },
-  {
     "url": "assets/models/brass-pot.glb",
     "bytes": 121488
   },
@@ -77,4 +73,4 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 72564
   }
 ];
-export const ASSET_BYTES = 11678087;
+export const ASSET_BYTES = 11346575;

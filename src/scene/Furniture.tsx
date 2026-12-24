@@ -29,9 +29,9 @@ const RESTYLE: Record<string, (m: Mat) => void> = {
   },
   chair(m) {
     if (m.name.includes('fabric')) {
-      // Mango velvet becomes a warm oatmeal velvet (the texture keeps the weave).
-      m.color = lin('#d8c3a0');
-      if ('sheen' in m) m.sheenColor = lin('#f1e4cc');
+      // Mango velvet becomes a caramel velvet that sits with teak and brass.
+      m.color = lin('#b07a45');
+      if ('sheen' in m) { m.sheenColor = lin('#e0b585'); m.sheenRoughness = 0.5; }
     }
   },
   'picture-frame'(m) {
@@ -61,7 +61,7 @@ export const PLACEMENTS: Placement[] = [
   // Back wall, right of the window
   { id: 'sofa', pos: [1.15, 0, SOFA_Z] },
   { id: 'pillows', pos: [1.15, 0.43, SOFA_Z - 0.18] },
-  { id: 'picture-frame', pos: [1.15, 1.66, ROOM.z0 + 0.005] },
+
   { id: 'side-table', pos: [2.42, 0, ROOM.z0 + 0.34] },
   { id: 'diya-lantern', pos: [2.42, 0.76, ROOM.z0 + 0.34] },
   // In front of the sofa
@@ -70,10 +70,10 @@ export const PLACEMENTS: Placement[] = [
   { id: 'brass-pot', pos: [1.45, 0.39, -0.74], scale: 0.62 },
   // Left wall: teak console with brass and a carved elephant
   { id: 'cabinet', pos: [ROOM.x0 + 0.27, 0, 0.35], rotY: Math.PI / 2 },
-  { id: 'brass-vase', pos: [ROOM.x0 + 0.27, 0.68, 1.15] },
-  { id: 'elephant', pos: [ROOM.x0 + 0.27, 0.68, 0.2], rotY: Math.PI / 2, scale: 1.6 },
-  { id: 'ceramic-vase', pos: [ROOM.x0 + 0.29, 0.68, -0.45] },
-  { id: 'barn-lamp', pos: [ROOM.x0 + 0.002, 1.75, 0.35], rotY: Math.PI / 2 },
+  { id: 'brass-vase', pos: [ROOM.x0 + 0.27, 0.68, -0.55] },
+  { id: 'elephant', pos: [ROOM.x0 + 0.27, 0.68, 0.05], rotY: Math.PI / 2, scale: 1.6 },
+  { id: 'ceramic-vase', pos: [ROOM.x0 + 0.29, 0.68, 1.2] },
+  { id: 'picture-frame', pos: [ROOM.x0 + 0.005, 1.62, 0.35], rotY: Math.PI / 2, scale: 1.25 },
   // Corner by the window
   { id: 'plant', pos: [ROOM.x0 + 0.42, 0, ROOM.z0 + 0.45], rotY: 0.6 },
   // Reading corner: armchair by the window, in the sun, turned towards the room
@@ -88,8 +88,19 @@ function prepare(id: string, gltf: GLTF) {
     const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
     const transparent = mats.some((m) => m.transparent || (m as Mat).transmission);
     mesh.castShadow = !transparent;
+    // Bounds of quantised meshes can be off; the mirrored floor camera must never cull furniture.
+    mesh.frustumCulled = false;
     mesh.receiveShadow = true;
     for (const m of mats as Mat[]) {
+      // Transmission makes three.js keep an extra full-screen buffer per camera
+      // (the floor reflection is a second camera). Plain transparent glass instead.
+      if (m.transmission) {
+        m.transmission = 0;
+        m.transparent = true;
+        m.opacity = 0.22;
+        m.roughness = 0.02;
+        m.depthWrite = false;
+      }
       RESTYLE[id]?.(m);
       if (m.map) m.map.anisotropy = 8;
       m.needsUpdate = true;

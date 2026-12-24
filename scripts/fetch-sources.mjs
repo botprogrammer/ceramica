@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 
 const OUT = path.resolve('assets-src');
 const KHRONOS = 'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models';
-const khronos = ['GlamVelvetSofa', 'SheenChair', 'DiffuseTransmissionPlant', 'GlassVaseFlowers', 'AnisotropyBarnLamp'];
+const khronos = ['GlamVelvetSofa', 'SheenChair', 'DiffuseTransmissionPlant', 'GlassVaseFlowers'];
 const polyhaven = [
   'modern_wooden_cabinet', 'modern_coffee_table_01', 'side_table_tall_01', 'brass_vase_01', 'brass_pot_01',
   'brass_diya_lantern', 'carved_wooden_elephant', 'throw_pillows_01', 'ceramic_vase_02', 'hanging_picture_frame_02',

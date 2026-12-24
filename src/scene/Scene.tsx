@@ -31,6 +31,7 @@ type Props = {
   assets: Loaded;
   gloss: number; // target finish: 1 glossy, 0 matt
   quality: Quality;
+  dpr: number;
   onReady: () => void;
   onFrame?: (gl: THREE.WebGLRenderer, camera: THREE.Camera) => void;
 };
@@ -45,7 +46,7 @@ function Lights() {
   const sunPos = target.position.clone().addScaledVector(SUN_DIR, -12);
   const area = useMemo(() => {
     const w = WINDOW.x1 - WINDOW.x0, h = WINDOW.y1 - WINDOW.y0;
-    const l = new THREE.RectAreaLight('#f4f6fb', 9.0, w, h);
+    const l = new THREE.RectAreaLight('#f4f6fb', 7.0, w, h);
     l.position.set((WINDOW.x0 + WINDOW.x1) / 2, (WINDOW.y0 + WINDOW.y1) / 2, ROOM.z0 - 0.02);
     l.lookAt(l.position.x, l.position.y, 0);
     return l;
@@ -104,7 +105,7 @@ function RoomLight({ assets, onReady }: { assets: Loaded; onReady: () => void })
       scene.background = assets.garden;
       scene.backgroundIntensity = 14.0;
       // Bounce light is kept low so light visibly falls off away from the window.
-      scene.environmentIntensity = 0.6;
+      scene.environmentIntensity = 0.45;
     };
     // Wait two frames so materials are compiled and shadow maps exist.
     requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -117,7 +118,7 @@ function RoomLight({ assets, onReady }: { assets: Loaded; onReady: () => void })
   return null;
 }
 
-function Floor({ assets, gloss }: { assets: Loaded; gloss: number }) {
+function Floor({ assets, gloss, quality }: { assets: Loaded; gloss: number; quality: Quality }) {
   const { gl, scene, camera, size } = useThree();
   const floor = useRef<THREE.Mesh>(null!);
   const { material, uniforms } = useMemo(
@@ -136,7 +137,8 @@ function Floor({ assets, gloss }: { assets: Loaded; gloss: number }) {
     uniforms.uReflOn.value = current.current;
     if (current.current > 0.001) {
       const dpr = gl.getPixelRatio();
-      refl.setSize(Math.round(size.width * dpr * 0.5), Math.round(size.height * dpr * 0.5));
+      const k = quality === 'high' ? 0.6 : 0.45;
+      refl.setSize(Math.round(size.width * dpr * k), Math.round(size.height * dpr * k));
       refl.render(gl, scene, camera as THREE.PerspectiveCamera, [floor.current]);
       uniforms.uRefl.value = refl.target.texture;
       uniforms.uReflMatrix.value.copy(refl.matrix);
@@ -157,7 +159,7 @@ function FrameHook({ onFrame }: { onFrame?: (gl: THREE.WebGLRenderer, camera: TH
   return null;
 }
 
-export function Scene({ assets, gloss, quality, onReady, onFrame }: Props) {
+export function Scene({ assets, gloss, quality, dpr, onReady, onFrame }: Props) {
   const gl = useThree((s) => s.gl);
   useEffect(() => {
     // Static room: draw shadow maps on demand, not every frame.
@@ -171,12 +173,13 @@ export function Scene({ assets, gloss, quality, onReady, onFrame }: Props) {
       <Lights />
       <Room />
       <Furniture models={assets.models} />
-      <Floor assets={assets} gloss={gloss} />
+      <Floor assets={assets} gloss={gloss} quality={quality} />
       <RoomLight assets={assets} onReady={onReady} />
-      <EffectComposer multisampling={quality === 'high' ? 4 : 0} frameBufferType={THREE.HalfFloatType}>
+      {/* MSAA only where pixels are large; at DPR 1.5+ it costs a lot of memory for little gain. */}
+      <EffectComposer multisampling={quality === 'high' && dpr < 1.4 ? 4 : 0} frameBufferType={THREE.HalfFloatType}>
         <N8AO aoRadius={1.1} distanceFalloff={1.0} intensity={3.2} halfRes={quality === 'low'} quality={quality === 'high' ? 'medium' : 'low'} />
         {/* Only very bright light (the window, direct sun) glows, as in a camera. */}
-        <Bloom luminanceThreshold={1.6} luminanceSmoothing={0.4} intensity={0.35} mipmapBlur />
+        <Bloom luminanceThreshold={3.0} luminanceSmoothing={0.6} intensity={0.16} mipmapBlur />
         <ToneMapping mode={ToneMappingMode.NEUTRAL} />
       </EffectComposer>
       <FrameHook onFrame={onFrame} />

@@ -23,7 +23,7 @@ export const SUN_DIR = new THREE.Vector3(0.42, -0.8, 0.42).normalize();
 
 export const PALETTE = {
   wall: '#ebe0ca', // cream
-  ceiling: '#f3eee4',
+  ceiling: '#ebe6dc',
   wood: '#6e4528', // teak
   brass: '#c9a35e',
   green: '#1d4535', // the one deep green accent
