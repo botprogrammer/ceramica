@@ -6,12 +6,13 @@ import { defaultRoom, findRoom, rooms } from './data/rooms';
 import { finishes } from './data/finishes';
 import { findGrout, patterns } from './data/tileOptions';
 import { findTile, tiles } from './data/tiles';
-import type { Cover, Laying, Pattern, Place, Room, Size, Start, Surface, Tile } from './data/types';
+import type { Cover, Laying, Pattern, Place, Room, Size, Start, Surface, Tile, Time } from './data/types';
 import { loadAssets, type Assets, type Choice, type Progress } from './engine/loadAssets';
 import { Viewer } from './engine/Viewer';
 import { pickFloorSpot } from './engine/floorSpot';
 import type { FurnitureLayout } from './engine/Furniture';
 import { isPhoto, photoTile, type Slot, type TilePhoto } from './engine/photoTile';
+import { reducedMotion } from './reducedMotion';
 import { Loader } from './ui/Loader';
 import { TileCard } from './ui/TileCard';
 import { RoomPicker } from './ui/RoomPicker';
@@ -51,6 +52,7 @@ const firstChoice = (): Choice => opening(firstRoom());
 /** The visitor's own tile as cut for the floor or the wall. */
 type OwnTile = { photo: TilePhoto; tile: Tile; size: Size; trimmed: boolean };
 
+const DIM_MS = 300; // as in styles.css
 const onCreditsPage = () => location.hash === '#credits';
 const canShow3d = hasWebGL2();
 
@@ -66,6 +68,9 @@ export function App() {
   // Whether the card is about the floor or the wall. Each keeps its own tile, finish and options.
   const [surface, setSurface] = useState<Surface>('floor');
   const [ready, setReady] = useState(false);
+  // Day or evening, and whether the view is dimmed while the light is changed.
+  const [time, setTime] = useState<Time>('day');
+  const [dimmed, setDimmed] = useState(false);
   // What is open besides the folded card. One at a time: on a phone there is no room for both.
   const [open, setOpen] = useState<'options' | 'compare' | null>(null);
   // The visitor's own tile, once laid, and whether its editor is open. The floor and the wall
@@ -106,16 +111,17 @@ export function App() {
 
   const onReady = useCallback(() => {
     setReady(true);
+    setDimmed(false);
     document.documentElement.dataset.ready = '1'; // for automated tests
   }, []);
   useEffect(() => {
     // For automated tests.
     const { tile, finish, laying } = floor;
     Object.assign(document.documentElement.dataset, {
-      room: room.id, tile: tile.id, finish, size: laying.size.join('x'), pattern: laying.pattern.id, grout: laying.grout.id,
+      time, room: room.id, tile: tile.id, finish, size: laying.size.join('x'), pattern: laying.pattern.id, grout: laying.grout.id,
       wall: wall ? `${wall.tile.id} ${wall.finish} ${wall.laying.size.join('x')} ${wall.laying.pattern.id} ${wall.laying.grout.id}` : 'paint',
     });
-  }, [room, floor, wall]);
+  }, [time, room, floor, wall]);
 
   // After each frame: if the colour check asked for a picture, give it one.
   const onFrame = useCallback((gl: THREE.WebGLRenderer, camera: THREE.Camera, layout: FurnitureLayout) => {
@@ -166,6 +172,12 @@ export function App() {
     if (part.size && cut && cover?.tile === cut.tile) layPhoto(cut.photo, part.size);
     else setCover((c) => c && { ...c, laying: { ...c.laying, ...part } });
   };
+  /** Dims the view, swaps the light, and shows it again once the room is lit (onReady). */
+  const changeTime = () => {
+    setDimmed(true);
+    setOpen(null);
+    setTimeout(() => setTime((t) => (t === 'day' ? 'evening' : 'day')), reducedMotion() ? 0 : DIM_MS);
+  };
   const retry = () => {
     setProblem(null);
     setAttempt((n) => n + 1);
@@ -178,9 +190,9 @@ export function App() {
   const downloading = ready && wanted !== shown && progress.loaded < progress.total;
   return (
     <>
-      <main className="stage" aria-label={`3D view of ${describe(room)} with ${floor.tile.name} tiles on the floor${wall ? ` and ${wall.tile.name} tiles on the wall` : ''}. Drag or use the arrow keys to look around; tap the floor to walk there.`}>
+      <main className={`stage${dimmed ? ' dimmed' : ''}`} aria-label={`3D view of ${describe(room)} with ${floor.tile.name} tiles on the floor${wall ? ` and ${wall.tile.name} tiles on the wall` : ''}${time === 'evening' ? ', in the evening' : ''}. Drag or use the arrow keys to look around; tap the floor to walk there.`}>
         {assets && (
-          <Viewer room={room} floor={floor} wall={wall} facing={surface} assets={assets} paused={editing} onReady={onReady} onFrame={onFrame} onContextLost={onContextLost} />
+          <Viewer room={room} floor={floor} wall={wall} facing={surface} time={time} assets={assets} paused={editing} onReady={onReady} onFrame={onFrame} onContextLost={onContextLost} />
         )}
       </main>
 
@@ -207,7 +219,7 @@ export function App() {
               onLaying={changeLaying}
               optionsOpen={open === 'options'}
               onOptions={() => setOpen((v) => (v === 'options' ? null : 'options'))}
-              onCompare={() => setOpen('compare')}
+              onCompare={time === 'day' ? () => setOpen('compare') : null}
               sizeNote={cut?.trimmed && cover?.tile === cut.tile ? CUT_NOTE : null}
             />
             {open === 'compare' && <Compare originalUrl={swatch} finish={finishes[floor.finish].name.toLowerCase()} request={requestCapture} onClose={closeCompare} />}
@@ -219,7 +231,7 @@ export function App() {
           </p>
         )}
       </div>
-      <Corner hidden={hidden} onHide={setHidden} />
+      <Corner hidden={hidden} onHide={setHidden} time={ready ? time : null} onTime={dimmed ? undefined : changeTime} />
 
       {editing && <PhotoEditor current={anyCut ?? null} onLay={layPhoto} onClose={closeEditor} />}
       <Loader progress={progress} done={ready} />

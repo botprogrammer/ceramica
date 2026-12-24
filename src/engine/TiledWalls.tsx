@@ -8,7 +8,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { finishes } from '../data/finishes';
-import type { Cover, Room } from '../data/types';
+import type { Cover, Room, Time } from '../data/types';
 import { wallGrid } from '../tiles/layout';
 import type { Quality } from './quality';
 import { RoomReflection } from './RoomReflection';
@@ -24,6 +24,7 @@ type Props = {
   quality: Quality;
   /** The floor's tile: shiny walls show it, so a new one means a new picture of the room. */
   floor: Cover;
+  time: Time;
 };
 
 /** How far the tiles stand out from the painted wall, metres. */
@@ -34,7 +35,7 @@ function slab({ a0, a1, y0, y1 }: Piece) {
   return new THREE.BoxGeometry(a1 - a0, y1 - y0, TILE_DEPTH).translate((a0 + a1) / 2, (y0 + y1) / 2, TILE_DEPTH / 2);
 }
 
-export function TiledWalls({ room, cover, atlas, relief, quality, floor }: Props) {
+export function TiledWalls({ room, cover, atlas, relief, quality, floor, time }: Props) {
   const { tile, laying, finish } = cover;
   const uniforms = useMemo(() => newTileUniforms(), []);
 
@@ -54,7 +55,7 @@ export function TiledWalls({ room, cover, atlas, relief, quality, floor }: Props
   }, [walls, tile, laying, atlas]);
   useLayoutEffect(() => layRelief(uniforms, tile, laying.size, relief), [uniforms, tile, laying, relief]);
   useFinish(uniforms, cover, quality);
-  useRoomPicture(uniforms, room, finishes[finish].mirror === 1, quality, cover, floor);
+  useRoomPicture(uniforms, room, finishes[finish].mirror === 1, quality, cover, floor, time);
 
   return (
     <>
@@ -72,7 +73,7 @@ export function TiledWalls({ room, cover, atlas, relief, quality, floor }: Props
  * the room, the light or one of the tiles changes: once the new bounce light
  * is there, and again when a change of finish has glided to its end.
  */
-function useRoomPicture(uniforms: TileUniforms, room: Room, wanted: boolean, quality: Quality, wall: Cover, floor: Cover) {
+function useRoomPicture(uniforms: TileUniforms, room: Room, wanted: boolean, quality: Quality, wall: Cover, floor: Cover, time: Time) {
   const { gl, scene } = useThree();
   const picture = useMemo(() => (wanted ? new RoomReflection(quality === 'high' ? 512 : 256) : null), [wanted, quality]);
   useEffect(() => () => {
@@ -83,8 +84,8 @@ function useRoomPicture(uniforms: TileUniforms, room: Room, wanted: boolean, qua
   const since = useRef({ frames: 0, seconds: 0, taken: 0 });
   useEffect(() => {
     since.current = { frames: 0, seconds: 0, taken: 0 };
-    // eslint-disable-next-line react/exhaustive-effect-dependencies -- the picture shows the room and both tiles
-  }, [picture, room, wall, floor]);
+    // eslint-disable-next-line react/exhaustive-effect-dependencies -- the picture shows the room, its light and both tiles
+  }, [picture, room, wall, floor, time]);
 
   useFrame((_, dt) => {
     const s = since.current;

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import type { Cover, Room, Surface } from '../data/types';
+import type { Cover, Room, Surface, Time } from '../data/types';
 import { CameraRig, type Marks as MarkState, type Steering } from '../controls/CameraRig';
 import { Gestures } from '../controls/Gestures';
 import { exposeForTests } from '../testHooks';
@@ -19,6 +19,7 @@ import { TiledWalls } from './TiledWalls';
 import { WallMirror } from './WallMirror';
 import { wallToFace } from './walls';
 import { Lights } from './Lights';
+import { LampLight } from './LampLight';
 import { BounceLight } from './BounceLight';
 import { Effects } from './Effects';
 
@@ -31,6 +32,7 @@ type Props = {
   wall: Cover | null;
   /** What the tile card is about: for the wall, the view turns to it. */
   facing: Surface;
+  time: Time;
   assets: Assets;
   quality: Quality;
   pixelRatio: number;
@@ -51,7 +53,7 @@ function useFreeWhenHidden(shown: (THREE.Texture | null | undefined)[]) {
   });
 }
 
-export function Scene({ room, floor, wall, facing, assets, quality, pixelRatio, onReady, onFrame }: Props) {
+export function Scene({ room, floor, wall, facing, time, assets, quality, pixelRatio, onReady, onFrame }: Props) {
   const gl = useThree((s) => s.gl);
   const m = useRoomMaterials(room);
   const [layout, setLayout] = useState<FurnitureLayout>(EMPTY);
@@ -91,15 +93,15 @@ export function Scene({ room, floor, wall, facing, assets, quality, pixelRatio, 
       {/* A new room starts from its own view: keyed so the camera state starts afresh. */}
       <CameraRig key={room.id} room={room} footprints={layout.footprints} steer={steer} marks={marks} />
       <Gestures room={room} solids={layout.solids} steer={steer} marks={marks} />
-      <Lights room={room} />
+      {time === 'day' ? <Lights room={room} /> : <LampLight room={room} m={m} models={assets.models} quality={quality} />}
       <RoomShell room={room} m={m} />
       <Openings room={room} m={m} />
       <Furniture placements={room.furniture} models={assets.models} onLayout={onLayout} />
       {room.mirrors.map((mirror, i) => <WallMirror key={`${room.id}-${i}`} room={room} mirror={mirror} quality={quality} />)}
       <Marks marks={marks} />
       <TileFloor room={room} cover={floor} quality={quality} {...onFloor} />
-      {wall && onWall && <TiledWalls room={room} cover={wall} floor={floor} quality={quality} {...onWall} />}
-      <BounceLight room={room} floorTile={floor.tile} wallTile={wall?.tile ?? null} gardenView={assets.gardenView} gardenLight={assets.gardenLight} onReady={onReady} />
+      {wall && onWall && <TiledWalls room={room} cover={wall} floor={floor} time={time} quality={quality} {...onWall} />}
+      <BounceLight room={room} time={time} floorTile={floor.tile} wallTile={wall?.tile ?? null} gardenView={assets.gardenView} gardenLight={assets.gardenLight} onReady={onReady} />
       <Effects quality={quality} pixelRatio={pixelRatio} />
     </>
   );

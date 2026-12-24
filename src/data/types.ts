@@ -115,9 +115,24 @@ export type Model = {
   /** What a person would call it ("Sofa"). */
   label: string;
   changes?: MaterialChange[];
+  /** It is a lamp, lit in the evening. */
+  lamp?: Lamp;
+};
+
+export type Lamp = {
+  /** Part of the name of the material that glows, and how brightly. */
+  glass?: string;
+  glow?: number;
+  /** Where its light comes from, in the model's own frame. */
+  at: Vec3;
+  color: string;
+  power: number; // candela
 };
 
 /* ----------------------------------------------------------------- rooms */
+
+/** Daylight, or the lamps on after sunset. */
+export type Time = 'day' | 'evening';
 
 export type Wall = 'back' | 'left' | 'right' | 'front';
 

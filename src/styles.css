@@ -25,7 +25,9 @@ button { font: inherit; color: inherit; }
 button:focus-visible, a:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 
 .stage { position: fixed; inset: 0; touch-action: none; }
-.stage canvas { display: block; touch-action: none; }
+.stage canvas { display: block; touch-action: none; transition: opacity 0.3s; }
+.stage.dimmed { background: #17120d; } /* while day turns into evening, and back */
+.stage.dimmed canvas { opacity: 0; }
 
 /* Soft scrim so the white brand text reads over a white ceiling */
 .stage::after {

@@ -21,7 +21,8 @@ type Props = {
   onLaying: (part: Partial<Laying>) => void;
   optionsOpen: boolean;
   onOptions: () => void;
-  onCompare: () => void;
+  /** null: no colour check now (it compares with daylight). */
+  onCompare: (() => void) | null;
   /** A line under the sizes. */
   sizeNote: string | null;
 };

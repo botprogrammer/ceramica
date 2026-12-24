@@ -7,13 +7,14 @@ import { initialPixelRatio, initialQuality, type Quality } from './quality';
 import { Scene, type FrameListener } from './Scene';
 import { pinnedQuality } from '../testHooks';
 import type { Assets } from './loadAssets';
-import type { Cover, Room, Surface } from '../data/types';
+import type { Cover, Room, Surface, Time } from '../data/types';
 
 type Props = {
   room: Room;
   floor: Cover;
   wall: Cover | null;
   facing: Surface;
+  time: Time;
   assets: Assets;
   /** Stops drawing while something covers the whole room. */
   paused: boolean;

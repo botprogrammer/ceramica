@@ -1,14 +1,23 @@
-// The top-right corner: the Credits link and two small round buttons.
+// The top-right corner: the Credits link and small round buttons.
+//  - The moon turns the lamps on, for the room in the evening; again for daylight.
 //  - The eye hides every other button, for a clean view. It stays, faintly.
 //  - Full screen, on phones and tablets whose browser allows it (not iPhone Safari).
 import { useEffect, useState } from 'react';
+import type { Time } from '../data/types';
 import { touchScreen } from './Hint';
 
-type Props = { hidden: boolean; onHide: (hidden: boolean) => void };
+type Props = {
+  hidden: boolean;
+  onHide: (hidden: boolean) => void;
+  /** null until the room shows. */
+  time: Time | null;
+  /** Not given while the light is changing. */
+  onTime?: () => void;
+};
 
 const canFullScreen = touchScreen && typeof document !== 'undefined' && document.fullscreenEnabled;
 
-export function Corner({ hidden, onHide }: Props) {
+export function Corner({ hidden, onHide, time, onTime }: Props) {
   const [full, setFull] = useState(false);
   useEffect(() => {
     const onChange = () => setFull(!!document.fullscreenElement);
@@ -25,6 +34,15 @@ export function Corner({ hidden, onHide }: Props) {
   return (
     <div className={`corner${hidden ? ' faint' : ''}`}>
       {!hidden && <a className="credits-link" href="#credits">Credits</a>}
+      {time && !hidden && (
+        <button className="round" onClick={onTime} aria-disabled={!onTime} aria-label="Evening light" title="Evening light" aria-pressed={time === 'evening'}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            {time === 'evening'
+              ? <><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4" /></>
+              : <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />}
+          </svg>
+        </button>
+      )}
       {canFullScreen && !hidden && (
         <button className="round" onClick={toggleFull} aria-label="Full screen" aria-pressed={full}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
