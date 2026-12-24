@@ -23,7 +23,10 @@ Built in a chat session, not in Claude Code, while the owner slept; he waived th
 - Travertine on a whole wall is heavy, as on the floor: it is still the placeholder.
 
 ### Checks (software graphics)
-CHECKS_4B3
+- Type check, lint and 173 unit tests passed on the finished part.
+- All browser tests on phone (density 1) passed but one: "every finish looks different" (Carving against Matt 0.26, limit 0.3), the known limit of density 1. At density 2, which the project uses, it passed.
+- First view of the living room against the approved build, light mode: every pixel outside the card is the same.
+- The complete run on the final branch is under Part 6.
 
 ## Part 4B-2: size, pattern, grout and photo upload (branch `part-4b`, approved by the owner)
 
