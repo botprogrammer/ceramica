@@ -12,7 +12,10 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, KHRMaterialsVariants } from '@gltf-transform/extensions';
-import { dedup, prune, quantize, textureCompress, weld } from '@gltf-transform/functions';
+import { dedup, prune, quantize, simplify, simplifyPrimitive, textureCompress, weld } from '@gltf-transform/functions';
+import { MeshoptSimplifier } from 'meshoptimizer';
+import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
+import { FloatType } from 'three';
 
 const SRC = path.resolve('assets-src');
 const OUT = path.resolve('public/assets');
@@ -54,7 +57,31 @@ await sharp(path.join(SRC, 'hdri/ninomaru_teien_tonemapped.jpg'))
   .resize(2048, 1024)
   .webp({ quality: 80, effort: 6 })
   .toFile(path.join(OUT, 'garden.webp'));
-fs.copyFileSync(path.join(SRC, 'hdri/ninomaru_teien_1k.hdr'), path.join(OUT, 'garden_1k.hdr'));
+// The HDR only lights the room (bounce capture), so half size is plenty: 2x2 box
+// filter in linear light, written back as flat (non-RLE) RGBE.
+{
+  const buf = fs.readFileSync(path.join(SRC, 'hdri/ninomaru_teien_1k.hdr'));
+  const loader = new HDRLoader().setDataType(FloatType);
+  const { width: w, height: h, data } = loader.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
+  const W2 = w >> 1, H2 = h >> 1;
+  const out = Buffer.alloc(W2 * H2 * 4);
+  for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) {
+    const rgb = [0, 0, 0];
+    for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
+      const i = ((2 * y + dy) * w + 2 * x + dx) * 4;
+      for (let c = 0; c < 3; c++) rgb[c] += data[i + c] / 4;
+    }
+    const m = Math.max(...rgb), o = (y * W2 + x) * 4;
+    if (m < 1e-32) continue;
+    const e = Math.ceil(Math.log2(m) + 1e-9);
+    const f = 256 / 2 ** e;
+    for (let c = 0; c < 3; c++) out[o + c] = Math.min(255, Math.floor(rgb[c] * f));
+    out[o + 3] = e + 128;
+  }
+  const header = Buffer.from(`#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y ${H2} +X ${W2}\n`, 'ascii');
+  fs.rmSync(path.join(OUT, 'garden_1k.hdr'), { force: true });
+  fs.writeFileSync(path.join(OUT, 'garden.hdr'), Buffer.concat([header, out]));
+}
 
 /* --------------------------------------------------------------- artwork */
 // An original abstract artwork for the picture frame (drawn here, so no licence needed).
@@ -78,10 +105,10 @@ const artPng = await sharp(Buffer.from(artSvg)).resize(1024, 1024, { fit: 'fill'
 /* ---------------------------------------------------------------- models */
 const MODELS = [
   { id: 'sofa', src: 'khronos/GlamVelvetSofa.glb', tex: 1024, variant: 'Champagne' },
-  { id: 'chair', src: 'khronos/SheenChair.glb', tex: 1024, variant: 'Mango Velvet', drop: ['label'] },
-  { id: 'plant', src: 'khronos/DiffuseTransmissionPlant.glb', tex: 1024, drop: ['wings'] },
+  { id: 'chair', src: 'khronos/SheenChair.glb', tex: 1024, simplify: 0.5, variant: 'Mango Velvet', drop: ['label'] },
+  { id: 'plant', src: 'khronos/DiffuseTransmissionPlant.glb', tex: 1024, simplify: 0.45, drop: ['wings'], dropMesh: ['firefly'], heavy: { dirt: 0.06 } },
   { id: 'vase-flowers', src: 'khronos/GlassVaseFlowers.glb', tex: 512 },
-  { id: 'cabinet', src: 'polyhaven/modern_wooden_cabinet', tex: 1024 },
+  { id: 'cabinet', src: 'polyhaven/modern_wooden_cabinet', tex: 1024, simplify: 0.4 },
   { id: 'coffee-table', src: 'polyhaven/modern_coffee_table_01', tex: 1024 },
   { id: 'side-table', src: 'polyhaven/side_table_tall_01', tex: 512 },
   { id: 'brass-vase', src: 'polyhaven/brass_vase_01', tex: 512 },
@@ -90,7 +117,7 @@ const MODELS = [
   { id: 'elephant', src: 'polyhaven/carved_wooden_elephant', tex: 512 },
   { id: 'ceramic-vase', src: 'polyhaven/ceramic_vase_02', tex: 512 },
   { id: 'picture-frame', src: 'polyhaven/hanging_picture_frame_02', tex: 512, art: true },
-  { id: 'pillows', src: 'polyhaven/throw_pillows_01', tex: 1024, tint: '#c99a45' },
+  { id: 'pillows', src: 'polyhaven/throw_pillows_01', tex: 512, tint: '#c99a45' },
 ];
 
 function srcFile(rel) {
@@ -120,6 +147,12 @@ for (const m of MODELS) {
       if (prim.getMaterial()?.getName().toLowerCase().includes(name)) prim.dispose();
     }
   }
+  for (const mesh of root.listMeshes()) {
+    if ((m.dropMesh ?? []).some((n) => mesh.getName().toLowerCase().includes(n))) {
+      mesh.listPrimitives().forEach((p) => p.dispose());
+      mesh.dispose();
+    }
+  }
   // Lights baked into sample files are not wanted in our scene.
   root.listExtensionsUsed().find((e) => e.extensionName === 'KHR_lights_punctual')?.dispose();
 
@@ -143,6 +176,16 @@ for (const m of MODELS) {
     dedup(),
     prune(),
     weld(),
+    // Parts that are mostly hidden (soil inside the pot) get far fewer triangles.
+    async (d) => {
+      await MeshoptSimplifier.ready;
+      for (const mesh of d.getRoot().listMeshes()) {
+        const r = m.heavy?.[mesh.getName().toLowerCase()];
+        if (r) for (const p of mesh.listPrimitives()) simplifyPrimitive(p, { simplifier: MeshoptSimplifier, ratio: r, error: 0.01 });
+      }
+    },
+    // Fewer triangles where the eye can't tell; error is relative to the model's size.
+    ...(m.simplify ? [simplify({ simplifier: MeshoptSimplifier, ratio: m.simplify, error: 0.0007 })] : []),
     textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [m.tex, m.tex], quality: 82 }),
     quantize({ quantizePosition: 14, quantizeNormal: 10, quantizeTexcoord: 12 }),
   );

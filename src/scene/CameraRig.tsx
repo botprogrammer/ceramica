@@ -21,6 +21,10 @@ export function CameraRig() {
   const goal = useRef({ x: EYE.x, z: EYE.z, yaw: 0, pitch: 0 });
   const now = useRef({ ...goal.current });
   const keys = useRef(new Set<string>());
+  // Portrait screens see a narrow slice of the room: turn a little to the right so
+  // the chair, window, sun patch and the green sofa all fit in the first view.
+  const yawOff = useRef(0);
+  yawOff.current = size.width < size.height ? -0.12 : 0;
 
   // Field of view: keep a reasonable horizontal view on portrait phones.
   useEffect(() => {
@@ -43,7 +47,7 @@ export function CameraRig() {
 
     const move = (dx: number, dz: number) => {
       // dx: metres to the right, dz: metres backwards, relative to where you face.
-      const yaw = BASE_YAW + goal.current.yaw;
+      const yaw = BASE_YAW + yawOff.current + goal.current.yaw;
       const s = Math.sin(yaw), c = Math.cos(yaw);
       goal.current.x = clamp(goal.current.x + dx * c + dz * s, MOVE.x[0], MOVE.x[1]);
       goal.current.z = clamp(goal.current.z - dx * s + dz * c, MOVE.z[0], MOVE.z[1]);
@@ -129,7 +133,7 @@ export function CameraRig() {
     const fwd = (k.has('w') || k.has('arrowup') ? 1 : 0) - (k.has('s') || k.has('arrowdown') ? 1 : 0);
     const side = (k.has('d') || k.has('arrowright') ? 1 : 0) - (k.has('a') || k.has('arrowleft') ? 1 : 0);
     if (fwd || side) {
-      const yaw = BASE_YAW + goal.current.yaw;
+      const yaw = BASE_YAW + yawOff.current + goal.current.yaw;
       const s = Math.sin(yaw), c = Math.cos(yaw);
       goal.current.x = clamp(goal.current.x + (side * c - fwd * s) * speed, MOVE.x[0], MOVE.x[1]);
       goal.current.z = clamp(goal.current.z + (-side * s - fwd * c) * speed, MOVE.z[0], MOVE.z[1]);
@@ -142,7 +146,7 @@ export function CameraRig() {
     n.z += (g.z - n.z) * a;
     n.yaw += (g.yaw - n.yaw) * a;
     n.pitch += (g.pitch - n.pitch) * a;
-    const yaw = BASE_YAW + n.yaw, pitch = BASE_PITCH + n.pitch + portraitTilt;
+    const yaw = BASE_YAW + yawOff.current + n.yaw, pitch = BASE_PITCH + n.pitch + portraitTilt;
     camera.position.set(n.x, EYE.y, n.z);
     const dir = new THREE.Vector3(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
     camera.lookAt(camera.position.clone().add(dir));

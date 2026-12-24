@@ -30,7 +30,9 @@ const RESTYLE: Record<string, (m: Mat) => void> = {
   chair(m) {
     if (m.name.includes('fabric')) {
       // Mango velvet becomes a caramel velvet that sits with teak and brass.
-      m.color = lin('#b07a45');
+      // The scan's colour map is very blotchy once recoloured: keep only its weave (normal map).
+      m.map = null;
+      m.color = lin('#a86e3c');
       if ('sheen' in m) { m.sheenColor = lin('#e0b585'); m.sheenRoughness = 0.5; }
     }
   },

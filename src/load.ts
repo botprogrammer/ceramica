@@ -100,7 +100,7 @@ export async function loadAll(onProgress: (p: Progress) => void): Promise<Loaded
   garden.mapping = THREE.EquirectangularReflectionMapping;
   garden.needsUpdate = true;
 
-  const hdr = new HDRLoader().setDataType(THREE.HalfFloatType).parse(bytes['assets/garden_1k.hdr']);
+  const hdr = new HDRLoader().setDataType(THREE.HalfFloatType).parse(bytes['assets/garden.hdr']);
   const gardenHdr = new THREE.DataTexture(hdr.data as unknown as BufferSource as never, hdr.width, hdr.height, THREE.RGBAFormat, hdr.type);
   gardenHdr.colorSpace = THREE.LinearSRGBColorSpace;
   gardenHdr.mapping = THREE.EquirectangularReflectionMapping;
