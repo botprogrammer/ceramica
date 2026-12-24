@@ -13,12 +13,12 @@ import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { ASSETS } from '../data/assetManifest';
 import { findModel } from '../data/furniture';
 import { finishes } from '../data/finishes';
-import type { Finish, Room, Tile } from '../data/types';
+import type { Finish, Laying, Room, Tile } from '../data/types';
 import { prepareModel } from './restyle';
 import type { ReliefMaps } from './tileMaterial';
 
-/** What the visitor wants to see. */
-export type Choice = { room: Room; tile: Tile; finish: Finish };
+/** What the visitor wants to see. (How the tile is laid needs no download.) */
+export type Choice = { room: Room; tile: Tile; finish: Finish; laying: Laying };
 
 export type Progress = { loaded: number; total: number; stage: 'download' | 'prepare' };
 

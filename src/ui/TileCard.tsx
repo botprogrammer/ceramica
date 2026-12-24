@@ -1,7 +1,9 @@
-// The tile card: which tile is on the floor, small pictures to change it, and
-// the one-tap finish switch.
+// The tile card: which tile is on the floor, small pictures to change it, the
+// one-tap finish switch, and the options (size, pattern, grout) folded away.
 import { finishes } from '../data/finishes';
-import type { Finish, Tile } from '../data/types';
+import type { Finish, Laying, Tile } from '../data/types';
+import { sizeText } from '../tiles/size';
+import { TileOptions } from './TileOptions';
 
 type Props = {
   tiles: Tile[];
@@ -9,12 +11,14 @@ type Props = {
   onTile: (t: Tile) => void;
   finish: Finish;
   onFinish: (f: Finish) => void;
-  compareOpen: boolean;
+  laying: Laying;
+  onLaying: (part: Partial<Laying>) => void;
+  optionsOpen: boolean;
+  onOptions: () => void;
   onCompare: () => void;
 };
 
-export function TileCard({ tiles, tile, onTile, finish, onFinish, compareOpen, onCompare }: Props) {
-  const [long, short] = tile.sizeMm;
+export function TileCard({ tiles, tile, onTile, finish, onFinish, laying, onLaying, optionsOpen, onOptions, onCompare }: Props) {
   return (
     <section className="card" aria-label="Floor tile">
       <div className="tile-info">
@@ -27,10 +31,10 @@ export function TileCard({ tiles, tile, onTile, finish, onFinish, compareOpen, o
         </div>
         <div>
           <div className="tile-name">{tile.name}</div>
-          <div className="tile-meta">{short} × {long} mm · {tile.note}</div>
+          <div className="tile-meta">{sizeText(laying.size)} mm · {tile.note}</div>
         </div>
-        <button className={`link${compareOpen ? ' on' : ''}`} onClick={onCompare} aria-expanded={compareOpen}>
-          Compare colour
+        <button className={`link${optionsOpen ? ' on' : ''}`} onClick={onOptions} aria-expanded={optionsOpen} aria-controls="tile-options">
+          Options
         </button>
       </div>
       <div className="seg" role="group" aria-label="Finish">
@@ -40,6 +44,7 @@ export function TileCard({ tiles, tile, onTile, finish, onFinish, compareOpen, o
           </button>
         ))}
       </div>
+      {optionsOpen && <TileOptions key={tile.id} tile={tile} laying={laying} onLaying={onLaying} onCompare={onCompare} />}
     </section>
   );
 }

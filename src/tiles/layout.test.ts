@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { atlasCell, atlasUv, cutsAcross, faceOf, tileAt, tileGrid, tileHash } from './layout';
 import { tiles } from '../data/tiles';
+import { patterns } from '../data/tileOptions';
 import { cosy as livingRoom } from '../data/rooms/cosy';
 
 const statuario = tiles[0];
-const grid = tileGrid(statuario, livingRoom);
+const [straight, half] = patterns;
+const size = statuario.sizesMm[0];
+const grid = tileGrid(statuario, { size, pattern: straight }, livingRoom);
 
 describe('tileGrid', () => {
   it('converts the tile size to metres, long side across the room', () => {
@@ -23,7 +26,7 @@ describe('tileGrid', () => {
 
   it('puts a joint on the centre line instead when that avoids thin slivers', () => {
     // 6.6 m: a tile on the centre line leaves 0.3 m slivers; a joint on it leaves 0.9 m cuts.
-    const g = tileGrid(statuario, { width: 6.6, depth: 4.8 });
+    const g = tileGrid(statuario, { size, pattern: straight }, { width: 6.6, depth: 4.8 });
     expect(g.originX).toBe(0);
     const c = cutsAcross(6.6, g.sizeX, g.originX, -3.3);
     expect(c.leftCut).toBeCloseTo(0.9);
@@ -52,6 +55,37 @@ describe('tileAt', () => {
     expect(t.col).toBe(-1);
     expect(t.u).toBeGreaterThanOrEqual(0);
     expect(t.u).toBeLessThan(1);
+  });
+});
+
+describe('half offset', () => {
+  const g = tileGrid(statuario, { size, pattern: half }, livingRoom);
+
+  it('moves every second row by half a tile, along the long side only', () => {
+    const inRow = (row: number, x: number) => tileAt(x, g.originZ + (row + 0.5) * g.sizeZ, g);
+    for (const row of [-3, -2, -1, 0, 1, 2, 3, 4]) {
+      const jointAt = g.originX + (row % 2 ? 0.6 : 0); // where a tile starts in this row
+      expect(inRow(row, jointAt + 0.001).u).toBeCloseTo(0, 2);
+      expect(inRow(row, jointAt - 0.001).u).toBeCloseTo(1, 2);
+      expect(inRow(row, jointAt + 0.3).u).toBeCloseTo(0.25);
+      expect(inRow(row, 0).v).toBeCloseTo(0.5);
+      expect(inRow(row, 0).row).toBe(row);
+    }
+  });
+
+  it('changes nothing else: size, joints and full tiles along the back wall', () => {
+    expect(g).toMatchObject({ sizeX: grid.sizeX, sizeZ: grid.sizeZ, grout: grid.grout, originZ: grid.originZ, offset: 0.5 });
+    expect(grid.offset).toBe(0);
+  });
+
+  it('never leaves a cut narrower than a quarter tile at a side wall, in any room and size', () => {
+    for (const width of [5.4, 6.6, 7.5, 10]) for (const long of [300, 600, 800, 1200, 1600]) {
+      const t = tileGrid(statuario, { size: [long, 300], pattern: half }, { width, depth: 5 });
+      for (const moved of [0, t.sizeX / 2]) {
+        const c = cutsAcross(width, t.sizeX, t.originX + moved, -width / 2);
+        for (const cut of [c.leftCut, c.rightCut]) if (cut > 0.001) expect(cut).toBeGreaterThan(t.sizeX / 4 - 0.001);
+      }
+    }
   });
 });
 
@@ -109,9 +143,9 @@ describe('atlasUv', () => {
 
   it('reads a turned tile from the other end, both ways', () => {
     for (const [u, v] of [[0.1, 0.2], [0.5, 0.9], [0.75, 0.3]]) {
-      const turned = atlasUv(u, v, 2, true, 3, 2), straight = atlasUv(1 - u, 1 - v, 2, false, 3, 2);
-      expect(turned.s).toBeCloseTo(straight.s, 10);
-      expect(turned.t).toBeCloseTo(straight.t, 10);
+      const turned = atlasUv(u, v, 2, true, 3, 2), upright = atlasUv(1 - u, 1 - v, 2, false, 3, 2);
+      expect(turned.s).toBeCloseTo(upright.s, 10);
+      expect(turned.t).toBeCloseTo(upright.t, 10);
     }
   });
 

@@ -20,7 +20,7 @@
 //
 // The tile layout maths mirrors src/tiles/layout.ts.
 import * as THREE from 'three';
-import type { FinishLook, Tile } from '../data/types';
+import type { FinishLook, Grout, Size, Tile } from '../data/types';
 import { FACE_INSET, HASH_OFFSET, type TileGrid } from '../tiles/layout';
 
 /** GLSL twin of tileHash() in tiles/layout.ts. Checked against it by an e2e test. */
@@ -33,6 +33,20 @@ uint tileHash(ivec2 c) {
   h *= 0x846ca68bu;
   h ^= h >> 16u;
   return h;
+}`;
+
+/**
+ * Which tile covers a spot (metres from the corner the layout starts at), and
+ * where in it. GLSL twin of tileAt() in tiles/layout.ts, checked by an e2e test.
+ */
+export const TILE_AT_GLSL = /* glsl */ `
+vec2 tileAt(vec2 p, vec2 size, float offset, out vec2 local) {
+  float row = floor(p.y / size.y);
+  float moved = float(int(row) & 1) * offset * size.x; // every odd row, negative ones too
+  vec2 q = vec2(p.x - moved, p.y);
+  vec2 cell = vec2(floor(q.x / size.x), row);
+  local = q - cell * size; // metres inside this tile
+  return cell;
 }`;
 
 /**
@@ -75,6 +89,7 @@ export type TileUniforms = {
   uGrid: { value: THREE.Vector2 };
   uTile: { value: THREE.Vector2 };
   uOrigin: { value: THREE.Vector2 };
+  uOffset: { value: number };
   uGrout: { value: number };
   uGroutColor: { value: THREE.Color };
   // The finish (FinishLook), gliding from one to the next
@@ -100,25 +115,26 @@ export type TileUniforms = {
 export type ReliefMaps = { heights: THREE.Texture; roughness: THREE.Texture | null };
 
 /** Puts a tile on the floor: its picture, size, joints and layout. */
-export function layTile(u: TileUniforms, tile: Tile, grid: TileGrid, atlas: THREE.Texture) {
+export function layTile(u: TileUniforms, tile: Tile, grid: TileGrid, grout: Grout, atlas: THREE.Texture) {
   u.uAtlas.value = atlas;
   u.uFaces.value = tile.atlas.faces;
   u.uGrid.value.set(tile.atlas.cols, tile.atlas.rows);
   u.uTile.value.set(grid.sizeX, grid.sizeZ);
   u.uOrigin.value.set(grid.originX, grid.originZ);
+  u.uOffset.value = grid.offset;
   u.uGrout.value = grid.grout;
-  u.uGroutColor.value.set(tile.groutColor);
+  u.uGroutColor.value.set(grout.color);
 }
 
 /** Gives the tile its relief, or none (null) if it isn't downloaded or doesn't exist. */
-export function layRelief(u: TileUniforms, tile: Tile, maps: ReliefMaps | null) {
+export function layRelief(u: TileUniforms, tile: Tile, size: Size, maps: ReliefMaps | null) {
   u.uHeights.value = maps?.heights ?? null;
   u.uRoughMap.value = maps?.roughness ?? null;
   u.uRoughMapOn.value = maps?.roughness ? 1 : 0;
   u.uHeight.value = maps ? (tile.relief?.heightMm ?? 0) / 1000 : 0;
   // The size of one pixel of the height picture on the real tile, in metres.
   const image = maps?.heights.image as HTMLImageElement | undefined; // three's type allows any kind of image; ours are always <img>
-  u.uTexel.value = image ? (tile.sizeMm[0] / 1000) * (tile.atlas.rows / image.height) : 1;
+  u.uTexel.value = image ? (size[0] / 1000) * (tile.atlas.rows / image.height) : 1;
 }
 
 /** The numbers of a finish, which may be part-way between two finishes. */
@@ -140,6 +156,7 @@ export function createTileMaterial() {
     uGrid: { value: new THREE.Vector2(1, 1) },
     uTile: { value: new THREE.Vector2(1, 1) },
     uOrigin: { value: new THREE.Vector2() },
+    uOffset: { value: 0 },
     uGrout: { value: 0 },
     uGroutColor: { value: new THREE.Color() },
     uRough: { value: 1 },
@@ -163,7 +180,7 @@ export function createTileMaterial() {
   // 1.5–1.6 (4–5 % reflection head-on). We use 1.6 for every finish.
   const material = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 1, metalness: 0, ior: 1.6, specularIntensity: 1 });
   material.name = 'tile';
-  material.customProgramCacheKey = () => 'tile-v3';
+  material.customProgramCacheKey = () => 'tile-v4';
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
 
@@ -181,6 +198,7 @@ export function createTileMaterial() {
         uniform vec2 uGrid;
         uniform vec2 uTile;
         uniform vec2 uOrigin;
+        uniform float uOffset;
         uniform float uGrout;
         uniform vec3 uGroutColor;
         uniform float uRough;
@@ -210,6 +228,7 @@ export function createTileMaterial() {
           return fract((p3.x + p3.y) * p3.z);
         }
         ${TILE_HASH_GLSL}
+        ${TILE_AT_GLSL}
         ${TILE_RELIEF_GLSL}
         Laid tLaid;
 
@@ -233,8 +252,8 @@ export function createTileMaterial() {
         '#include <map_fragment>',
         /* glsl */ `
         vec2 tp = vWPos.xz - uOrigin;
-        vec2 cell = floor(tp / uTile);
-        vec2 local = tp - cell * uTile;   // metres inside this tile
+        vec2 local;
+        vec2 cell = tileAt(tp, uTile, uOffset, local);
 
         // Which face, and is it laid turned 180°? (tiles/layout.ts: faceOf)
         uint th = tileHash(ivec2(cell));

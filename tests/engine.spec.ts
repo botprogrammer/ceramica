@@ -1,8 +1,10 @@
 // Checks on the 3D engine itself.
 import { expect, test } from '@playwright/test';
-import { TILE_HASH_GLSL, TILE_RELIEF_GLSL } from '../src/engine/tileMaterial';
-import { atlasUv, tileHash } from '../src/tiles/layout';
-import { openRoom, pick, settle, waitForQualityDecision } from './helpers';
+import { TILE_AT_GLSL, TILE_HASH_GLSL, TILE_RELIEF_GLSL } from '../src/engine/tileMaterial';
+import { patterns } from '../src/data/tileOptions';
+import { spacious } from '../src/data/rooms/spacious';
+import { atlasUv, tileAt, tileGrid, tileHash } from '../src/tiles/layout';
+import { lay, openCompare, openRoom, pick, settle, waitForQualityDecision } from './helpers';
 
 test.describe('engine', () => {
   test.skip(({ hasTouch }) => hasTouch, 'once is enough');
@@ -46,6 +48,63 @@ test.describe('engine', () => {
     }, { glsl: TILE_HASH_GLSL, cells });
     expect(gpu).toEqual(cells.map(([c, r]) => tileHash(c, r)));
   });
+
+  for (const pattern of patterns) {
+    test(`the shader lays tiles exactly like tiles/layout.ts: ${pattern.name.toLowerCase()}`, async ({ page }) => {
+      await page.goto('/?test');
+      // Spots all over the room, for a long and a square tile. Uneven steps, so none falls exactly on
+      // the middle of a joint, where the graphics chip's shorter numbers may round to either tile.
+      const spots = [[1200, 600], [300, 300]].flatMap((size) => {
+        const grid = tileGrid({ groutMm: 2.5 }, { size: [size[0], size[1]], pattern }, spacious);
+        return Array.from({ length: 60 }, (_, i) => ({ grid, x: (((i * 0.6180339887) % 1) - 0.4999) * spacious.width, z: (((i * 0.4142135624) % 1) - 0.4999) * spacious.depth }));
+      });
+      const gpu = await page.evaluate(({ glsl, list }) => {
+        const gl = document.createElement('canvas').getContext('webgl2');
+        if (!gl?.getExtension('EXT_color_buffer_float')) throw new Error('no float images');
+        const compile = (type: number, src: string) => {
+          const s = gl.createShader(type)!;
+          gl.shaderSource(s, src);
+          gl.compileShader(s);
+          if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? 'compile failed');
+          return s;
+        };
+        const n = list.length;
+        const prog = gl.createProgram()!;
+        gl.attachShader(prog, compile(gl.VERTEX_SHADER, '#version 300 es\nvoid main(){ vec2 p = vec2((gl_VertexID & 1) * 4 - 1, (gl_VertexID >> 1) * 4 - 1); gl_Position = vec4(p, 0, 1); }'));
+        gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, `#version 300 es
+          precision highp float; precision highp int;
+          uniform vec4 spots[${n}]; // the spot, from where the layout starts; tile size
+          uniform float offset;
+          out vec4 o;
+          ${glsl}
+          void main() {
+            vec4 s = spots[int(gl_FragCoord.x)];
+            vec2 local;
+            vec2 cell = tileAt(s.xy, s.zw, offset, local);
+            o = vec4(cell, local / s.zw);
+          }`));
+        gl.linkProgram(prog);
+        gl.useProgram(prog);
+        gl.uniform4fv(gl.getUniformLocation(prog, 'spots'), new Float32Array(list.flatMap(({ grid: g, x, z }) => [x - g.originX, z - g.originZ, g.sizeX, g.sizeZ])));
+        gl.uniform1f(gl.getUniformLocation(prog, 'offset'), list[0].grid.offset);
+        gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+        gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, n, 1);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, gl.createFramebuffer());
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, gl.getParameter(gl.TEXTURE_BINDING_2D), 0);
+        gl.viewport(0, 0, n, 1);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        const out = new Float32Array(n * 4);
+        gl.readPixels(0, 0, n, 1, gl.RGBA, gl.FLOAT, out);
+        return list.map((_, i) => ({ col: out[i * 4], row: out[i * 4 + 1], u: out[i * 4 + 2], v: out[i * 4 + 3] }));
+      }, { glsl: TILE_AT_GLSL, list: spots });
+      spots.forEach((s, i) => {
+        const t = tileAt(s.x, s.z, s.grid);
+        expect([gpu[i].col, gpu[i].row]).toEqual([t.col, t.row]);
+        expect(gpu[i].u).toBeCloseTo(t.u, 3);
+        expect(gpu[i].v).toBeCloseTo(t.v, 3);
+      });
+    });
+  }
 
   // A small height picture with one straight slope: it rises from the foot of
   // each face to its head. On a tile laid straight that is uphill along the room's
@@ -126,7 +185,8 @@ test.describe('engine', () => {
         await pick(page, 'tile', 'Statuario Bianco');
       }
       await page.evaluate((k) => window.ceramica?.move?.(k % 2 ? 0.3 : -0.3, 0), i);
-      await page.getByRole('button', { name: 'Compare colour' }).click();
+      await lay(page, 'Pattern', i % 2 ? 'Half offset' : 'Straight');
+      await openCompare(page);
       await page.waitForTimeout(400);
       await page.getByRole('button', { name: 'Close colour check' }).click();
     };

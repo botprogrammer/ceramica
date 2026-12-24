@@ -1,0 +1,24 @@
+// What the visitor can choose under "Options" on the tile card. Which sizes a
+// catalogue tile is made in is part of the tile itself (tiles.ts).
+import type { Grout, GroutId, Pattern } from './types';
+
+/** Everyday cement grout colours, light to dark. */
+export const grouts: Grout[] = [
+  { id: 'white', name: 'White', color: '#ece9e2' },
+  { id: 'ivory', name: 'Ivory', color: '#d9ccb4' },
+  { id: 'warm-grey', name: 'Warm grey', color: '#bdb5a8' },
+  { id: 'cement-grey', name: 'Cement grey', color: '#8c8a85' },
+  { id: 'taupe', name: 'Taupe', color: '#6f6759' },
+  { id: 'charcoal', name: 'Charcoal', color: '#45433f' },
+];
+
+export function findGrout(id: GroutId): Grout {
+  const g = grouts.find((x) => x.id === id);
+  if (!g) throw new Error(`No grout called "${id}" in tileOptions.ts`);
+  return g;
+}
+
+export const patterns: Pattern[] = [
+  { id: 'straight', name: 'Straight', offset: 0 },
+  { id: 'half', name: 'Half offset', offset: 0.5 },
+];

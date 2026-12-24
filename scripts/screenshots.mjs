@@ -94,6 +94,9 @@ for (const vp of VIEWPORTS.filter((v) => !only || v.name === only)) {
   await page.screenshot({ path: path.join(OUT, `${vp.name}-3-moved.jpg`), type: 'jpeg', quality: 88 });
 
   if (vp.name !== 'tablet') {
+    await page.getByRole('button', { name: 'Options', exact: true }).click();
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: path.join(OUT, `${vp.name}-4-options.jpg`), type: 'jpeg', quality: 88 });
     await page.getByRole('button', { name: 'Compare colour' }).click();
     await page.waitForTimeout(2000);
     await page.screenshot({ path: path.join(OUT, `${vp.name}-4-compare.jpg`), type: 'jpeg', quality: 88 });

@@ -39,13 +39,33 @@ export type Relief = {
   roughnessUrl?: string;
 };
 
+/** Long side, short side, in mm. */
+export type Size = [number, number];
+
+export type GroutId = 'white' | 'ivory' | 'warm-grey' | 'cement-grey' | 'taupe' | 'charcoal';
+export type Grout = { id: GroutId; name: string; color: string };
+
+export type Pattern = {
+  id: 'straight' | 'half';
+  name: string;
+  /** How far every second row is moved along the tile's long side: 0.5 = half a tile. */
+  offset: number;
+};
+
+/** How the visitor wants the tile laid. */
+export type Laying = { size: Size; pattern: Pattern; grout: Grout };
+
 export type Tile = {
   id: string;
   name: string;
-  /** As sold: long side, short side. Laid with the long side across the room (x). */
-  sizeMm: [number, number];
+  /**
+   * The sizes it is made in; the first one is how it opens. All have the shape of
+   * the design, so it is never stretched. Laid with the long side across the room (x).
+   */
+  sizesMm: Size[];
   groutMm: number;
-  groutColor: string;
+  /** The grout colour it opens with. */
+  grout: GroutId;
   /** The finishes this design is made in. The first one is how it opens. */
   finishes: Finish[];
   /** For the finishes that aren't flat (carving, textured). Downloaded only when one is picked. */

@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { finishes } from '../data/finishes';
-import type { Finish, Room, Tile } from '../data/types';
+import type { Finish, Laying, Room, Tile } from '../data/types';
 import { reducedMotion } from '../reducedMotion';
 import { tileGrid } from '../tiles/layout';
 import { ease } from '../controls/view';
@@ -12,11 +12,11 @@ import { applyFinish, createTileMaterial, layRelief, layTile, type LookNow, type
 import { PlanarReflection } from './PlanarReflection';
 import { shadowReads, type Quality } from './quality';
 
-type Props = { room: Room; tile: Tile; atlas: THREE.Texture; relief: ReliefMaps | null; finish: Finish; quality: Quality };
+type Props = { room: Room; tile: Tile; laying: Laying; atlas: THREE.Texture; relief: ReliefMaps | null; finish: Finish; quality: Quality };
 
 const GLIDING = ['roughness', 'stoneVariation', 'raisedRoughness', 'mirror', 'softness', 'relief'] as const;
 
-export function TileFloor({ room, tile, atlas, relief, finish, quality }: Props) {
+export function TileFloor({ room, tile, laying, atlas, relief, finish, quality }: Props) {
   const { gl, scene, camera, size } = useThree();
   const floor = useRef<THREE.Mesh>(null);
   const shown = useRef<LookNow & { tile: Tile }>({ ...finishes[finish], tile }); // the finish on screen, part-way while it glides
@@ -28,8 +28,8 @@ export function TileFloor({ room, tile, atlas, relief, finish, quality }: Props)
 
   // Lay the tile. When it goes away, its pictures leave the graphics memory;
   // three.js uploads them again if the visitor comes back to it.
-  useLayoutEffect(() => layTile(uniforms, tile, tileGrid(tile, room), atlas), [uniforms, tile, room, atlas]);
-  useLayoutEffect(() => layRelief(uniforms, tile, relief), [uniforms, tile, relief]);
+  useLayoutEffect(() => layTile(uniforms, tile, tileGrid(tile, laying, room), laying.grout, atlas), [uniforms, tile, laying, room, atlas]);
+  useLayoutEffect(() => layRelief(uniforms, tile, laying.size, relief), [uniforms, tile, laying, relief]);
   useEffect(() => () => atlas.dispose(), [atlas]);
   useEffect(() => () => {
     relief?.heights.dispose();

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import type { Finish, Room, Tile } from '../data/types';
+import type { Finish, Laying, Room, Tile } from '../data/types';
 import { CameraRig, type Marks as MarkState, type Steering } from '../controls/CameraRig';
 import { Gestures } from '../controls/Gestures';
 import { exposeForTests } from '../testHooks';
@@ -24,6 +24,7 @@ export type FrameListener = (gl: THREE.WebGLRenderer, camera: THREE.Camera, layo
 type Props = {
   room: Room;
   tile: Tile;
+  laying: Laying;
   finish: Finish;
   assets: Assets;
   quality: Quality;
@@ -35,7 +36,7 @@ type Props = {
 
 const EMPTY: FurnitureLayout = { footprints: [], solids: [], boxes: [] };
 
-export function Scene({ room, tile, finish, assets, quality, pixelRatio, onReady, onFrame }: Props) {
+export function Scene({ room, tile, laying, finish, assets, quality, pixelRatio, onReady, onFrame }: Props) {
   const gl = useThree((s) => s.gl);
   const m = useRoomMaterials(room);
   const [layout, setLayout] = useState<FurnitureLayout>(EMPTY);
@@ -65,7 +66,7 @@ export function Scene({ room, tile, finish, assets, quality, pixelRatio, onReady
       <Openings room={room} m={m} />
       <Furniture placements={room.furniture} models={assets.models} onLayout={onLayout} />
       <Marks marks={marks} />
-      <TileFloor room={room} tile={tile} atlas={atlas} relief={assets.reliefs.get(tile.id) ?? null} finish={finish} quality={quality} />
+      <TileFloor room={room} tile={tile} laying={laying} atlas={atlas} relief={assets.reliefs.get(tile.id) ?? null} finish={finish} quality={quality} />
       <BounceLight room={room} tile={tile} gardenView={assets.gardenView} gardenLight={assets.gardenLight} onReady={onReady} />
       <Effects quality={quality} pixelRatio={pixelRatio} />
     </>

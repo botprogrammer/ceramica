@@ -5,9 +5,9 @@ export const tiles: Tile[] = [
   {
     id: 'statuario-bianco',
     name: 'Statuario Bianco',
-    sizeMm: [1200, 600],
+    sizesMm: [[1200, 600]],
     groutMm: 2.5,
-    groutColor: '#bdb5a8',
+    grout: 'warm-grey',
     finishes: ['glossy', 'satin', 'matt', 'carving'],
     // Only the dark veins, raised about as far as on a real carving tile.
     relief: { heightUrl: 'assets/tiles/statuario-veins.webp', heightMm: 0.6 },
@@ -20,9 +20,9 @@ export const tiles: Tile[] = [
   {
     id: 'travertine',
     name: 'Travertine',
-    sizeMm: [1200, 600],
+    sizesMm: [[1200, 600]],
     groutMm: 2.5,
-    groutColor: '#6f6759',
+    grout: 'taupe',
     finishes: ['textured'],
     // The two halves of one 1.2 × 1.2 m scan, with the scan's own heights and roughness.
     atlas: { url: 'assets/tiles/travertine-atlas.webp', faces: 2, cols: 2, rows: 1 },

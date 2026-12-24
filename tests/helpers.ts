@@ -95,6 +95,28 @@ export async function pick(page: Page, what: 'tile' | 'finish', name: string) {
   await page.waitForSelector(`html[data-${what}="${id}"]`, { state: 'attached', timeout: 60_000 });
 }
 
+/** Opens the folded options on the tile card. */
+export async function openOptions(page: Page) {
+  const button = page.getByRole('button', { name: 'Options', exact: true });
+  if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
+  await expect(page.getByRole('group', { name: 'Options' })).toBeVisible();
+}
+
+/** Picks a size, pattern or grout, and waits until it is on the floor. */
+export async function lay(page: Page, tab: 'Size' | 'Pattern' | 'Grout', name: string) {
+  await openOptions(page);
+  await page.getByRole('group', { name: 'Options' }).getByRole('button', { name: tab, exact: true }).click();
+  const choice = page.getByRole('group', { name: tab, exact: true }).getByRole('button', { name, exact: true });
+  await choice.click();
+  await expect(choice).toHaveAttribute('aria-pressed', 'true');
+}
+
+/** Opens the colour check, which is one of the options. */
+export async function openCompare(page: Page) {
+  await openOptions(page);
+  await page.getByRole('button', { name: 'Compare colour' }).click();
+}
+
 type Pt = { x: number; y: number };
 
 /** A tap: a real touch on phones and tablets (`touch`), a click on the laptop. */

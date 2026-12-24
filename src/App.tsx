@@ -4,8 +4,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type * as THREE from 'three';
 import { defaultRoom, findRoom, rooms } from './data/rooms';
 import { finishes } from './data/finishes';
+import { findGrout, patterns } from './data/tileOptions';
 import { tiles } from './data/tiles';
-import type { Room, Tile } from './data/types';
+import type { Pattern, Room, Tile } from './data/types';
 import { loadAssets, type Assets, type Choice, type Progress } from './engine/loadAssets';
 import { Viewer } from './engine/Viewer';
 import { pickFloorSpot } from './engine/floorSpot';
@@ -33,7 +34,11 @@ function firstRoom(): Room {
   return (id && findRoom(id)) || defaultRoom;
 }
 
-const firstChoice = (): Choice => ({ room: firstRoom(), tile: tiles[0], finish: tiles[0].finishes[0] });
+/** A tile as it opens: its first finish and size, and its own grout. */
+const asItOpens = (tile: Tile, pattern: Pattern): Omit<Choice, 'room'> => ({
+  tile, finish: tile.finishes[0], laying: { size: tile.sizesMm[0], pattern, grout: findGrout(tile.grout) },
+});
+const firstChoice = (): Choice => ({ room: firstRoom(), ...asItOpens(tiles[0], patterns[0]) });
 
 const onCreditsPage = () => location.hash === '#credits';
 const canShow3d = hasWebGL2();
@@ -46,9 +51,10 @@ export function App() {
   // What is on screen, and what the visitor asked for (they differ while something downloads).
   const [shown, setShown] = useState<Choice>(firstChoice);
   const [wanted, setWanted] = useState<Choice>(shown);
-  const { room, tile, finish } = shown;
+  const { room, tile, finish, laying } = shown;
   const [ready, setReady] = useState(false);
-  const [compareOpen, setCompareOpen] = useState(false);
+  // What is open besides the folded card. One at a time: on a phone there is no room for both.
+  const [open, setOpen] = useState<'options' | 'compare' | null>(null);
   const [hidden, setHidden] = useState(false);
   const [credits, setCredits] = useState(onCreditsPage);
   const capture = useRef<CaptureRequest | null>(null);
@@ -84,8 +90,9 @@ export function App() {
     document.documentElement.dataset.ready = '1'; // for automated tests
   }, []);
   useEffect(() => {
-    Object.assign(document.documentElement.dataset, { room: room.id, tile: tile.id, finish }); // for automated tests
-  }, [room, tile, finish]);
+    // For automated tests.
+    Object.assign(document.documentElement.dataset, { room: room.id, tile: tile.id, finish, size: laying.size.join('x'), pattern: laying.pattern.id, grout: laying.grout.id });
+  }, [room, tile, finish, laying]);
 
   // After each frame: if the colour check asked for a picture, give it one.
   const onFrame = useCallback((gl: THREE.WebGLRenderer, camera: THREE.Camera, layout: FurnitureLayout) => {
@@ -99,9 +106,9 @@ export function App() {
   }, [room]);
   const requestCapture = useCallback((cb: CaptureRequest) => { capture.current = cb; }, []);
   const onContextLost = useCallback(() => setProblem('lost-graphics'), []);
-  const closeCompare = useCallback(() => setCompareOpen(false), []);
+  const closeCompare = useCallback(() => setOpen(null), []);
   const closeCredits = useCallback(() => { location.hash = ''; }, []);
-  const pickTile = (t: Tile) => setWanted((w) => (w.tile === t ? w : { ...w, tile: t, finish: t.finishes[0] }));
+  const pickTile = (t: Tile) => setWanted((w) => (w.tile === t ? w : { ...w, ...asItOpens(t, w.laying.pattern) }));
   const retry = () => {
     setProblem(null);
     setAttempt((n) => n + 1);
@@ -116,7 +123,7 @@ export function App() {
     <>
       <main className="stage" aria-label={`3D view of a ${room.size.toLowerCase()} living room with ${tile.name} tiles on the floor. Drag or use the arrow keys to look around; tap the floor to walk there.`}>
         {assets && (
-          <Viewer room={room} tile={tile} finish={finish} assets={assets} onReady={onReady} onFrame={onFrame} onContextLost={onContextLost} />
+          <Viewer room={room} tile={tile} laying={laying} finish={finish} assets={assets} onReady={onReady} onFrame={onFrame} onContextLost={onContextLost} />
         )}
       </main>
 
@@ -136,10 +143,13 @@ export function App() {
               onTile={pickTile}
               finish={wanted.finish}
               onFinish={(f) => setWanted((w) => ({ ...w, finish: f }))}
-              compareOpen={compareOpen}
-              onCompare={() => setCompareOpen((v) => !v)}
+              laying={wanted.laying}
+              onLaying={(part) => setWanted((w) => ({ ...w, laying: { ...w.laying, ...part } }))}
+              optionsOpen={open === 'options'}
+              onOptions={() => setOpen((v) => (v === 'options' ? null : 'options'))}
+              onCompare={() => setOpen('compare')}
             />
-            {compareOpen && <Compare originalUrl={swatch} finish={finishes[finish].name.toLowerCase()} request={requestCapture} onClose={closeCompare} />}
+            {open === 'compare' && <Compare originalUrl={swatch} finish={finishes[finish].name.toLowerCase()} request={requestCapture} onClose={closeCompare} />}
           </>
         )}
         {downloading && (

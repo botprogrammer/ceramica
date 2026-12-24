@@ -36,7 +36,7 @@ test('the eye hides every other button, stays faintly visible, and brings them b
   await eye.click();
   await expect(eye).toHaveAttribute('aria-pressed', 'true');
   await expect(eye).toBeVisible();
-  for (const name of ['Glossy', 'Matt', 'Compare colour']) await expect(page.getByRole('button', { name, exact: true })).toBeHidden();
+  for (const name of ['Glossy', 'Matt', 'Options']) await expect(page.getByRole('button', { name, exact: true })).toBeHidden();
   await expect(page.getByRole('group', { name: 'Room size' })).toBeHidden();
   await expect(page.getByRole('link', { name: 'Credits' })).toBeHidden();
 

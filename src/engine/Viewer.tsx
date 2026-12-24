@@ -6,11 +6,12 @@ import { FrameRateGuard } from './FrameRateGuard';
 import { initialPixelRatio, initialQuality, type Quality } from './quality';
 import { Scene, type FrameListener } from './Scene';
 import type { Assets } from './loadAssets';
-import type { Finish, Room, Tile } from '../data/types';
+import type { Finish, Laying, Room, Tile } from '../data/types';
 
 type Props = {
   room: Room;
   tile: Tile;
+  laying: Laying;
   finish: Finish;
   assets: Assets;
   onReady: () => void;

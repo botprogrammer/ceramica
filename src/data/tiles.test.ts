@@ -1,8 +1,10 @@
 // Rules every tile and finish must follow, so a mistake in the data shows here
 // and not on a visitor's floor.
+import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { ASSETS } from './assetManifest';
 import { finishes } from './finishes';
+import { findGrout, grouts, patterns } from './tileOptions';
 import { tiles } from './tiles';
 
 const bundled = new Set(ASSETS.map((a) => a.url));
@@ -26,8 +28,36 @@ describe.each(tiles)('$name', (tile) => {
     }
   });
 
+  it('is only offered in sizes with the shape of its design, long side first, so it is never stretched', async () => {
+    const { width = 0, height = 0 } = await sharp(`public/${tile.atlas.url}`).metadata();
+    const design = height / tile.atlas.rows / (width / tile.atlas.cols);
+    expect(tile.sizesMm.length).toBeGreaterThan(0);
+    for (const [long, short] of tile.sizesMm) expect(long / short).toBeCloseTo(design, 2);
+  });
+
+  it('opens with a grout from the list', () => {
+    expect(grouts).toContain(findGrout(tile.grout));
+  });
+
   it('has room in its atlas for all its faces', () => {
     expect(tile.atlas.cols * tile.atlas.rows).toBeGreaterThanOrEqual(tile.atlas.faces);
+  });
+});
+
+describe('options', () => {
+  it('has a few grout colours, each once, light to dark', () => {
+    const light = grouts.map((g) => parseInt(g.color.slice(1, 3), 16) + parseInt(g.color.slice(3, 5), 16) + parseInt(g.color.slice(5, 7), 16));
+    expect([...light].sort((a, b) => b - a)).toEqual(light);
+    expect(new Set(grouts.map((g) => g.id)).size).toBe(grouts.length);
+  });
+
+  it('keeps the grouts the owner approved for the sample tiles', () => {
+    expect(findGrout(tiles[0].grout).color).toBe('#bdb5a8');
+    expect(findGrout(tiles[1].grout).color).toBe('#6f6759');
+  });
+
+  it('is laid straight first, or with a half offset', () => {
+    expect(patterns.map((p) => p.offset)).toEqual([0, 0.5]);
   });
 });
 

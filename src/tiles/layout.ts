@@ -2,7 +2,7 @@
 // Pure functions: no three.js, no DOM. The floor shader (engine/tileMaterial.ts)
 // does the same maths per pixel; `faceOf` uses integer maths so the two give
 // exactly the same answer, and the tests in layout.test.ts pin them down.
-import type { Tile } from '../data/types';
+import type { Laying, Tile } from '../data/types';
 
 export type TileGrid = {
   sizeX: number; // metres, along x (the tile's long side)
@@ -10,6 +10,7 @@ export type TileGrid = {
   grout: number; // joint width, metres
   originX: number; // a tile corner sits here
   originZ: number;
+  offset: number; // every second row is moved this share of a tile along x (0.5 = half a tile)
 };
 
 /**
@@ -18,22 +19,34 @@ export type TileGrid = {
  *   Either a tile or a joint sits on the centre line, whichever leaves the
  *   bigger cut pieces (thin slivers look bad and break easily);
  * - front to back it starts with full tiles along the back wall, the wall you see first.
+ * With a half offset, every second row starts half a tile further along. The rows
+ * are then either centred, or moved a quarter tile so each row mirrors the next,
+ * whichever leaves the bigger cuts: never narrower than a quarter of a tile.
  */
-export function tileGrid(tile: Tile, room: { width: number; depth: number }): TileGrid {
-  const sizeX = tile.sizeMm[0] / 1000;
-  const sizeZ = tile.sizeMm[1] / 1000;
-  const edgeCut = (origin: number) => cutsAcross(room.width, sizeX, origin, -room.width / 2).leftCut;
-  const tileOnCentre = -sizeX / 2, jointOnCentre = 0;
-  const originX = edgeCut(tileOnCentre) >= edgeCut(jointOnCentre) ? tileOnCentre : jointOnCentre;
-  return { sizeX, sizeZ, grout: tile.groutMm / 1000, originX, originZ: -room.depth / 2 };
+export function tileGrid(tile: Pick<Tile, 'groutMm'>, { size, pattern }: Pick<Laying, 'size' | 'pattern'>, room: { width: number; depth: number }): TileGrid {
+  const sizeX = size[0] / 1000;
+  const sizeZ = size[1] / 1000;
+  const { offset } = pattern;
+  /** The narrowest piece at either side wall, in any row. */
+  const narrowest = (origin: number) => Math.min(...[0, offset * sizeX].flatMap((moved) => {
+    const { leftCut, rightCut } = cutsAcross(room.width, sizeX, origin + moved, -room.width / 2);
+    return [leftCut, rightCut].map((cut) => (cut < 0.001 ? sizeX : cut)); // under 1 mm: rounding, really a full tile
+  }));
+  const tileOnCentre = -sizeX / 2, other = offset ? -sizeX / 4 : 0; // straight: a joint on the centre line
+  const originX = narrowest(tileOnCentre) >= narrowest(other) ? tileOnCentre : other;
+  return { sizeX, sizeZ, grout: tile.groutMm / 1000, originX, originZ: -room.depth / 2, offset };
 }
 
-/** Which tile (column, row) covers a point, and where in it (0..1 across, 0..1 down). */
+/**
+ * Which tile (column, row) covers a point, and where in it (0..1 across, 0..1 down).
+ * GLSL twin: tileAt() in engine/tileMaterial.ts.
+ */
 export function tileAt(x: number, z: number, g: TileGrid) {
-  const tx = (x - g.originX) / g.sizeX;
   const tz = (z - g.originZ) / g.sizeZ;
-  const col = Math.floor(tx);
   const row = Math.floor(tz);
+  const moved = (row & 1) * g.offset; // `& 1` is 1 for every odd row, negative ones too
+  const tx = (x - g.originX) / g.sizeX - moved;
+  const col = Math.floor(tx);
   return { col, row, u: tx - col, v: tz - row };
 }
 

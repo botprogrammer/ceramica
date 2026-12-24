@@ -1,7 +1,7 @@
 // The main things a visitor does: open the room, switch the finish, check the
 // colour, read the credits.
 import { expect, test } from '@playwright/test';
-import { blockChange, openRoom, pick, settle, viewShot, waitForQualityDecision } from './helpers';
+import { blockChange, openCompare, openRoom, pick, settle, viewShot, waitForQualityDecision } from './helpers';
 
 test('opens the room with no errors and no requests to other sites', async ({ page }) => {
   const watch = await openRoom(page);
@@ -57,7 +57,7 @@ for (const { name, says } of [
   test(`the colour check finds no colour cast on ${name}, and closes with Escape`, async ({ page }) => {
     await openRoom(page);
     await pick(page, 'tile', name);
-    await page.getByRole('button', { name: 'Compare colour' }).click();
+    await openCompare(page);
     const panel = page.getByRole('complementary', { name: 'Colour comparison' });
     await expect(panel.getByText(/#[0-9a-f]{6} · L \d+/)).toHaveCount(2);
     await settle(page);

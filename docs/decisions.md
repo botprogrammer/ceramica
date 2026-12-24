@@ -106,3 +106,9 @@ Colour, heights and roughness are cut from the same places of one scan, so they 
 ## The colour check on a coloured stone
 Travertine is a warm grey-brown, so it can never read as neutral itself. What matters is that the room adds no tint. For a coloured tile the panel compares the floor with the tile's own colour, whatever their brightness, and says "no colour cast" when the difference is below the same limit used for neutral. White and grey tiles must still read as neutral.
 The check also used to pick a patch where a glossy floor mirrored the window on phones, so it measured the garden's green. It now prefers a patch with no sun and no window reflection.
+
+## Size, pattern and grout: folded away, one at a time
+The tile card shows the tile and its finishes. "Options" opens size, pattern and grout as three tabs with one row of choices, and closes again, so on a phone the floor stays in view (the folded card ends at 24% of the screen, the open one at 35%). The colour check opens from there too, in place of the options, because a phone has no room for both. A new tile opens with its own size and grout but keeps the pattern, so patterns can be compared across tiles.
+- **Size:** a catalogue tile lists only the sizes it is made in. A unit test compares each with the shape of its design, so a tile can't be stretched by a mistake in the data.
+- **Half offset:** every second row moves half a tile along the long side. The rows are centred, or moved a quarter tile so each row mirrors the next, whichever leaves the bigger cuts: no cut at a side wall is ever narrower than a quarter of a tile. The shader's `tileAt` is a copy of the one in `tiles/layout.ts`, and a browser test compares the two on the graphics chip.
+- **Grout:** six everyday colours, not a colour wheel. Two of them (warm grey, taupe) are the colours the sample tiles already had, so the first view is unchanged, pixel for pixel.
