@@ -73,3 +73,6 @@ Each room downloads only the models it uses; switching rooms downloads only what
 
 ## Phones: controls at the top, separate portrait camera
 Upright phones see little across, so each room has its own portrait camera, further back and looking lower, and all controls sit small at the top, leaving the floor clear. Sideways phones get one slim row along the top and the full wide view; a full-screen button appears where the browser allows it (not iPhone Safari). A faint eye button hides every other control for a clean view.
+
+## GitHub checks run only by hand
+The owner switched off the automatic checks on every push. The workflow file stays, and runs when started from the Actions tab (CI, then Run workflow). While a part is being built, only the type check, the unit tests and the browser tests for what changed are run; the full set (`npm run check`) runs once, at the end of the part.

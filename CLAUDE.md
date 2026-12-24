@@ -35,6 +35,13 @@ The product plan is [PRD.md](PRD.md); important choices and their reasons are in
 - Bundle everything: the app must not load anything from other sites. Downloads stay small: each room loads only its own models (currently 8.4 MB for the first room, 9.7 MB for all three).
 
 ## Checks
-- Before committing: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, `npm run e2e`.
+- While building, run only `npm run typecheck`, `npm test` and the browser tests for what changed (`npx playwright test tests/<file>.spec.ts`).
+- Run the full set once, at the end of a part, before its last commit: `npm run check` (type check, lint, unit tests, build, all browser tests).
+- GitHub checks run only when the owner starts them by hand (Actions → CI → Run workflow). Don't make them automatic again.
+- No deployment work until the owner asks for it.
 - Never hide, skip or retry away a failing test. Never claim something was checked unless it was.
-- After each part: screenshots at phone, tablet and laptop sizes, an update to the same preview link, and a report to the owner of what changed, what's weak and what to try.
+- After each part: screenshots at phone, tablet and laptop sizes, an update to the same preview link, and a report to the owner.
+
+## Reporting to the owner
+- Keep every message to the owner under 150 words: what changed, what's weak, what to try.
+- Put the details (measurements, file changes, test results, open questions) in [docs/progress.md](docs/progress.md), newest part first.

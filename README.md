@@ -26,7 +26,7 @@ npm run check      # all of the above, in order
 
 The first time you run the browser tests, install their browser with `npx playwright install chromium`. Locally they use Google Chrome and your graphics card.
 
-GitHub runs the same checks on every push (the **Actions** tab of the repository).
+GitHub can run the same checks, but only when you start them: the **Actions** tab of the repository, then **CI**, then **Run workflow**.
 
 ## Screenshots
 
