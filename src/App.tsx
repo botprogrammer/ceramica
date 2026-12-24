@@ -1,16 +1,23 @@
+// The page: loads the room, shows it with the tile card on top, and handles
+// every way that can go wrong with a friendly message.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Canvas } from '@react-three/fiber';
-import { PerformanceMonitor } from '@react-three/drei';
-import * as THREE from 'three';
-import { loadAll, type Loaded, type Progress } from './load';
-import { Scene, type Quality } from './scene/Scene';
+import type * as THREE from 'three';
+import { livingRoom } from './data/rooms/living';
+import { tiles } from './data/tiles';
+import type { Finish } from './data/types';
+import { loadAssets, type Assets, type Progress } from './engine/loadAssets';
+import { Viewer } from './engine/Viewer';
+import { pickFloorSpot } from './engine/floorSpot';
+import type { FurnitureLayout } from './engine/Furniture';
 import { Loader } from './ui/Loader';
-import { Controls } from './ui/Controls';
+import { TileCard } from './ui/TileCard';
+import { Hint } from './ui/Hint';
 import { Compare, type CaptureRequest } from './ui/Compare';
 import { Credits } from './ui/Credits';
-import { pickFloorSpot } from './scene/floorSpot';
+import { Problem, problemFor, type ProblemKind } from './ui/Problem';
 
-const touch = typeof window !== 'undefined' && matchMedia('(pointer: coarse)').matches;
+const room = livingRoom;
+const tile = tiles[0];
 
 function hasWebGL2() {
   try {
@@ -20,125 +27,100 @@ function hasWebGL2() {
   }
 }
 
-function initialQuality(): Quality {
-  const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
-  return mem < 4 || navigator.hardwareConcurrency <= 4 ? 'low' : 'high';
-}
+const onCreditsPage = () => location.hash === '#credits';
+const canShow3d = hasWebGL2();
 
 export function App() {
-  const [webgl] = useState(hasWebGL2);
+  const [problem, setProblem] = useState<ProblemKind | null>(canShow3d ? null : 'no-3d');
+  const [attempt, setAttempt] = useState(0);
   const [progress, setProgress] = useState<Progress>({ loaded: 0, total: 1, stage: 'download' });
-  const [assets, setAssets] = useState<Loaded | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [assets, setAssets] = useState<Assets | null>(null);
   const [ready, setReady] = useState(false);
-  const [finish, setFinish] = useState<'glossy' | 'matt'>('glossy');
-  const [quality, setQuality] = useState<Quality>(initialQuality);
-  // Cap the canvas at about 3 megapixels: tablets at DPR 2 otherwise run out of GPU memory.
-  const [dpr, setDpr] = useState(() => {
-    const maxPixels = 3.0e6;
-    const fit = Math.sqrt(maxPixels / (innerWidth * innerHeight));
-    return Math.max(1, Math.min(window.devicePixelRatio || 1, 2, fit));
-  });
-  const [lost, setLost] = useState(false);
-  const [page, setPage] = useState(() => (location.hash === '#credits' ? 'credits' : 'room'));
+  const [finish, setFinish] = useState<Finish>(tile.finishes[0]);
   const [compareOpen, setCompareOpen] = useState(false);
+  const [credits, setCredits] = useState(onCreditsPage);
   const capture = useRef<CaptureRequest | null>(null);
 
   useEffect(() => {
-    const onHash = () => setPage(location.hash === '#credits' ? 'credits' : 'room');
+    const onHash = () => setCredits(onCreditsPage());
     addEventListener('hashchange', onHash);
     return () => removeEventListener('hashchange', onHash);
   }, []);
 
+  // Load (and load again after "Try again").
   useEffect(() => {
-    if (!webgl) return;
-    loadAll(setProgress).then(setAssets).catch((e) => setError(String(e?.message ?? e)));
-  }, [webgl]);
+    if (!canShow3d) return;
+    let current = true;
+    loadAssets((p) => current && setProgress(p))
+      .then((a) => current && setAssets(a))
+      .catch((e: unknown) => {
+        console.error(e);
+        if (current) setProblem(problemFor(e));
+      });
+    return () => { current = false; };
+    // eslint-disable-next-line react/exhaustive-effect-dependencies -- `attempt` grows when the visitor taps "Try again", to load again
+  }, [attempt]);
 
   const onReady = useCallback(() => {
     setReady(true);
-    document.documentElement.dataset.ready = '1'; // for automated screenshots
+    document.documentElement.dataset.ready = '1'; // for automated tests
   }, []);
 
-  const onFrame = useCallback((gl: THREE.WebGLRenderer, camera: THREE.Camera) => {
-    const req = capture.current;
-    if (req) {
-      capture.current = null;
-      const c = gl.domElement;
-      const size = Math.min(c.width, c.height) * 0.16;
-      const spot = pickFloorSpot(camera, (size / 2) / Math.max(c.width, c.height));
-      req(c, spot && { x: spot.u * c.width, y: spot.v * c.height, size });
-    }
+  // After each frame: if the colour check asked for a picture, give it one.
+  const onFrame = useCallback((gl: THREE.WebGLRenderer, camera: THREE.Camera, layout: FurnitureLayout) => {
+    const request = capture.current;
+    if (!request) return;
+    capture.current = null;
+    const c = gl.domElement;
+    const size = Math.min(c.width, c.height) * 0.16;
+    const spot = pickFloorSpot(camera, size / 2 / Math.max(c.width, c.height), room, layout.boxes);
+    request(c, spot && { x: spot.u * c.width, y: spot.v * c.height, size });
   }, []);
-  const request = useCallback((cb: CaptureRequest) => (capture.current = cb), []);
+  const requestCapture = useCallback((cb: CaptureRequest) => { capture.current = cb; }, []);
+  const onContextLost = useCallback(() => setProblem('lost-graphics'), []);
+  const closeCompare = useCallback(() => setCompareOpen(false), []);
+  const closeCredits = useCallback(() => { location.hash = ''; }, []);
+  const retry = () => {
+    setProblem(null);
+    setAttempt((n) => n + 1);
+  };
 
-  if (!webgl || error) {
-    return (
-      <div className="fallback">
-        <h1>Ceramica</h1>
-        <p>{error ? `The room could not be loaded: ${error}` : 'This device or browser cannot show the 3D room.'}</p>
-        <p>Here is the sample tile instead.</p>
-        <img src="assets/tiles/statuario-face1-original.webp" alt="Statuario Bianco sample tile, 600 × 1200 mm" />
-      </div>
-    );
-  }
+  if (problem === 'no-3d') return <Problem kind="no-3d" tileImage={tile.swatchUrl} />;
+  if (problem && !ready) return <Problem kind={problem} onRetry={retry} />;
 
+  const swatch = assets?.swatches.get(tile.id) ?? tile.swatchUrl;
   return (
     <>
-      <div className="stage" aria-label="3D living room">
+      <main className="stage" aria-label="3D view of a living room with a marble floor. Drag or use the arrow keys to look around.">
         {assets && (
-          <Canvas
-            dpr={dpr}
-            flat
-            shadows="percentage"
-            gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }}
-            camera={{ fov: 55, near: 0.05, far: 60 }}
-            onCreated={({ gl }) => gl.domElement.addEventListener('webglcontextlost', () => setLost(true))}
-          >
-            <PerformanceMonitor
-              onDecline={() => {
-                setQuality('low');
-                setDpr((d) => Math.max(1, d * 0.75));
-              }}
-            />
-            <Scene assets={assets} gloss={finish === 'glossy' ? 1 : 0} quality={quality} dpr={dpr} onReady={onReady} onFrame={onFrame} />
-          </Canvas>
+          <Viewer room={room} tile={tile} finish={finish} assets={assets} onReady={onReady} onFrame={onFrame} onContextLost={onContextLost} />
         )}
-      </div>
+      </main>
 
       <header className="brand">
         <span className="word">Ceramica</span>
-        <span className="sub">Living room · preview</span>
+        <span className="sub">{room.name} · preview</span>
       </header>
       <a className="credits-link" href="#credits">Credits</a>
 
       {ready && (
-        <Controls
-          finish={finish}
-          onFinish={setFinish}
-          swatch={assets!.originalFaceUrl}
-          onCompare={() => setCompareOpen((v) => !v)}
-          compareOpen={compareOpen}
-          touch={touch}
-        />
+        <>
+          <Hint />
+          <TileCard
+            tile={tile}
+            swatch={swatch}
+            finish={finish}
+            onFinish={setFinish}
+            compareOpen={compareOpen}
+            onCompare={() => setCompareOpen((v) => !v)}
+          />
+        </>
       )}
-      {ready && compareOpen && (
-        <Compare
-          originalUrl={assets!.originalFaceUrl}
-          finish={finish}
-          request={request}
-          onClose={() => setCompareOpen(false)}
-        />
-      )}
+      {ready && compareOpen && <Compare originalUrl={swatch} finish={finish} request={requestCapture} onClose={closeCompare} />}
 
       <Loader progress={progress} done={ready} />
-      {lost && (
-        <div className="lost" role="alert">
-          <p>The 3D view stopped because the device ran out of graphics memory.</p>
-          <button onClick={() => location.reload()}>Reload the room</button>
-        </div>
-      )}
-      {page === 'credits' && <Credits onClose={() => (location.hash = '')} />}
+      {problem && <Problem kind={problem} onRetry={retry} overlay />}
+      {credits && <Credits onClose={closeCredits} />}
     </>
   );
 }

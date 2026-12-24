@@ -1,0 +1,39 @@
+// Every third-party asset in the build, with its licence and what we changed.
+// All of them allow commercial use. CC BY 4.0 requires this credit and a note
+// of changes; CC0 needs neither, but we credit everyone anyway.
+// Checked against each source's licence file on 2026-12-24 (see docs/licences.md).
+import type { Credit } from './types';
+
+const KH = 'https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/';
+const PH = 'https://polyhaven.com/a/';
+const WEBP = 'Textures resized and converted to WebP; geometry simplified and quantised.';
+
+export const credits: Credit[] = [
+  { what: 'Glam Velvet Sofa', usedAs: 'Sofa', author: '© 2021 Wayfair, LLC (Eric Chadwick)', licence: 'CC BY 4.0', source: KH + 'GlamVelvetSofa', changes: 'Champagne variant kept; fabric recoloured deep green; feet recoloured brass. ' + WEBP },
+  { what: 'Sheen Chair', usedAs: 'Armchair', author: '© 2020 Wayfair, LLC (Eric Chadwick)', licence: 'CC0 1.0', source: KH + 'SheenChair', changes: 'Mango Velvet variant recoloured caramel, its colour map removed; label removed. ' + WEBP },
+  { what: 'Diffuse Transmission Plant', usedAs: 'Corner plant', author: '© 2024 Darmstadt Graphics Group GmbH (Eric Chadwick); original plant by Rico Cilliers, public domain', licence: 'CC BY 4.0', source: KH + 'DiffuseTransmissionPlant', changes: 'Butterfly and fireflies removed; soil simplified. ' + WEBP },
+  { what: 'Glass Vase with Flowers', usedAs: 'Flowers on the coffee table', author: 'Eric Chadwick (vase), Rico Cilliers (flowers), public domain', licence: 'CC0 1.0', source: KH + 'GlassVaseFlowers', changes: 'Glass drawn without refraction. ' + WEBP },
+  { what: 'Modern Wooden Cabinet', usedAs: 'Teak console', author: 'Patrik Pangerl, Poly Haven', licence: 'CC0 1.0', source: PH + 'modern_wooden_cabinet', changes: WEBP },
+  { what: 'Modern Coffee Table 01', usedAs: 'Coffee table', author: 'Amin, Poly Haven', licence: 'CC0 1.0', source: PH + 'modern_coffee_table_01', changes: WEBP },
+  { what: 'Side Table Tall 01', usedAs: 'Side table', author: 'James Ray Cock, Poly Haven', licence: 'CC0 1.0', source: PH + 'side_table_tall_01', changes: WEBP },
+  { what: 'Brass Vase 01', usedAs: 'Tall brass vase', author: 'Rico Cilliers, Poly Haven', licence: 'CC0 1.0', source: PH + 'brass_vase_01', changes: WEBP },
+  { what: 'Brass Pot 01', usedAs: 'Brass pot', author: 'Rico Cilliers, Poly Haven', licence: 'CC0 1.0', source: PH + 'brass_pot_01', changes: 'Shown smaller. ' + WEBP },
+  { what: 'Brass Diya Lantern', usedAs: 'Lantern on the side table', author: 'Bhargav Kubal, Poly Haven', licence: 'CC0 1.0', source: PH + 'brass_diya_lantern', changes: WEBP },
+  { what: 'Carved Wooden Elephant', usedAs: 'Elephant on the console', author: 'Greg Zaal, Poly Haven', licence: 'CC0 1.0', source: PH + 'carved_wooden_elephant', changes: 'Shown larger. ' + WEBP },
+  { what: 'Ceramic Vase 02', usedAs: 'Cream vase', author: 'James Ray Cock, Poly Haven', licence: 'CC0 1.0', source: PH + 'ceramic_vase_02', changes: WEBP },
+  { what: 'Hanging Picture Frame 02', usedAs: 'Picture frame', author: 'James Ray Cock, Poly Haven', licence: 'CC0 1.0', source: PH + 'hanging_picture_frame_02', changes: 'Frame recoloured brass; photo replaced by an original artwork made for Ceramica. ' + WEBP },
+  { what: 'Throw Pillows 01', usedAs: 'Cushions', author: 'Serhii Khromov, Poly Haven', licence: 'CC0 1.0', source: PH + 'throw_pillows_01', changes: 'Fabric tinted ochre. ' + WEBP },
+  { what: 'Marble 019', usedAs: 'Sample floor tile (six faces cut from one scan)', author: 'Lennart Demes, ambientCG', licence: 'CC0 1.0', source: 'https://ambientcg.com/view?id=Marble019', changes: 'Cut into six 600 × 1200 mm faces and converted to WebP. Colour not changed.' },
+  { what: 'Ninomaru Teien HDRI', usedAs: 'Garden outside the window and its light', author: 'Greg Zaal, Poly Haven', licence: 'CC0 1.0', source: PH + 'ninomaru_teien', changes: 'HDR halved to 512 × 256 for light; tonemapped image resized to 2048 px for the view.' },
+];
+
+/** Code and fonts shipped in the app. Full licence texts: licences/third-party.txt in the build. */
+export const software: { name: string; licence: string; url: string }[] = [
+  { name: 'three.js', licence: 'MIT', url: 'https://github.com/mrdoob/three.js' },
+  { name: 'React', licence: 'MIT', url: 'https://github.com/facebook/react' },
+  { name: 'react-three-fiber', licence: 'MIT', url: 'https://github.com/pmndrs/react-three-fiber' },
+  { name: 'postprocessing', licence: 'Zlib', url: 'https://github.com/pmndrs/postprocessing' },
+  { name: 'N8AO', licence: 'CC0 1.0', url: 'https://github.com/N8python/n8ao' },
+  { name: 'Inter typeface (Rasmus Andersson)', licence: 'SIL Open Font Licence 1.1', url: 'https://github.com/rsms/inter' },
+  { name: 'Fraunces typeface (Undercase Type)', licence: 'SIL Open Font Licence 1.1', url: 'https://github.com/undercasetype/Fraunces' },
+];

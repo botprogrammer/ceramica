@@ -1,0 +1,65 @@
+// Everything inside the 3D view: the room, its furniture and floor, the light,
+// the camera and the finishing effects.
+import { useCallback, useEffect, useState } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import * as THREE from 'three';
+import type { Finish, Room, Tile } from '../data/types';
+import { CameraRig } from '../controls/CameraRig';
+import { exposeForTests } from '../testHooks';
+import type { Assets } from './loadAssets';
+import type { Quality } from './quality';
+import { useRoomMaterials } from './roomMaterials';
+import { RoomShell } from './RoomShell';
+import { Openings } from './Openings';
+import { Furniture, type FurnitureLayout } from './Furniture';
+import { TileFloor } from './TileFloor';
+import { Lights } from './Lights';
+import { BounceLight } from './BounceLight';
+import { Effects } from './Effects';
+
+export type FrameListener = (gl: THREE.WebGLRenderer, camera: THREE.Camera, layout: FurnitureLayout) => void;
+
+type Props = {
+  room: Room;
+  tile: Tile;
+  finish: Finish;
+  assets: Assets;
+  quality: Quality;
+  pixelRatio: number;
+  onReady: () => void;
+  /** Called after every frame is drawn (the colour check reads pixels here). */
+  onFrame: FrameListener;
+};
+
+const EMPTY: FurnitureLayout = { footprints: [], boxes: [] };
+
+export function Scene({ room, tile, finish, assets, quality, pixelRatio, onReady, onFrame }: Props) {
+  const gl = useThree((s) => s.gl);
+  const m = useRoomMaterials(room);
+  const [layout, setLayout] = useState<FurnitureLayout>(EMPTY);
+  const onLayout = useCallback((l: FurnitureLayout) => setLayout(l), []);
+  const atlas = assets.atlases.get(tile.id);
+
+  useEffect(() => {
+    // Nothing moves yet, so shadow maps are drawn once, not every frame.
+    gl.shadowMap.autoUpdate = false;
+    gl.shadowMap.needsUpdate = true;
+    exposeForTests({ gpuMemory: () => ({ ...gl.info.memory, programs: gl.info.programs?.length ?? 0 }) });
+  }, [gl]);
+
+  useFrame(({ camera }) => onFrame(gl, camera, layout), 2);
+
+  if (!atlas) throw new Error(`Tile "${tile.id}" was not loaded`);
+  return (
+    <>
+      <CameraRig room={room} footprints={layout.footprints} />
+      <Lights room={room} />
+      <RoomShell room={room} m={m} />
+      <Openings room={room} m={m} />
+      <Furniture placements={room.furniture} models={assets.models} onLayout={onLayout} />
+      <TileFloor room={room} tile={tile} atlas={atlas} finish={finish} quality={quality} />
+      <BounceLight room={room} assets={assets} onReady={onReady} />
+      <Effects quality={quality} pixelRatio={pixelRatio} />
+    </>
+  );
+}

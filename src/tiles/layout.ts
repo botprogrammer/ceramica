@@ -1,0 +1,75 @@
+// Where each tile lies on a surface, and which design face it shows.
+// Pure functions: no three.js, no DOM. The floor shader (engine/tileMaterial.ts)
+// does the same maths per pixel; `faceOf` uses integer maths so the two give
+// exactly the same answer, and the tests in layout.test.ts pin them down.
+import type { Tile } from '../data/types';
+
+export type TileGrid = {
+  sizeX: number; // metres, along x (the tile's long side)
+  sizeZ: number; // metres, along z
+  grout: number; // joint width, metres
+  originX: number; // a tile corner sits here
+  originZ: number;
+};
+
+/**
+ * Lays a tile in a room the way a tiler would:
+ * - left to right it is centred, so the cut pieces at both side walls are equal.
+ *   Either a tile or a joint sits on the centre line, whichever leaves the
+ *   bigger cut pieces (thin slivers look bad and break easily);
+ * - front to back it starts with full tiles along the back wall, the wall you see first.
+ */
+export function tileGrid(tile: Tile, room: { width: number; depth: number }): TileGrid {
+  const sizeX = tile.sizeMm[0] / 1000;
+  const sizeZ = tile.sizeMm[1] / 1000;
+  const edgeCut = (origin: number) => cutsAcross(room.width, sizeX, origin, -room.width / 2).leftCut;
+  const tileOnCentre = -sizeX / 2, jointOnCentre = 0;
+  const originX = edgeCut(tileOnCentre) >= edgeCut(jointOnCentre) ? tileOnCentre : jointOnCentre;
+  return { sizeX, sizeZ, grout: tile.groutMm / 1000, originX, originZ: -room.depth / 2 };
+}
+
+/** Which tile (column, row) covers a point, and where in it (0..1 across, 0..1 down). */
+export function tileAt(x: number, z: number, g: TileGrid) {
+  const tx = (x - g.originX) / g.sizeX;
+  const tz = (z - g.originZ) / g.sizeZ;
+  const col = Math.floor(tx);
+  const row = Math.floor(tz);
+  return { col, row, u: tx - col, v: tz - row };
+}
+
+/**
+ * A well-mixed 32-bit hash of a tile's column and row ("lowbias32").
+ * Written with 32-bit integer steps so the shader's uint maths matches exactly
+ * (see TILE_HASH_GLSL in engine/tileMaterial.ts). Columns and rows are shifted
+ * by 4096 first, so no negative number is ever turned into an unsigned one.
+ */
+export const HASH_OFFSET = 4096;
+export function tileHash(col: number, row: number): number {
+  let h = (Math.imul((col + HASH_OFFSET) | 0, 0x8da6b343) ^ Math.imul((row + HASH_OFFSET) | 0, 0xd8163841)) >>> 0;
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x7feb352d) >>> 0;
+  h ^= h >>> 15;
+  h = Math.imul(h, 0x846ca68b) >>> 0;
+  h ^= h >>> 16;
+  return h >>> 0;
+}
+
+/** The design face a tile shows, and whether it is laid turned 180°. */
+export function faceOf(col: number, row: number, faces: number) {
+  const h = tileHash(col, row);
+  return { face: h % faces, turned: (h >>> 31) === 1 };
+}
+
+/** Where a face sits in the atlas image: its column and row. */
+export function atlasCell(face: number, cols: number) {
+  return { col: face % cols, row: Math.floor(face / cols) };
+}
+
+/** How many whole and cut tiles cover a width: e.g. 5.4 m of 1.2 m tiles, centred. */
+export function cutsAcross(width: number, size: number, origin: number, start: number) {
+  const first = Math.floor((start - origin) / size);
+  const last = Math.ceil((start + width - origin) / size) - 1;
+  const leftCut = origin + (first + 1) * size - start; // width of the first (maybe cut) piece
+  const rightCut = start + width - (origin + last * size);
+  return { pieces: last - first + 1, leftCut, rightCut };
+}

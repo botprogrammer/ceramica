@@ -1,0 +1,98 @@
+import { describe, expect, it } from 'vitest';
+import { atlasCell, cutsAcross, faceOf, tileAt, tileGrid, tileHash } from './layout';
+import { tiles } from '../data/tiles';
+import { livingRoom } from '../data/rooms/living';
+
+const statuario = tiles[0];
+const grid = tileGrid(statuario, livingRoom);
+
+describe('tileGrid', () => {
+  it('converts the tile size to metres, long side across the room', () => {
+    expect(grid.sizeX).toBeCloseTo(1.2);
+    expect(grid.sizeZ).toBeCloseTo(0.6);
+    expect(grid.grout).toBeCloseTo(0.0025);
+  });
+
+  it('centres the tiles left to right, so both side walls get equal cuts', () => {
+    const c = cutsAcross(livingRoom.width, grid.sizeX, grid.originX, -livingRoom.width / 2);
+    expect(c.leftCut).toBeCloseTo(c.rightCut);
+    // 5.4 m of 1.2 m tiles with a tile on the centre line: 0.9 + 3 × 1.2 + 0.9
+    expect(c.pieces).toBe(5);
+    expect(c.leftCut).toBeCloseTo(0.9);
+  });
+
+  it('puts a joint on the centre line instead when that avoids thin slivers', () => {
+    // 6.6 m: a tile on the centre line leaves 0.3 m slivers; a joint on it leaves 0.9 m cuts.
+    const g = tileGrid(statuario, { width: 6.6, depth: 4.8 });
+    expect(g.originX).toBe(0);
+    const c = cutsAcross(6.6, g.sizeX, g.originX, -3.3);
+    expect(c.leftCut).toBeCloseTo(0.9);
+    expect(c.rightCut).toBeCloseTo(0.9);
+  });
+
+  it('starts with full tiles along the back wall', () => {
+    const back = -livingRoom.depth / 2;
+    expect(tileAt(0.1, back + 0.001, grid).v).toBeCloseTo(0, 2);
+    const c = cutsAcross(livingRoom.depth, grid.sizeZ, grid.originZ, back);
+    expect(c.leftCut).toBeCloseTo(grid.sizeZ);
+  });
+});
+
+describe('tileAt', () => {
+  it('finds the tile and the spot inside it', () => {
+    const t = tileAt(0, -2.4 + 0.3, grid); // centre line, half a tile from the back wall
+    expect(t.col).toBe(0);
+    expect(t.row).toBe(0);
+    expect(t.u).toBeCloseTo(0.5);
+    expect(t.v).toBeCloseTo(0.5);
+  });
+
+  it('works left of the origin (negative columns)', () => {
+    const t = tileAt(-1.0, 0, grid);
+    expect(t.col).toBe(-1);
+    expect(t.u).toBeGreaterThanOrEqual(0);
+    expect(t.u).toBeLessThan(1);
+  });
+});
+
+describe('faceOf', () => {
+  it('is deterministic: a tile always shows the same face', () => {
+    expect(faceOf(3, -2, 6)).toEqual(faceOf(3, -2, 6));
+    // Pinned values: the GLSL version in tileMaterial.ts must give the same.
+    expect(tileHash(0, 0)).toBe(43975138);
+    expect(tileHash(1, 0)).toBe(3964373658);
+    expect(tileHash(0, 1)).toBe(59638514);
+    expect(tileHash(-1, 5)).toBe(1075548845);
+  });
+
+  it('uses every face about equally', () => {
+    const counts = new Array(6).fill(0);
+    for (let c = -20; c < 20; c++) for (let r = -20; r < 20; r++) counts[faceOf(c, r, 6).face]++;
+    for (const n of counts) expect(n / 1600).toBeGreaterThan(0.12); // 1/6 = 0.167
+  });
+
+  it('turns about half of the tiles 180°', () => {
+    let turned = 0;
+    for (let c = 0; c < 40; c++) for (let r = 0; r < 40; r++) if (faceOf(c, r, 6).turned) turned++;
+    expect(turned / 1600).toBeGreaterThan(0.4);
+    expect(turned / 1600).toBeLessThan(0.6);
+  });
+
+  it('rarely puts the same face next to itself', () => {
+    let same = 0, pairs = 0;
+    for (let c = 0; c < 40; c++) for (let r = 0; r < 40; r++) {
+      pairs++;
+      if (faceOf(c, r, 6).face === faceOf(c + 1, r, 6).face) same++;
+    }
+    expect(same / pairs).toBeLessThan(0.22); // random would be 1/6
+  });
+});
+
+describe('atlasCell', () => {
+  it('reads faces left to right, top to bottom', () => {
+    expect(atlasCell(0, 3)).toEqual({ col: 0, row: 0 });
+    expect(atlasCell(2, 3)).toEqual({ col: 2, row: 0 });
+    expect(atlasCell(3, 3)).toEqual({ col: 0, row: 1 });
+    expect(atlasCell(5, 3)).toEqual({ col: 2, row: 1 });
+  });
+});

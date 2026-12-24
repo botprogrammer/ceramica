@@ -1,0 +1,48 @@
+// Every 3D model the app can place, and how it is recoloured to fit the
+// palette: cream, teak, brass and one deep green accent (the sofa).
+// Licences and authors are in credits.ts.
+import type { Model } from './types';
+
+const GREEN = '#1d4535';
+const BRASS = '#c9a35e';
+
+export const models: Model[] = [
+  {
+    id: 'sofa', file: 'assets/models/sofa.glb', label: 'Sofa',
+    changes: [
+      { match: 'fabric', color: GREEN, roughness: 0.78, sheenColor: '#5f8f78', sheenRoughness: 0.45 },
+      { match: 'feet', color: BRASS, roughness: 0.3 },
+    ],
+  },
+  {
+    id: 'chair', file: 'assets/models/chair.glb', label: 'Armchair',
+    changes: [
+      // Caramel velvet. The scan's colour map looks blotchy once recoloured, so only its weave (normal map) stays.
+      { match: 'fabric', clear: ['map'], color: '#a86e3c', sheenColor: '#e0b585', sheenRoughness: 0.5 },
+    ],
+  },
+  {
+    id: 'picture-frame', file: 'assets/models/picture-frame.glb', label: 'Picture',
+    changes: [
+      { match: '_glass', clear: ['map', 'metalnessMap', 'roughnessMap'], color: '#ffffff', metalness: 0, roughness: 0.04, opacity: 0.1 },
+      { match: 'hanging_picture_frame_02', exact: true, clear: ['metalnessMap'], color: BRASS, metalness: 1, roughness: 0.35 },
+    ],
+  },
+  { id: 'pillows', file: 'assets/models/pillows.glb', label: 'Cushions' },
+  { id: 'plant', file: 'assets/models/plant.glb', label: 'Plant' },
+  { id: 'vase-flowers', file: 'assets/models/vase-flowers.glb', label: 'Flowers' },
+  { id: 'cabinet', file: 'assets/models/cabinet.glb', label: 'Console' },
+  { id: 'coffee-table', file: 'assets/models/coffee-table.glb', label: 'Coffee table' },
+  { id: 'side-table', file: 'assets/models/side-table.glb', label: 'Side table' },
+  { id: 'brass-vase', file: 'assets/models/brass-vase.glb', label: 'Brass vase' },
+  { id: 'brass-pot', file: 'assets/models/brass-pot.glb', label: 'Brass pot' },
+  { id: 'diya-lantern', file: 'assets/models/diya-lantern.glb', label: 'Lantern' },
+  { id: 'elephant', file: 'assets/models/elephant.glb', label: 'Elephant' },
+  { id: 'ceramic-vase', file: 'assets/models/ceramic-vase.glb', label: 'Vase' },
+];
+
+export function findModel(id: string): Model {
+  const m = models.find((x) => x.id === id);
+  if (!m) throw new Error(`Unknown model "${id}" (add it to src/data/furniture.ts)`);
+  return m;
+}
