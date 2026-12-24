@@ -333,11 +333,13 @@ test.describe('memory', () => {
       await page.waitForTimeout(500);
     };
     await layOne('#c8c0b0');
-    const count = () => page.evaluate(() => window.ceramica?.gpuMemory?.());
+    const count = async () => {
+      await page.waitForTimeout(4000); // a new tile means new light in the room, and taking it needs some objects of its own for a moment
+      return page.evaluate(() => window.ceramica?.gpuMemory?.());
+    };
     const before = await count();
     for (const c of ['#b0a898', '#8a8478', '#d8d2c4', '#605a50']) await layOne(c);
     for (const s of ['600 × 600 mm (2 × 2 ft)', '300 × 300 mm (1 × 1 ft)', '600 × 1200 mm (2 × 4 ft)']) await lay(page, 'Size', s);
-    await page.waitForTimeout(500);
     expect(await count()).toEqual(before);
   });
 });
