@@ -20,7 +20,7 @@ Dec 24, 2026 · @Pranav
 | 5 | Bathroom | Built, waiting for the owner's OK and the laptop check |
 | 6 | Kitchen | Built, waiting for the owner's OK and the laptop check |
 | 4C | Evening light | Built, waiting for the owner's OK and the laptop check |
-| 7 | Tile count, WhatsApp enquiry, saved picture and share link | After 4C. The real catalogue waits for the factory’s files |
+| 7 | Tile count, WhatsApp enquiry, saved picture and share link | Next. The real catalogue waits for the factory’s files |
 
 Moving furniture is postponed. Automatic GitHub checks and public hosting wait until closer to launch.
 
@@ -157,11 +157,11 @@ This decides whether the project lives.
 
 A room you can walk around in will not fully match a photo. The “Take photo” feature narrows that gap in version 2.
 
-**Checked so far:** a free, openly licensed collection has realistic sofas, chairs, plants, a vase and lamps. Many require credit, so the app will include a credits page. Bathroom and kitchen models still need to be found.
+**Checked so far:** a free, openly licensed collection has realistic sofas, chairs, plants, a vase and lamps. Many require credit, so the app has a credits page. The bathroom and kitchen fittings are our own models.
 
 ## 8. How it is built
 
-- **Website:** React, TypeScript and Three.js. No Blender needed
+- **Website:** React, TypeScript and Three.js. Blender is needed only to change our own bathroom and kitchen models (`scripts/own-models`)
 - **Catalogue:** one simple file of tiles in version 1, with no server
 - **Hosting:** a normal web host with its own link
 - **Database:** added in version 2, for family votes, dealers and the admin page
