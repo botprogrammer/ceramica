@@ -1,7 +1,10 @@
-// Look around a small area. Drag (one finger / left mouse) to look around.
-// Move about 1 m in any direction: two-finger drag, right-drag, arrow keys or
-// WASD; pinch or the mouse wheel to step forwards and back. Everything eases
-// smoothly so reflections glide across the floor as you move.
+// Look around a small area. Every drag "grabs" the room, like a 360° photo:
+// the spot under your finger (or mouse) stays under it.
+//   Look:  one-finger drag / left-drag. Swipe right → the room slides right.
+//          ← → turn, too.
+//   Move:  two-finger drag / right-drag / shift-drag grabs the floor;
+//          pinch out or wheel up steps forward; ↑ ↓ W S forward/back, A D sideways.
+// Everything eases smoothly so reflections glide across the floor as you move.
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -9,6 +12,8 @@ import { EYE, LOOK_AT, MOVE } from './layout';
 
 const YAW_LIMIT = 0.75; // radians either side of the starting view
 const PITCH_MIN = -0.55, PITCH_MAX = 0.3;
+const TURN_SPEED = 1.0; // radians per second for ← →
+const MOVE_KEYS = new Set(['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd']);
 
 const base = new THREE.Vector3().subVectors(LOOK_AT, EYE);
 const BASE_YAW = Math.atan2(-base.x, -base.z);
@@ -53,9 +58,13 @@ export function CameraRig() {
       goal.current.z = clamp(goal.current.z - dx * s + dz * c, MOVE.z[0], MOVE.z[1]);
     };
     const look = (dx: number, dy: number) => {
-      const k = 2.6 / Math.max(320, Math.min(size.width, size.height));
-      goal.current.yaw = clamp(goal.current.yaw - dx * k, -YAW_LIMIT, YAW_LIMIT);
-      goal.current.pitch = clamp(goal.current.pitch - dy * k, PITCH_MIN - BASE_PITCH, PITCH_MAX - BASE_PITCH);
+      // Radians per pixel at the screen centre, so the room moves 1:1 with the finger.
+      const fov = THREE.MathUtils.degToRad((camera as THREE.PerspectiveCamera).fov);
+      const k = (2 * Math.tan(fov / 2)) / size.height;
+      // Dragging right pulls the room right: the camera turns left (yaw > 0 = left).
+      goal.current.yaw = clamp(goal.current.yaw + dx * k, -YAW_LIMIT, YAW_LIMIT);
+      // Dragging up pulls the room up: the camera tilts down.
+      goal.current.pitch = clamp(goal.current.pitch + dy * k, PITCH_MIN - BASE_PITCH, PITCH_MAX - BASE_PITCH);
     };
 
     const down = (e: PointerEvent) => {
@@ -100,10 +109,20 @@ export function CameraRig() {
       move(0, clamp(e.deltaY, -120, 120) * 0.004);
     };
     const kd = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
-      keys.current.add(e.key.toLowerCase());
+      // Keys typed into a text field are not for the camera. Buttons don't use arrows,
+      // so the arrows keep working after clicking Glossy or Matt.
+      const t = e.target;
+      if (t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement || (t instanceof HTMLElement && t.isContentEditable)) return;
+      if (t instanceof HTMLInputElement && !['radio', 'checkbox', 'button', 'range'].includes(t.type)) return;
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const key = e.key.toLowerCase();
+      if (!MOVE_KEYS.has(key)) return;
+      e.preventDefault();
+      keys.current.add(key);
     };
     const ku = (e: KeyboardEvent) => keys.current.delete(e.key.toLowerCase());
+    // A key released while the tab is in the background would otherwise stay "held".
+    const blur = () => keys.current.clear();
     const ctx = (e: Event) => e.preventDefault();
 
     el.addEventListener('pointerdown', down);
@@ -114,7 +133,14 @@ export function CameraRig() {
     el.addEventListener('contextmenu', ctx);
     window.addEventListener('keydown', kd);
     window.addEventListener('keyup', ku);
+    window.addEventListener('blur', blur);
     (window as unknown as { ceramicaMove: typeof move }).ceramicaMove = move; // for screenshots
+    // For tests: where the camera is and which way it faces (yaw > 0 = turned left).
+    (window as unknown as { ceramicaView: () => object }).ceramicaView = () => {
+      const d = new THREE.Vector3();
+      camera.getWorldDirection(d);
+      return { fov: (camera as THREE.PerspectiveCamera).fov, x: camera.position.x, z: camera.position.z, dirX: d.x, dirY: d.y, dirZ: d.z, yaw: now.current.yaw, pitch: now.current.pitch };
+    };
     return () => {
       el.removeEventListener('pointerdown', down);
       el.removeEventListener('pointermove', moveH);
@@ -124,14 +150,17 @@ export function CameraRig() {
       el.removeEventListener('contextmenu', ctx);
       window.removeEventListener('keydown', kd);
       window.removeEventListener('keyup', ku);
+      window.removeEventListener('blur', blur);
     };
-  }, [gl, size]);
+  }, [gl, size, camera]);
 
   useFrame((_, dt) => {
     const k = keys.current;
     const speed = 1.1 * dt;
     const fwd = (k.has('w') || k.has('arrowup') ? 1 : 0) - (k.has('s') || k.has('arrowdown') ? 1 : 0);
-    const side = (k.has('d') || k.has('arrowright') ? 1 : 0) - (k.has('a') || k.has('arrowleft') ? 1 : 0);
+    const side = (k.has('d') ? 1 : 0) - (k.has('a') ? 1 : 0);
+    const turn = (k.has('arrowleft') ? 1 : 0) - (k.has('arrowright') ? 1 : 0);
+    if (turn) goal.current.yaw = clamp(goal.current.yaw + turn * TURN_SPEED * dt, -YAW_LIMIT, YAW_LIMIT);
     if (fwd || side) {
       const yaw = BASE_YAW + yawOff.current + goal.current.yaw;
       const s = Math.sin(yaw), c = Math.cos(yaw);

@@ -23,7 +23,7 @@ export function Controls({ finish, onFinish, swatch, onCompare, compareOpen, tou
   return (
     <>
       <p className={`hint${hint ? '' : ' hide'}`} aria-live="polite">
-        {touch ? 'Drag to look around · two fingers to move' : 'Drag to look around · arrow keys or right-drag to move'}
+        {touch ? 'Drag to look around · two fingers to move' : 'Drag or ← → to look around · ↑ ↓ or right-drag to move'}
       </p>
       <section className="card" aria-label="Floor tile">
         <div className="tile-info">
