@@ -2,7 +2,30 @@
 
 The details behind each short report to the owner, newest part first.
 
-## Part 4B-2: size, pattern, grout and photo upload (branch `part-4b`, waiting for the owner's OK)
+## Part 4B-3: tiles on the wall (branch `part-4b`, built overnight 25 Dec 2026, waiting for the owner's OK)
+
+Built in a chat session, not in Claude Code, while the owner slept; he waived the stop for his OK on the plan. Not merged into `main`.
+
+### What works
+- **Floor / Wall switch** above the tile card. Each has its own tile, finish, size, pattern and grout, and keeps them when you change rooms. The wall starts as paint, and Paint is the first picture on the wall's card.
+- **Which wall:** Cosy: the left wall, behind the console (no window, in full view). Spacious and Grand: the sofa wall at the back. It has a window or garden doors, but the walls without one are beside or behind the visitor when the room opens, so nobody would see the tile. The choice is one line in each room's data (`tileWalls`).
+- **Picking Wall turns the view to it** if it isn't in view, which matters most on an upright phone.
+- **Tiles are cut round windows**, sit 8 mm in front of the paint, and go behind pictures, furniture, skirting and cornice. Full tiles start at the floor; the cut row is under the ceiling. Joints are level all round, ready for the bathroom.
+- **Your own photo** works on the wall, in its own size: the same photo can be 600 × 1200 on the floor and 300 × 600 on the wall.
+- **Any number of walls** can be tiled: the shader now works in each surface's own frame.
+
+### Fixed on the way
+- **An old bug: the room got slightly darker after the first change of tile or room** (up to 17 of 255). The bounce light was measured with the last brightness still set, and with the floor's reflection as seen from wherever the visitor stood. Now the same room with the same tiles always gets the same light.
+
+### Weak points
+- The reflection in a shiny wall is one picture of the room taken from its middle. Windows, walls and floor are where they should be; furniture standing free in the room is a little out of place.
+- The colour check looks at the floor only, so it isn't offered for the wall.
+- Travertine on a whole wall is heavy, as on the floor: it is still the placeholder.
+
+### Checks (software graphics)
+CHECKS_4B3
+
+## Part 4B-2: size, pattern, grout and photo upload (branch `part-4b`, approved by the owner)
 
 Not merged into `main`: the full set (`npm run check`) and the frame rate still have to be checked on the owner's laptop.
 

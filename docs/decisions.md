@@ -127,3 +127,14 @@ The tile card shows the tile and its finishes. "Options" opens size, pattern and
 - **Straightened in plain code, not on the graphics chip:** a second graphics context could cost a phone its first one. It takes under half a second here.
 - **Colours are not corrected.** A photo taken in yellow light gives a yellowish tile; correcting it would be guessing. The tip under the button asks for even light and no flash.
 - **Tiles are still turned 180° at random,** as catalogue tiles are, so one photo repeats less obviously.
+
+## Wall tiles: one shader for every flat surface
+The tile shader used to read the room's x and z. It now reads the mesh's own frame (x to the right, y up, z out of the surface), so floor and walls share one shader and one set of layout rules. The floor is a plane lying on its back; its pixels did not change.
+Walls that share a tile share all numbers but one: where the layout starts.
+
+## Shiny walls: one picture of the room, not another mirror image
+A mirror image needs the whole room drawn once more per frame, for each shiny wall. Instead the room is photographed once, all round from its middle (512 pixels a side, 256 in light mode), whenever a tile, finish or room changes. The line of sight is followed to the opposite side of the room and the picture is read there, so windows appear in the right place. That costs one texture read per pixel. The price: furniture in the middle of the room is slightly out of place in the reflection. The floor keeps its real mirror image, because there you look along the surface and see it.
+Graphics memory: 17 MB for the picture (4 MB in light mode), only while a wall shines. Another tile on the wall adds that tile's own pictures.
+
+## The bounce light always starts from the opening view
+The photograph that lights the room includes the shiny floor, whose mirror image depends on where you stand. It is drawn from the room's opening view each time, so the light depends only on the room and its tiles.

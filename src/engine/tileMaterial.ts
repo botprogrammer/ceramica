@@ -240,13 +240,18 @@ const MIRRORS = {
     }`,
 };
 
+export type MirrorKind = keyof typeof MIRRORS;
+
+/** What a tile material tells about itself, for `withoutReflections`. */
+export type TileInScene = { uniforms: TileUniforms; mirror: MirrorKind };
+
 /** The material of one surface. Surfaces with the same tile can share uniforms: see TiledWalls.tsx. */
-export function tileMaterial(uniforms: TileUniforms, mirror: keyof typeof MIRRORS) {
+export function tileMaterial(uniforms: TileUniforms, mirror: MirrorKind) {
   // Polished porcelain is a glass glaze over the body: index of refraction about
   // 1.5–1.6 (4–5 % reflection head-on). We use 1.6 for every finish.
   const material = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 1, metalness: 0, ior: 1.6, specularIntensity: 1 });
   material.name = 'tile';
-  material.userData.uniforms = uniforms; // so a picture of the room can be taken without reflections in it
+  material.userData.tile = { uniforms, mirror } satisfies TileInScene;
   material.customProgramCacheKey = () => `tile-v6-${mirror}`;
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);

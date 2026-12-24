@@ -9,6 +9,9 @@ import { PlanarReflection } from './PlanarReflection';
 import type { Quality } from './quality';
 import { useFinish } from './useFinish';
 
+/** Draws the floor's mirror image as seen by a camera. */
+export type DrawMirror = (from: THREE.PerspectiveCamera) => void;
+
 type Props = { room: Room; cover: Cover; atlas: THREE.Texture; relief: ReliefMaps | null; quality: Quality };
 
 export function TileFloor({ room, cover, atlas, relief, quality }: Props) {
@@ -25,16 +28,20 @@ export function TileFloor({ room, cover, atlas, relief, quality }: Props) {
   useLayoutEffect(() => layRelief(uniforms, tile, laying.size, relief), [uniforms, tile, laying, relief]);
 
   const look = useFinish(uniforms, cover, quality);
-  useFrame(() => {
+  const drawMirror: DrawMirror = (from) => {
     if (look.current.mirror <= 0.001 || !floor.current) return;
     // The mirror image is drawn smaller than the screen; the glaze blurs it slightly anyway.
     const k = (quality === 'high' ? 0.6 : 0.45) * gl.getPixelRatio();
     mirror.setSize(Math.round(size.width * k), Math.round(size.height * k));
-    mirror.render(gl, scene, camera as THREE.PerspectiveCamera, [floor.current]);
+    mirror.render(gl, scene, from, [floor.current]);
     uniforms.uRefl.value = mirror.target.texture;
     uniforms.uReflMatrix.value.copy(mirror.matrix);
     uniforms.uReflLod.value = mirror.maxLod;
-  }, -1);
+  };
+  useFrame(() => drawMirror(camera as THREE.PerspectiveCamera), -1);
+  useEffect(() => {
+    if (floor.current) floor.current.userData.drawMirror = drawMirror; // for BounceLight.tsx
+  });
 
   return (
     <mesh ref={floor} rotation={[-Math.PI / 2, 0, 0]} receiveShadow material={material} name="floor">

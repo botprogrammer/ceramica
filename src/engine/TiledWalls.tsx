@@ -88,6 +88,7 @@ function useRoomPicture(uniforms: TileUniforms, room: Room, wanted: boolean, qua
 
   useFrame((_, dt) => {
     const s = since.current;
+    if (!uniforms.uRoom.value) uniforms.uReflOn.value = 0; // until there is a picture: the room's soft light
     if (!picture || s.taken === 2) return;
     s.frames++;
     s.seconds += dt;

@@ -15,9 +15,12 @@ Dec 24, 2026 · @Pranav
 | 3 | Three room sizes and a better phone view | Done |
 | 4A | Walking around by tapping the floor | Built, walking works on phone and laptop. Full test run needed before merge |
 | 4B-1 | Satin, carving and textured finishes | Done. Full test run needed before merge |
-| 4B-2 | Size, pattern, grout and tile photo upload | Built, waiting for the owner's OK and the laptop check |
-| 4B-3 | Wall tiles | After 4B-2 and the laptop check |
-| 4C | Evening light | After 4B-3 |
+| 4B-2 | Size, pattern, grout and tile photo upload | Done. Full laptop check needed before merge |
+| 4B-3 | Wall tiles | Built, waiting for the owner's OK and the laptop check |
+| 5 | Bathroom | After 4B-3 |
+| 6 | Kitchen | After the bathroom |
+| 4C | Evening light | After the kitchen, for all rooms at once |
+| 7 | Tile count, WhatsApp enquiry, saved picture and share link | After 4C. The real catalogue waits for the factory’s files |
 
 Moving furniture is postponed. Automatic GitHub checks and public hosting wait until closer to launch.
 
@@ -178,8 +181,8 @@ These are goals. They must be measured on real phones. So far, the room is ready
 | --- | --- | --- |
 | 1. The look | One living room, a small area to look around, and a floor tile in glossy and matt | It looks beautiful on a phone |
 | 2. The play | Room sizes, walking, all finishes, tile options, evening light | It’s smooth and needs no explaining |
-| 3. The enquiry | Real catalogue, tile count, WhatsApp, sharing | The factory would send it to a real buyer |
-| 4. More rooms | Bathroom, then kitchen | Each looks as good as the living room |
+| 3. More rooms | Bathroom, then kitchen | Each looks as good as the living room |
+| 4. The enquiry | Real catalogue, tile count, WhatsApp, sharing | The factory would send it to a real buyer |
 | 5. Real use | Five real buyers or dealers try it | They use it without help |
 | 6. Version 2 | Chosen from what those people ask for |  |
 
