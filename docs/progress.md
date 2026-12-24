@@ -54,7 +54,7 @@ One change nobody asked for: with sizes down to 50 mm, far joints broke into fli
 - Options: folding and card height on phone, tablet and laptop; the rest on phone.
 - The three shader tests on laptop, because the shader changed.
 
-Small changes to the size row's layout came after some of these runs. "Another size can be typed" ran again on the final build and passes on phone and tablet (LAPTOP: still running); the photo layout and the Options height ran again on phone one step before it (the last step only stopped "Other size" from covering a size on tablets, seen in a screenshot; the test now checks that nothing is covered outside phones).
+Small changes to the size row's layout came after some of these runs. "Another size can be typed" ran again on the final build and passes on all three screens; the photo layout and the Options height ran again on phone one step before it (the last step only stopped "Other size" from covering a size on tablets, seen in a screenshot; the test now checks that nothing is covered outside phones).
 
 New screenshots in `shots/p4b2/` (`6-sizes`, `7-other-size-message`, `8-typed-size-floor`), phone, tablet and laptop. Numbers 1 to 5 are from the first round and show the old size row.
 
