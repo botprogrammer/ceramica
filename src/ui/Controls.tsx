@@ -29,7 +29,7 @@ export function Controls({ finish, onFinish, swatch, onCompare, compareOpen, tou
         <div className="tile-info">
           <img className="swatch" src={swatch} alt="" />
           <div>
-            <div className="tile-name">Carrara Grigio</div>
+            <div className="tile-name">Statuario Bianco</div>
             <div className="tile-meta">600 × 1200 mm · sample tile</div>
           </div>
           <button className={`link${compareOpen ? ' on' : ''}`} onClick={onCompare} aria-expanded={compareOpen}>

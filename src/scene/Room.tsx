@@ -17,8 +17,8 @@ function useMaterials() {
       color: '#ffffff', roughness: 0.02, metalness: 0, transparent: true, opacity: 0.08, depthWrite: false,
     });
     const sheer = new THREE.MeshStandardMaterial({
-      color: PALETTE.sheer, roughness: 1, transparent: true, opacity: 0.5, side: THREE.DoubleSide,
-      emissive: new THREE.Color('#fff8ec'), emissiveIntensity: 0.18, depthWrite: false,
+      color: PALETTE.sheer, roughness: 1, transparent: true, opacity: 0.62, side: THREE.DoubleSide,
+      emissive: new THREE.Color('#fff8ec'), emissiveIntensity: 0.3, depthWrite: false,
     });
     const trim = new THREE.MeshStandardMaterial({ color: '#f7f4ee', roughness: 0.6 });
     const lamp = new THREE.MeshStandardMaterial({ color: '#fffaf0', emissive: '#fff3dc', emissiveIntensity: 0.4 });
@@ -54,9 +54,9 @@ function Curtain({ x, width, material }: { x: number; width: number; material: T
       const drift = Math.sin(v * 3.1 + r(1) * 6) * 0.015;
       const uu = u + drift;
       const fold =
-        Math.sin(uu * Math.PI * 2 * (4.2 + r(2)) + r(3) * 6) * 0.045 +
-        Math.sin(uu * Math.PI * 2 * (9.5 + r(4) * 2) + r(5) * 6) * 0.014 +
-        Math.sin(uu * Math.PI * 2 * 1.3 + r(6) * 6) * 0.02;
+        Math.sin(uu * Math.PI * 2 * (3.4 + r(2)) + r(3) * 6) * 0.05 +
+        Math.sin(uu * Math.PI * 2 * (6.1 + r(4)) + r(5) * 6) * 0.012 +
+        Math.sin(uu * Math.PI * 2 * 1.1 + r(6) * 6) * 0.025;
       const flare = 0.75 + (1 - v) * 0.5; // folds open up towards the floor
       p.setZ(i, fold * flare);
       p.setX(i, p.getX(i) * (0.9 + (1 - v) * 0.12));
@@ -113,8 +113,8 @@ export function Room() {
           <primitive object={m.brass} attach="material" />
         </mesh>
       ))}
-      <Curtain x={W.x0 - 0.16} width={0.62} material={m.sheer} />
-      <Curtain x={W.x1 + 0.16} width={0.62} material={m.sheer} />
+      <Curtain x={W.x0 + 0.02} width={0.75} material={m.sheer} />
+      <Curtain x={W.x1 - 0.02} width={0.75} material={m.sheer} />
 
       {/* Teak skirting */}
       <Block min={[x0, 0, z0]} max={[x1, 0.09, z0 + 0.014]} material={m.wood} cast={false} />

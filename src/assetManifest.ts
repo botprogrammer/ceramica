@@ -70,11 +70,11 @@ export const ASSETS: { url: string; bytes: number }[] = [
   },
   {
     "url": "assets/tiles/statuario-atlas.webp",
-    "bytes": 3301774
+    "bytes": 683274
   },
   {
     "url": "assets/tiles/statuario-face1-original.webp",
-    "bytes": 200076
+    "bytes": 72564
   }
 ];
-export const ASSET_BYTES = 14424099;
+export const ASSET_BYTES = 11678087;

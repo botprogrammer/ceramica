@@ -31,7 +31,7 @@ export const CREDITS: Credit[] = [
   { what: 'Ceramic Vase 02', used: 'Cream vase', author: 'James Ray Cock, Poly Haven', licence: CC0, source: PH + 'ceramic_vase_02', changes: 'Textures resized and converted to WebP.' },
   { what: 'Hanging Picture Frame 02', used: 'Picture frame', author: 'James Ray Cock, Poly Haven', licence: CC0, source: PH + 'hanging_picture_frame_02', changes: 'Frame recoloured brass; photo replaced by an original artwork made for Ceramica.' },
   { what: 'Throw Pillows 01', used: 'Cushions', author: 'Serhii Khromov, Poly Haven', licence: CC0, source: PH + 'throw_pillows_01', changes: 'Textures converted to WebP.' },
-  { what: 'Marble 012', used: 'Sample floor tile (six faces cut from one slab)', author: 'ambientCG (Lennart Demes)', licence: CC0, source: 'https://ambientcg.com/view?id=Marble012', changes: 'Cut into six 600 × 1200 mm faces and converted to WebP. Colour not changed.' },
+  { what: 'Marble 019', used: 'Sample floor tile (six faces cut from one scan)', author: 'ambientCG (Lennart Demes)', licence: CC0, source: 'https://ambientcg.com/view?id=Marble019', changes: 'Cut into six 600 × 1200 mm faces and converted to WebP. Colour not changed.' },
   { what: 'Ninomaru Teien HDRI', used: 'Garden outside the window and its light', author: 'Greg Zaal, Poly Haven', licence: CC0, source: PH + 'ninomaru_teien', changes: '1K HDR used for light; tonemapped image resized to 2048 px for the view.' },
 ];
 

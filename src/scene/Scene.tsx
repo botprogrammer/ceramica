@@ -12,7 +12,7 @@
 // The garden HDRI is only what you see, and what lights the room, through the window.
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { EffectComposer, N8AO, ToneMapping } from '@react-three/postprocessing';
+import { Bloom, EffectComposer, N8AO, ToneMapping } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 import * as THREE from 'three';
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
@@ -32,7 +32,7 @@ type Props = {
   gloss: number; // target finish: 1 glossy, 0 matt
   quality: Quality;
   onReady: () => void;
-  onFrame?: (gl: THREE.WebGLRenderer) => void;
+  onFrame?: (gl: THREE.WebGLRenderer, camera: THREE.Camera) => void;
 };
 
 function Lights() {
@@ -45,7 +45,7 @@ function Lights() {
   const sunPos = target.position.clone().addScaledVector(SUN_DIR, -12);
   const area = useMemo(() => {
     const w = WINDOW.x1 - WINDOW.x0, h = WINDOW.y1 - WINDOW.y0;
-    const l = new THREE.RectAreaLight('#f4f6fb', 5.0, w, h);
+    const l = new THREE.RectAreaLight('#f4f6fb', 9.0, w, h);
     l.position.set((WINDOW.x0 + WINDOW.x1) / 2, (WINDOW.y0 + WINDOW.y1) / 2, ROOM.z0 - 0.02);
     l.lookAt(l.position.x, l.position.y, 0);
     return l;
@@ -103,7 +103,8 @@ function RoomLight({ assets, onReady }: { assets: Loaded; onReady: () => void })
       }
       scene.background = assets.garden;
       scene.backgroundIntensity = 14.0;
-      scene.environmentIntensity = 1.0;
+      // Bounce light is kept low so light visibly falls off away from the window.
+      scene.environmentIntensity = 0.6;
     };
     // Wait two frames so materials are compiled and shadow maps exist.
     requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -150,9 +151,9 @@ function Floor({ assets, gloss }: { assets: Loaded; gloss: number }) {
   );
 }
 
-function FrameHook({ onFrame }: { onFrame?: (gl: THREE.WebGLRenderer) => void }) {
+function FrameHook({ onFrame }: { onFrame?: (gl: THREE.WebGLRenderer, camera: THREE.Camera) => void }) {
   const gl = useThree((s) => s.gl);
-  useFrame(() => onFrame?.(gl), 2);
+  useFrame(({ camera }) => onFrame?.(gl, camera), 2);
   return null;
 }
 
@@ -173,7 +174,9 @@ export function Scene({ assets, gloss, quality, onReady, onFrame }: Props) {
       <Floor assets={assets} gloss={gloss} />
       <RoomLight assets={assets} onReady={onReady} />
       <EffectComposer multisampling={quality === 'high' ? 4 : 0} frameBufferType={THREE.HalfFloatType}>
-        <N8AO aoRadius={0.55} distanceFalloff={0.6} intensity={2.4} halfRes={quality === 'low'} quality={quality === 'high' ? 'medium' : 'low'} />
+        <N8AO aoRadius={1.1} distanceFalloff={1.0} intensity={3.2} halfRes={quality === 'low'} quality={quality === 'high' ? 'medium' : 'low'} />
+        {/* Only very bright light (the window, direct sun) glows, as in a camera. */}
+        <Bloom luminanceThreshold={1.6} luminanceSmoothing={0.4} intensity={0.35} mipmapBlur />
         <ToneMapping mode={ToneMappingMode.NEUTRAL} />
       </EffectComposer>
       <FrameHook onFrame={onFrame} />

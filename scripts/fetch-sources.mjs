@@ -38,12 +38,14 @@ for (const id of polyhaven) {
   if (!fs.existsSync(info)) fs.writeFileSync(info, await (await fetch(`https://api.polyhaven.com/info/${id}`)).text());
 }
 
-// Sample tile: ambientCG Marble012 (CC0), 4K colour map.
+// Sample tile: ambientCG Marble019 (CC0), 4K colour map.
 const acg = path.join(OUT, 'ambientcg');
-if (!fs.existsSync(path.join(acg, 'Marble012_4K-JPG_Color.jpg'))) {
-  const zip = path.join(acg, 'Marble012_4K-JPG.zip');
-  await get('https://ambientcg.com/get?file=Marble012_4K-JPG.zip', zip);
-  execFileSync('tar', ['-xf', zip, '-C', acg]); // Windows tar.exe and bsdtar read zip files
+if (!fs.existsSync(path.join(acg, 'Marble019_4K-JPG_Color.jpg'))) {
+  const zip = path.join(acg, 'Marble019_4K-JPG.zip');
+  await get('https://ambientcg.com/get?file=Marble019_4K-JPG.zip', zip);
+  // Windows' own tar.exe (bsdtar) reads zip files; GNU tar (e.g. Git Bash) does not.
+  if (process.platform === 'win32') execFileSync('C:\\Windows\\System32\\tar.exe', ['-xf', zip, '-C', acg]);
+  else execFileSync('unzip', ['-o', '-q', zip, '-d', acg]);
   fs.rmSync(zip);
 }
 

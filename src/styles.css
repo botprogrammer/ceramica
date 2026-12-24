@@ -156,3 +156,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--green); outline
   .brand .word { font-size: 21px; }
   .hint { bottom: calc(146px + var(--safe-b)); }
 }
+
+.sample-mark {
+  position: fixed; border: 1.5px dashed rgba(255, 255, 255, 0.95); border-radius: 4px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25); pointer-events: none; transition: all 0.3s ease;
+}

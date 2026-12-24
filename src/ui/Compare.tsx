@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
-export type CaptureRequest = (canvas: HTMLCanvasElement) => void;
+export type Spot = { x: number; y: number; size: number }; // canvas pixels
+export type CaptureRequest = (canvas: HTMLCanvasElement, spot: Spot | null) => void;
 
 type Props = {
   originalUrl: string;
@@ -37,6 +38,8 @@ export function Compare({ originalUrl, finish, request, onClose }: Props) {
   const crop = useRef<HTMLCanvasElement>(null);
   const [orig, setOrig] = useState<Stats | null>(null);
   const [rend, setRend] = useState<Stats | null>(null);
+  const [mark, setMark] = useState<{ x: number; y: number; s: number } | null>(null);
+  const [none, setNone] = useState(false);
 
   useEffect(() => {
     const img = new Image();
@@ -52,14 +55,18 @@ export function Compare({ originalUrl, finish, request, onClose }: Props) {
 
   useEffect(() => {
     let alive = true;
-    const grab = () => request((canvas) => {
+    const grab = () => request((canvas, spot) => {
       const out = crop.current;
       if (!alive || !out) return;
-      const s = Math.round(Math.min(canvas.width, canvas.height) * 0.2);
-      const sx = Math.round(canvas.width * 0.5 - s / 2), sy = Math.round(canvas.height * 0.84 - s / 2);
+      setNone(!spot);
+      if (!spot) { setMark(null); return; }
+      const s = Math.round(spot.size);
+      const sx = Math.round(spot.x - s / 2), sy = Math.round(spot.y - s / 2);
       const x = out.getContext('2d', { willReadFrequently: true })!;
       x.drawImage(canvas, sx, sy, s, s, 0, 0, out.width, out.height);
       setRend(stats(x.getImageData(0, 0, out.width, out.height).data));
+      const k = canvas.clientWidth / canvas.width; // canvas px -> CSS px
+      setMark({ x: spot.x * k, y: spot.y * k, s: s * k });
     });
     grab();
     const t = setInterval(grab, 700); // follows you as you move
@@ -70,6 +77,8 @@ export function Compare({ originalUrl, finish, request, onClose }: Props) {
   const dh = orig && rend ? Math.abs(((orig.h - rend.h + 540) % 360) - 180) : 0;
 
   return (
+    <>
+    {mark && <div className="sample-mark" style={{ left: mark.x - mark.s / 2, top: mark.y - mark.s / 2, width: mark.s, height: mark.s }} aria-hidden="true" />}
     <aside className="compare" aria-label="Colour comparison">
       <div className="compare-head">
         <strong>Colour check</strong>
@@ -88,14 +97,17 @@ export function Compare({ originalUrl, finish, request, onClose }: Props) {
         </figure>
       </div>
       <p className="compare-note">
-        {orig && rend
-          ? neutral(orig) && neutral(rend)
-            ? 'Both read as neutral white-grey: no colour cast.'
-            : `Hue difference ${dh.toFixed(0)}°, colourfulness ${(rend.C * 100).toFixed(1)} vs ${(orig.C * 100).toFixed(1)}.`
-          : 'Measuring…'}{' '}
-        Brightness follows the room’s light. The crop is taken from the floor near your feet.
+        {none
+          ? 'No shaded, uncovered floor in view. Turn a little towards the floor.'
+          : orig && rend
+            ? neutral(orig) && neutral(rend)
+              ? 'Both read as neutral white-grey: no colour cast.'
+              : `Hue difference ${dh.toFixed(0)}°, colourfulness ${(rend.C * 100).toFixed(1)} vs ${(orig.C * 100).toFixed(1)}.`
+            : 'Measuring…'}{' '}
+        Brightness follows the room’s light. The sample (dashed square) is a patch of floor in shade.
       </p>
     </aside>
+    </>
   );
 }
 

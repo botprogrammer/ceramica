@@ -22,13 +22,13 @@ fs.mkdirSync(path.join(OUT, 'tiles'), { recursive: true });
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 
 /* ---------------------------------------------------------------- tiles */
-// Sample tile "Statuario" 600 x 1200 mm, cut from one 4K marble slab scan.
+// Sample tile "Statuario Bianco" 600 x 1200 mm, cut from one 4K marble scan (ambientCG Marble019).
 // FACES distinct faces are cut from the slab and packed side by side in one
 // atlas (each face 1024 x 2048 px = 0.59 mm per pixel at true size).
 const FACES = 6;
 const FACE_W = 1024, FACE_H = 2048;
 {
-  const slab = sharp(path.join(SRC, 'ambientcg/Marble012_4K-JPG_Color.jpg'));
+  const slab = sharp(path.join(SRC, 'ambientcg/Marble019_4K-JPG_Color.jpg'));
   // 4096 x 4096 slab -> 4 columns x 2 rows of 1024 x 2048 crops. Take FACES of them.
   const picks = [[0, 0], [1, 0], [2, 0], [3, 0], [0, 1], [2, 1], [1, 1], [3, 1]].slice(0, FACES);
   const comps = [];

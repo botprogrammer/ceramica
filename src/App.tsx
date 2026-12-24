@@ -8,6 +8,7 @@ import { Loader } from './ui/Loader';
 import { Controls } from './ui/Controls';
 import { Compare, type CaptureRequest } from './ui/Compare';
 import { Credits } from './ui/Credits';
+import { pickFloorSpot } from './scene/floorSpot';
 
 const touch = typeof window !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 
@@ -53,13 +54,17 @@ export function App() {
     document.documentElement.dataset.ready = '1'; // for automated screenshots
   }, []);
 
-  const onFrame = useCallback((gl: THREE.WebGLRenderer) => {
+  const onFrame = useCallback((gl: THREE.WebGLRenderer, camera: THREE.Camera) => {
     const req = capture.current;
     if (req) {
       capture.current = null;
-      req(gl.domElement);
+      const c = gl.domElement;
+      const size = Math.min(c.width, c.height) * 0.16;
+      const spot = pickFloorSpot(camera, (size / 2) / Math.max(c.width, c.height));
+      req(c, spot && { x: spot.u * c.width, y: spot.v * c.height, size });
     }
   }, []);
+  const request = useCallback((cb: CaptureRequest) => (capture.current = cb), []);
 
   if (!webgl || error) {
     return (
@@ -67,7 +72,7 @@ export function App() {
         <h1>Ceramica</h1>
         <p>{error ? `The room could not be loaded: ${error}` : 'This device or browser cannot show the 3D room.'}</p>
         <p>Here is the sample tile instead.</p>
-        <img src="assets/tiles/statuario-face1-original.webp" alt="Carrara Grigio sample tile, 600 × 1200 mm" />
+        <img src="assets/tiles/statuario-face1-original.webp" alt="Statuario Bianco sample tile, 600 × 1200 mm" />
       </div>
     );
   }
@@ -114,7 +119,7 @@ export function App() {
         <Compare
           originalUrl={assets!.originalFaceUrl}
           finish={finish}
-          request={(cb) => (capture.current = cb)}
+          request={request}
           onClose={() => setCompareOpen(false)}
         />
       )}

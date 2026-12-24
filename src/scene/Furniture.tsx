@@ -1,9 +1,10 @@
 // Places the furniture models and adjusts their materials to one palette:
 // cream, teak, brass and a single deep green accent (the velvet sofa).
-import { useMemo } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { ROOM, PALETTE } from './layout';
+import { occluders } from './floorSpot';
 
 type Mat = THREE.MeshStandardMaterial & Partial<THREE.MeshPhysicalMaterial>;
 
@@ -75,8 +76,8 @@ export const PLACEMENTS: Placement[] = [
   { id: 'barn-lamp', pos: [ROOM.x0 + 0.002, 1.75, 0.35], rotY: Math.PI / 2 },
   // Corner by the window
   { id: 'plant', pos: [ROOM.x0 + 0.42, 0, ROOM.z0 + 0.45], rotY: 0.6 },
-  // Armchair angled towards the sofa
-  { id: 'chair', pos: [2.0, 0, 0.45], rotY: -2.2 },
+  // Reading corner: armchair by the window, in the sun, turned towards the room
+  { id: 'chair', pos: [-1.05, 0, -1.45], rotY: 1.05 },
 ];
 
 function prepare(id: string, gltf: GLTF) {
@@ -102,8 +103,15 @@ export function Furniture({ models }: { models: Record<string, GLTF> }) {
     () => PLACEMENTS.filter((p) => models[p.id]).map((p) => ({ ...p, object: prepare(p.id, models[p.id]) })),
     [models],
   );
+  const group = useRef<THREE.Group>(null!);
+  useLayoutEffect(() => {
+    // World-space boxes of each piece, for the colour check's visibility test.
+    group.current.updateWorldMatrix(true, true);
+    occluders.length = 0;
+    for (const child of group.current.children) occluders.push(new THREE.Box3().setFromObject(child));
+  }, [items]);
   return (
-    <group>
+    <group ref={group}>
       {items.map((p) => (
         <primitive key={p.id} object={p.object} position={p.pos} rotation={[0, p.rotY ?? 0, 0]} scale={p.scale ?? 1} />
       ))}
