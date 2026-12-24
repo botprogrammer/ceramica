@@ -7,7 +7,8 @@ The owner postponed it, so it is out of the app completely: no selecting, draggi
 
 ## Part 4A: walking (branch `part-4a`)
 
-Not merged into `main`: waiting for the owner's OK.
+Not merged into `main`: the full set (`npm run check`) still has to pass on the owner's laptop.
+The owner tried it on 24 Dec 2026: walking works on their phone and laptop.
 
 ### What works
 - **Walk anywhere:** the old walking area is gone, and the visitor can turn all the way round.
@@ -32,7 +33,7 @@ Run on a machine with software graphics (about one frame a second), three browse
 
 ### Weak points to watch
 - Each piece counts as a box, so a tap on the floor seen between a chair's legs or right beside a plant's leaves does nothing.
-- Not tried on a real phone yet, and the frame rate was not measured for this version (this machine has no graphics card).
+- The frame rate was not measured for this version (this machine has no graphics card).
 
 ## Working rules (24 Dec 2026)
 - GitHub checks now run only by hand (Actions → CI → Run workflow).

@@ -11,7 +11,7 @@ The product plan is [PRD.md](PRD.md); important choices and their reasons are in
 
 ## Scope
 - Build only the PRD step being worked on. Nothing from later steps.
-- Work in the agreed order, commit each part separately, and **push after every commit** (`origin main`). If a push fails, stop and say exactly what to do.
+- Work in the agreed order, commit each part separately, and **push after every commit**, to the branch of the current part (for example `part-4b`), never straight to `main`. Merge into `main` only after the owner's OK. If a push fails, stop and say exactly what to do.
 - Stop at the agreed stop points and wait for the owner's OK.
 
 ## Code

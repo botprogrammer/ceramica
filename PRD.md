@@ -4,9 +4,22 @@ Dec 24, 2026 · @Pranav
 
 **Ceramica** is Italian for “ceramics”. It is a 3D tile visualiser for floors and walls.
 
-**In one line:** pick a real tile, see it in a beautiful 3D room, move the furniture, and send an enquiry on WhatsApp.
+**In one line:** pick a real tile, see it in a beautiful 3D room, walk around, and send an enquiry on WhatsApp.
 
-**First decision:** build one living room and judge the look before building anything else.
+## Where we are
+
+| Part | What it covers | Status |
+| --- | --- | --- |
+| 1 | Living room look, glossy and matt, natural swipe controls | Done |
+| 2 | Code quality, tests and licences | Done |
+| 3 | Three room sizes and a better phone view | Done |
+| 4A | Walking around by tapping the floor | Built, walking works on phone and laptop. Full test run needed before merge |
+| 4B-1 | Satin, carving and textured finishes | Next |
+| 4B-2 | Size, pattern, grout and tile photo upload | After 4B-1 |
+| 4B-3 | Wall tiles | After 4B-2 and the laptop check |
+| 4C | Evening light | After 4B-3 |
+
+Moving furniture is postponed. Automatic GitHub checks and public hosting wait until closer to launch.
 
 ## 1. The problem
 
@@ -57,8 +70,9 @@ All rooms use the same tile engine, so a new room means new furniture and lighti
 **Room**
 
 - Walk around by touch, mouse or keyboard
+- Choose a room size: Cosy (5.4 × 4.8 m), Spacious (7.5 × 6 m, opens first) or Grand (10 × 7.5 m)
 - Switch between daytime and evening light
-- Reset the room
+- Hide all buttons with the eye icon
 
 **Buying**
 
@@ -154,20 +168,20 @@ A room you can walk around in will not fully match a photo. The “Take photo”
 - On a slower device, the app switches to a lighter mode by itself, so it still opens and works
 - A clear message and a normal tile picture if 3D doesn’t work
 
-These are goals. They must be measured on real phones.
+These are goals. They must be measured on real phones. So far, the room is ready in 9.9 seconds on simulated 4G, so the 8-second target is not met yet.
 
 ## 9. Build plan
 
 | Step | What gets built | Move on only if |
 | --- | --- | --- |
 | 1. The look | One living room, a small area to look around, and a floor tile in glossy and matt | It looks beautiful on a phone |
-| 2. The play | Walking, light, tile options | It’s smooth and needs no explaining |
+| 2. The play | Room sizes, walking, all finishes, tile options, evening light | It’s smooth and needs no explaining |
 | 3. The enquiry | Real catalogue, tile count, WhatsApp, sharing | The factory would send it to a real buyer |
 | 4. More rooms | Bathroom, then kitchen | Each looks as good as the living room |
 | 5. Real use | Five real buyers or dealers try it | They use it without help |
 | 6. Version 2 | Chosen from what those people ask for |  |
 
-The room stays live 3D, because walking around and moving things is how people feel it. If step 1 looks fake, improve the light, models and reflections before adding any features.
+The room stays live 3D, because walking around is how people feel it. If step 1 looks fake, improve the light, models and reflections before adding any features.
 
 ## 10. How we know it works
 
