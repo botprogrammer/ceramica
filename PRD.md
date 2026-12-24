@@ -17,9 +17,9 @@ Dec 24, 2026 · @Pranav
 | 4B-1 | Satin, carving and textured finishes | Done. Full test run needed before merge |
 | 4B-2 | Size, pattern, grout and tile photo upload | Done. Full laptop check needed before merge |
 | 4B-3 | Wall tiles | Built, waiting for the owner's OK and the laptop check |
-| 5 | Bathroom | After 4B-3 |
-| 6 | Kitchen | After the bathroom |
-| 4C | Evening light | After the kitchen, for all rooms at once |
+| 5 | Bathroom | Built, waiting for the owner's OK and the laptop check |
+| 6 | Kitchen | Built, waiting for the owner's OK and the laptop check |
+| 4C | Evening light | Next, for all rooms at once |
 | 7 | Tile count, WhatsApp enquiry, saved picture and share link | After 4C. The real catalogue waits for the factory’s files |
 
 Moving furniture is postponed. Automatic GitHub checks and public hosting wait until closer to launch.

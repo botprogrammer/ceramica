@@ -2,6 +2,43 @@
 
 The details behind each short report to the owner, newest part first.
 
+## Part 6: kitchen (branch `part-6`, built overnight 25 Dec 2026, waiting for the owner's OK)
+
+Built in a chat session, not in Claude Code, while the owner slept; he waived the stops for his OK for the night. Not merged into `main`. `part-6` holds everything: wall tiles, bathroom and kitchen.
+
+### What works
+- **The room:** 4.0 × 3.8 m, 2.7 m high. An L of deep green cabinets with a cream counter, a white sink under the window, a hob with a black and brass chimney hood, open teak shelves, teak tall units with the oven, garden doors and a teak door.
+- **Tiles** go from the counter (0.9 m) to the ceiling, behind the hob and round the sink's window. There are open shelves instead of wall cabinets, so that a lot of tile shows. It opens with Statuario matt on the floor and glossy on the wall.
+- **Its own tiles:** the living room, bathroom and kitchen each keep the tiles, finishes and options picked for them.
+- **13 more models of our own**, 1.5 MB together (`scripts/own-models/kitchen.py`). Reused from the living room: the terracotta plant, brass jug, brass pot, picture and flowers.
+
+### Fixed on the way
+- **The colour check found no clean floor in small rooms** on wide screens. It now tries smaller squares (16%, 10%, then 6% of the shorter side), and looks nearer to the visitor's feet too. The bathroom and the kitchen both read neutral on phone, tablet and laptop.
+
+### Weak points
+- The cabinet doors' frames are hard to see from across the room in light mode.
+- Seen from low down at the sink, the garden outside the window is burnt out.
+- The spices in the jars are plain colours, without grains.
+- The hood hides the tile's best spot, right above the hob, from a standing visitor.
+- On a phone held sideways, "Statuario Bianco" is cut to "Statuario …" on the card.
+
+CHECKS_ALL
+
+## Part 5: bathroom (branch `part-5`, built overnight 25 Dec 2026, waiting for the owner's OK)
+
+### What works
+- **The room:** 3.2 × 3.6 m, 2.7 m high, tiled on the floor and on all four walls up to the ceiling. Joints are level all round and the cut row is under the ceiling. It opens with Statuario satin on the floor and glossy on the walls.
+- **Fittings, all 15 our own models** (`scripts/own-models/bathroom.py`): wall-hung toilet with its brass flush plate, fluted teak vanity with a stone top, basin and brass tap, round mirror, two globe lamps, walk-in shower behind glass with a rain head, shelf and drain, towel rail and towels, mat, soap set and door. 1.6 MB together. Poly Haven and ambientCG can't be reached from this workspace, so I didn't use ready-made ones.
+- **A real mirror.** Only the part of its image that shows on screen is drawn, and nothing while it is out of sight.
+- **A skylight** over the vanity, because a bathroom has little window. Its light is plain white, so the marble stays neutral: averaged over patches of wall, red and blue differ by less than 1 of 255.
+- **The room row** holds Cosy, Spacious, Grand, Bathroom and Kitchen. It scrolls sideways on a phone and keeps the chosen room in sight. The app still opens in Spacious.
+
+### Weak points
+- Four walls and a floor in one marble is a lot of marble. It shows the tile off, but a real designer would mix two. That needs the factory's tiles.
+- The mirror's image is as large as 85% of the screen, up to about 26 MB of graphics memory in high mode, although only its middle is used. The bathroom has far fewer models than Grand, but watch it on tablets.
+- Shiny walls mirror the room as seen from its middle, so the toilet and vanity are slightly out of place in them.
+- The own models are clean and simple. Close up they lack the small wear and detail of the scanned furniture.
+
 ## Part 4B-3: tiles on the wall (branch `part-4b`, built overnight 25 Dec 2026, waiting for the owner's OK)
 
 Built in a chat session, not in Claude Code, while the owner slept; he waived the stop for his OK on the plan. Not merged into `main`.
@@ -23,7 +60,10 @@ Built in a chat session, not in Claude Code, while the owner slept; he waived th
 - Travertine on a whole wall is heavy, as on the floor: it is still the placeholder.
 
 ### Checks (software graphics)
-CHECKS_4B3
+- Type check, lint and 173 unit tests passed on the finished part.
+- All browser tests on phone (density 1) passed but one: "every finish looks different" (Carving against Matt 0.26, limit 0.3), the known limit of density 1. At density 2, which the project uses, it passed.
+- First view of the living room against the approved build, light mode: every pixel outside the card is the same.
+- The complete run on the final branch is under Part 6.
 
 ## Part 4B-2: size, pattern, grout and photo upload (branch `part-4b`, approved by the owner)
 

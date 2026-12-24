@@ -138,3 +138,18 @@ Graphics memory: 17 MB for the picture (4 MB in light mode), only while a wall s
 
 ## The bounce light always starts from the opening view
 The photograph that lights the room includes the shiny floor, whose mirror image depends on where you stand. It is drawn from the room's opening view each time, so the light depends only on the room and its tiles.
+
+## Bathroom and kitchen models are our own, written as code
+Freely licensed bathroom and kitchen pieces that match our style and can be used commercially are rare, and the good CC0 sources could not be reached when these rooms were built. So the fittings are Python scripts (`scripts/own-models`) run by Blender's own package, `bpy`. Real sizes, rounded edges, and teak and brass like the living room's. A script can be read, changed by one number and built again, and there is no licence to follow. The app only ever sees the finished `.glb` files. Better scans can replace any of them later: it is one file per piece.
+
+## The mirror on the wall: a real mirror image, only where it shows
+A round mirror at eye level is the first thing people look at, and a blurry or empty one gives the room away. It uses the same code as the glossy floor (`engine/PlanarReflection.ts`), limited to the rectangle the mirror covers on screen. In the mirror, the floor shows soft light instead of its own mirror image, because that image belongs to the visitor's eye and not to the mirror's.
+
+## Darker rooms open up the camera
+The bathroom and kitchen get less daylight than the living room. Like a photographer, the room's data sets an `exposure` (1 in the living room), which brightens the sun and sky by the same amount. The tile is not touched.
+
+## Tiles belong to a kind of room
+Changing from Cosy to Grand keeps the tiles, because it is the same living room in another size. The bathroom and the kitchen each have their own, and find them again when the visitor comes back. A photo laid in one room is offered in all of them.
+
+## The colour check takes a smaller sample if it must
+It looks for a square of floor without furniture, sun or a mirrored window. In a small room the usual square rarely fits, so it tries two smaller ones before it gives up.
