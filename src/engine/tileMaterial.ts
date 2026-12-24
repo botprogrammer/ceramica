@@ -284,6 +284,11 @@ export function createTileMaterial() {
         if (uRelief > 0.0) {
           if (uRoughMapOn > 0.0) tileRough = mix(tileRough, textureGrad(uRoughMap, atlasUv(tUvT, tLaid), tGx, tGy).r, uRelief);
           else tileRough = mix(tileRough, uRaisedRough, smoothstep(0.3, 0.8, tHigh));
+          // Where the surface turns a lot within one pixel, a shiny edge would break into
+          // sparkling dots. Such a pixel shows many slopes at once, which is what rough means.
+          vec2 turnX = dFdx(tRelief), turnY = dFdy(tRelief);
+          float spread = min(0.5 * (dot(turnX, turnX) + dot(turnY, turnY)), 0.18);
+          tileRough = pow(pow(tileRough, 4.0) + spread, 0.25);
         }
         float roughnessFactor = mix(tileRough, 0.92, tGrout);
         `,
