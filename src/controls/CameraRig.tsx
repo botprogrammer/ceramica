@@ -11,12 +11,11 @@ import * as THREE from 'three';
 import type { Room } from '../data/types';
 import { reducedMotion } from '../reducedMotion';
 import { exposeForTests } from '../testHooks';
-import type { Arrangement } from './arrangement';
-import { isFree, pushOut, slide, type Point } from './collision';
-import { findPath, pointAlong, routeClear, routeLength, straightUntilBlocked } from './path';
+import { roomBounds, slide, type Footprint, type Point } from './collision';
+import { findPath, pointAlong, routeLength, straightUntilBlocked } from './path';
 import { anglesBetween, dragLook, ease, lookDirection, stepFrom, verticalFov, type Limits } from './view';
 
-export const BODY = 0.3; // metres: how close the viewer may come to walls and furniture
+const BODY = 0.3; // metres: how close the viewer may come to walls and furniture
 const TURN_SPEED = 1.0; // radians per second for ← →
 const WALK_SPEED = 1.1; // metres per second for ↑ ↓ W S A D
 const GLIDE = 5; // how quickly the view catches up with input
@@ -49,9 +48,9 @@ function isTyping(t: EventTarget | null) {
   return t instanceof HTMLInputElement && !['radio', 'checkbox', 'button', 'range'].includes(t.type);
 }
 
-type Props = { room: Room; arrangement: Arrangement; steer: RefObject<Steering | null>; marks: Marks };
+type Props = { room: Room; footprints: Footprint[]; steer: RefObject<Steering | null>; marks: Marks };
 
-export function CameraRig({ room, arrangement, steer, marks }: Props) {
+export function CameraRig({ room, footprints, steer, marks }: Props) {
   const { camera, size } = useThree();
   // Upright phones start from the room's portrait view (further back, looking lower).
   // Turning the phone later keeps you where you are.
@@ -65,10 +64,9 @@ export function CameraRig({ room, arrangement, steer, marks }: Props) {
   const keys = useRef(new Set<string>());
   // A walk to a tapped spot: where it began, the corners to pass, its length, and how long it takes.
   const walk = useRef<{ from: Point; route: Point[]; length: number; time: number; duration: number } | null>(null);
-  const seen = useRef(-1); // the arrangement's version the camera last checked its footing against
-  const live = useRef({ size });
+  const live = useRef({ size, footprints });
   useEffect(() => {
-    live.current = { size };
+    live.current = { size, footprints };
   });
 
   // Field of view: about 66° across, within limits on tall phones.
@@ -81,7 +79,7 @@ export function CameraRig({ room, arrangement, steer, marks }: Props) {
   }, [camera, size]);
 
   useEffect(() => {
-    const walls = arrangement.walls;
+    const walls = roomBounds(room);
     const stopWalking = () => {
       walk.current = null;
       marks.walkTo = null;
@@ -91,7 +89,7 @@ export function CameraRig({ room, arrangement, steer, marks }: Props) {
       stopWalking();
       const g = goal.current;
       const s = stepFrom(g.yaw, -back, right);
-      const p = slide({ x: g.x, z: g.z }, { x: g.x + s.dx, z: g.z + s.dz }, BODY, walls, arrangement.footprints());
+      const p = slide({ x: g.x, z: g.z }, { x: g.x + s.dx, z: g.z + s.dz }, BODY, walls, live.current.footprints);
       g.x = p.x; g.z = p.z;
     };
     const look = (dx: number, dy: number) => {
@@ -103,7 +101,7 @@ export function CameraRig({ room, arrangement, steer, marks }: Props) {
       stopWalking();
       // From where the eye is now, not where it was still gliding to, so the view never jumps.
       const from = { x: shown.current.x, z: shown.current.z };
-      const boxes = arrangement.footprints();
+      const boxes = live.current.footprints;
       // No way round (a closed-off corner): go as far as a straight walk gets.
       const route = findPath(from, to, BODY, walls, boxes) ?? [straightUntilBlocked(from, to, BODY, walls, boxes)];
       const length = routeLength(from, route);
@@ -131,6 +129,7 @@ export function CameraRig({ room, arrangement, steer, marks }: Props) {
     exposeForTests({
       move,
       walkTo,
+      footprints: () => live.current.footprints,
       view: () => {
         const d = new THREE.Vector3();
         camera.getWorldDirection(d);
@@ -145,7 +144,7 @@ export function CameraRig({ room, arrangement, steer, marks }: Props) {
       window.removeEventListener('keyup', keyUp);
       window.removeEventListener('blur', blur);
     };
-  }, [camera, arrangement, steer, marks]);
+  }, [camera, room, steer, marks]);
 
   useFrame((_, dt) => {
     const k = keys.current;
@@ -155,22 +154,6 @@ export function CameraRig({ room, arrangement, steer, marks }: Props) {
     const side = (k.has('d') ? 1 : 0) - (k.has('a') ? 1 : 0);
     if (turn) g.yaw += turn * TURN_SPEED * dt;
     if (fwd || side) steer.current?.move(side * WALK_SPEED * dt, -fwd * WALK_SPEED * dt);
-
-    // Furniture was moved or put back: step out of its way if you stand there,
-    // or find a new way round if it now stands on the route you are walking.
-    if (arrangement.version !== seen.current) {
-      seen.current = arrangement.version;
-      const { walls } = arrangement;
-      const boxes = arrangement.footprints();
-      const w = walk.current;
-      if (!isFree(g, BODY, walls, boxes)) {
-        walk.current = null;
-        const p = pushOut(g, BODY, walls, boxes);
-        g.x = p.x; g.z = p.z;
-      } else if (w && !routeClear(w.from, w.route, BODY, walls, boxes)) {
-        steer.current?.walkTo(w.route[w.route.length - 1]);
-      }
-    }
 
     // Walking to a tapped spot: exactly along the route (which is clear of everything),
     // setting off and slowing down smoothly, rather than easing after it and cutting corners.
@@ -184,8 +167,6 @@ export function CameraRig({ room, arrangement, steer, marks }: Props) {
       g.z = n.z = p.z;
       if (t >= 1) walk.current = null;
     }
-
-    arrangement.viewer = { x: g.x, z: g.z, yaw: g.yaw };
 
     const rate = reducedMotion() ? Infinity : GLIDE;
     n.x = ease(n.x, g.x, dt, rate);

@@ -20,7 +20,7 @@ export function Hint() {
 
   return (
     <p className={`hint${shown ? '' : ' hide'}`} aria-hidden={!shown}>
-      {touchScreen ? 'Tap the floor to walk · tap furniture to move it' : 'Click the floor to walk · click furniture to move it · drag to look around'}
+      {touchScreen ? 'Tap the floor to walk · drag to look around' : 'Click the floor to walk · drag to look around'}
     </p>
   );
 }

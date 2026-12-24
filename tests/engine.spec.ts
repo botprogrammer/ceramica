@@ -56,17 +56,9 @@ test.describe('engine', () => {
       await page.getByRole('button', { name: 'Compare colour' }).click();
       await page.waitForTimeout(400);
       await page.getByRole('button', { name: 'Close colour check' }).click();
-      // Select a piece (its outline is built for each selection), turn it, put it back, let go.
-      await page.getByRole('button', { name: 'Move furniture' }).focus();
-      await page.keyboard.press('Enter');
-      await page.getByRole('button', { name: i % 2 ? 'Next piece' : 'Previous piece' }).click();
-      await page.getByRole('button', { name: /^Turn the .* left$/ }).click();
-      await page.waitForTimeout(300);
-      await page.getByRole('button', { name: 'Reset', exact: true }).click();
-      await page.getByRole('button', { name: 'Done' }).click();
     };
     // The first use of each feature builds things that are then kept for the visit
-    // (the matt shader variant, the colour check's picture, the floor marks). Do that once first.
+    // (the matt shader variant, the colour check's picture). Do that once first.
     await cycle(0);
     await cycle(1);
     await settle(page);

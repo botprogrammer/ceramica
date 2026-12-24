@@ -4,12 +4,6 @@
 // Each wall has its own flat frame, as if you stood in the room facing it:
 // "along" runs left → right on the wall, from its middle; "out" points into the room.
 import type { Opening, Room, Wall } from '../data/types';
-import type { Footprint } from '../controls/collision';
-
-/** Sheer curtains: each panel hangs this far out from the wall, this wide, either side of an opening. */
-export const CURTAIN = { width: 0.75, out: 0.12, folds: 0.12 };
-/** A window's sill sticks out this far into the room, and runs this far past the frame. */
-export const SILL = { out: 0.05, overhang: 0.06 };
 
 export type WallFrame = {
   wall: Wall;
@@ -97,26 +91,4 @@ export function checkOpenings(room: Room): string[] {
     });
   }
   return problems;
-}
-
-/**
- * What is fixed to the walls and sticks out into the room (curtains and window
- * sills), as plan-view rectangles that furniture must keep clear of.
- */
-export function fixtures(room: Room): Footprint[] {
-  const out: Footprint[] = [];
-  const rect = (wall: Wall, along: number, halfW: number, depth: number): Footprint => {
-    const f = wallFrame(room, wall);
-    const c = wallToRoom(f, along, depth / 2);
-    return { x: c.x, z: c.z, halfW, halfD: depth / 2, turn: f.turn };
-  };
-  for (const o of room.openings) {
-    const l = o.center - o.width / 2, r = o.center + o.width / 2;
-    if (o.kind === 'window') out.push(rect(o.wall, o.center, o.width / 2 + SILL.overhang, SILL.out));
-    if (o.curtains) {
-      const depth = CURTAIN.out + CURTAIN.folds;
-      out.push(rect(o.wall, l + 0.02, CURTAIN.width * 0.52, depth), rect(o.wall, r - 0.02, CURTAIN.width * 0.52, depth));
-    }
-  }
-  return out;
 }

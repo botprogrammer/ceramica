@@ -2,60 +2,30 @@
 
 The details behind each short report to the owner, newest part first.
 
-## Part 4A: walking and furniture (in progress, branch `part-4a`)
+## Later: moving furniture (postponed, 24 Dec 2026)
+The owner postponed it, so it is out of the app completely: no selecting, dragging, turning or reset, and no buttons or outline for them. Furniture stands where each room's data puts it. It is listed under "Later" in `PRD.md`; the last version with it is commit `db39d4f`.
 
-Saved on 24 Dec 2026 at the owner's request, before the final checks. Not merged into `main`, and the preview link is not updated yet.
+## Part 4A: walking (branch `part-4a`)
+
+Not merged into `main`: waiting for the owner's OK.
 
 ### What works
-- **Walk anywhere:** the old walking area is gone. The visitor can turn all the way round.
-  - Tap or click the floor to walk there. A green ring marks the spot and fades on arrival.
-  - The walk goes round furniture (`controls/path.ts`, a route over 10 cm squares). The camera follows the route exactly, setting off and slowing down smoothly, so it never cuts a corner.
-  - With a mouse, a faint ring shows where a click would walk to, and the cursor changes over furniture.
-- **Furniture:**
-  - Tap a piece to select it: a green outline appears on the floor around it, and a bar shows its name, turn left and right (15° a press, hold to keep turning), Reset and Done.
-  - Drag the selected piece to move it. A drag anywhere else still looks around.
-  - Tap empty space to let go (and nothing else). "Reset room" appears once anything has moved.
-  - Rules (`controls/placing.ts`, `controls/arrangement.ts`): no overlapping other pieces, the walls, the curtains, the window sills or the visitor. A turn that won't fit is refused with a short note.
-  - Chairs the room tucks under a table can be pulled out, never pushed through. Reset always puts a piece exactly back.
-  - Things standing on a piece (a vase on a table) move with it. Pictures on the walls stay put.
-  - Each room remembers its arrangement for the visit.
-- **Shadows and reflections follow:** the floor's mirror image and the soft shading are drawn every frame anyway. The sun's shadow map is redrawn only while something moves.
-- **Keyboard:** Tab reaches a "Move furniture" button (shown only when focused). ‹ › pick a piece, the arrow keys move it while focus is on the bar, and Esc lets go.
+- **Walk anywhere:** the old walking area is gone, and the visitor can turn all the way round.
+- **Tap or click the floor to walk there.** A green ring marks the spot and fades on arrival. The walk goes round furniture (`controls/path.ts`, a route over 10 cm squares), setting off and slowing down smoothly.
+- With a mouse, a faint ring shows where a click would walk to.
 - Also done: GitHub checks run only by hand, plus the new rules in CLAUDE.md.
 
-### Smoothness (laptop, GTX 1650, 1440 × 900, high quality)
-Counted draw calls and triangles per frame:
+### Fixed while finishing
+- Tapping the floor while the view was still gliding made it jump.
+- With no way round, the straight walk could cut a corner. It now stops in front of what is in the way.
 
-| | Draw calls | Triangles |
-|---|---|---|
-| Idle, before Part 4A | 230 | 506k |
-| Idle, now | 230 | 506k |
-| A piece selected | 234 | 507k |
-| A piece moving | 293 | 675k |
-
-- Nothing is added while still. Moving a piece costs about a third more work, only while it moves; the laptop held 60 fps in high quality.
-- Uncapped frame-rate comparisons on this laptop were too noisy to use: Chrome's power states and the light-mode switch dominated them.
-- Not yet measured on a real phone.
-
-### Checks so far
-- Type check, lint and unit tests (99) pass.
-- Browser tests passed for what changed:
-  - `furniture.spec.ts` on phone, tablet and laptop;
-  - `controls.spec.ts` on all three sizes, after a fix to its resting-distance check;
-  - `engine.spec.ts` on laptop (graphics memory stays flat, with furniture in the cycle).
-- **Not yet run:** the full set (`npm run check`), `rooms.spec`, `access.spec` and `problems.spec`.
-- Screenshots in `shots/p4a/` are **phone only**: the run was stopped before tablet and laptop, and they have not been compared with Part 3's yet.
-
-### What's left
-1. Finish the screenshots (`npm run shots -- p4a`) and compare with `shots/p3`.
-2. Run the full set (`npm run check`).
-3. Update the preview link, report to the owner, and stop for the owner's OK.
+### Checks
+- Type check, lint and 80 unit tests pass.
+- Walking passes on phone and tablet sizes, and turning all the way round on laptop. The last laptop checks, screenshots and preview are still to come.
 
 ### Weak points to watch
-- Picking uses each piece's box, so a tap on the floor right beside a plant's leaves selects the plant.
-- Dragging towards the far wall moves a piece a long way for a small finger movement (that's perspective).
-- On a phone the bar covers the bottom of the floor while a piece is selected.
-- The bounce light (the captured room light) isn't recaptured after moves. Its effect is small and blurred.
+- Each piece counts as a box, so a tap on the floor seen between a chair's legs or right beside a plant's leaves does nothing.
+- Not tried on a real phone yet, and the frame rate was not measured for this version (this machine has no graphics card).
 
 ## Working rules (24 Dec 2026)
 - GitHub checks now run only by hand (Actions → CI → Run workflow).

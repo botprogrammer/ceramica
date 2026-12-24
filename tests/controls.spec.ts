@@ -2,7 +2,7 @@
 // the finger (or mouse), like a 360° photo. Real touch events, sent through
 // Chrome's DevTools protocol.
 import { expect, test, type Page } from '@playwright/test';
-import { isFree, type Footprint } from '../src/controls/collision';
+import { isFree, roomBounds } from '../src/controls/collision';
 import { spacious } from '../src/data/rooms/spacious';
 import { change, openRoom, settle, view } from './helpers';
 
@@ -103,8 +103,9 @@ test.describe('mouse and keyboard', () => {
 
   test('the camera walks anywhere, but stays out of the walls and furniture', async ({ page }) => {
     await openRoom(page);
-    const walls = { x0: -spacious.width / 2, x1: spacious.width / 2, z0: -spacious.depth / 2, z1: spacious.depth / 2 };
-    const feet = (await page.evaluate(() => window.ceramica?.pieces?.() ?? [])).map((p) => p.foot as Footprint);
+    const walls = roomBounds(spacious);
+    const feet = await page.evaluate(() => window.ceramica?.footprints?.() ?? []);
+    expect(feet.length).toBeGreaterThan(5);
     // Walk hard forward, past where the old walking area ended, into the room and on to the far side.
     for (let i = 0; i < 60; i++) {
       await page.evaluate(() => window.ceramica?.move?.(0, -0.15));
@@ -119,12 +120,20 @@ test.describe('mouse and keyboard', () => {
 
   test('you can turn all the way round', async ({ page }) => {
     await openRoom(page);
-    await page.keyboard.down('ArrowLeft');
-    await page.waitForTimeout(3500); // 1 radian a second: more than half a turn
+    const heading = async () => {
+      const v = await view(page);
+      return Math.atan2(-v.dirX, -v.dirZ);
+    };
+    // Add up the turning in small steps. (Where the view ends up facing would depend on the frame rate.)
+    let last = await heading(), turned = 0;
+    await page.keyboard.down('ArrowLeft'); // 1 radian a second
+    for (let i = 0; i < 40 && turned <= Math.PI; i++) {
+      await page.waitForTimeout(200);
+      const now = await heading();
+      turned += Math.atan2(Math.sin(now - last), Math.cos(now - last)); // the short way between the two
+      last = now;
+    }
     await page.keyboard.up('ArrowLeft');
-    await settle(page);
-    const v = await view(page);
-    // Started facing the back-left corner (-x, -z); now facing the front of the room (+z).
-    expect(v.dirZ).toBeGreaterThan(0.3);
+    expect(turned).toBeGreaterThan(Math.PI); // more than half a turn, with nothing stopping it
   });
 });

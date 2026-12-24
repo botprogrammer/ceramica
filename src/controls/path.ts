@@ -102,11 +102,6 @@ export function straightUntilBlocked(from: Point, to: Point, r: number, walls: B
   return at;
 }
 
-/** Is every stretch of a route walked from `from` clear? (Furniture may have moved since it was found.) */
-export function routeClear(from: Point, route: Point[], r: number, walls: Bounds, boxes: Footprint[]): boolean {
-  return route.every((p, i) => clearLine(i ? route[i - 1] : from, p, r, walls, boxes));
-}
-
 /** Length of a route walked from `from`. */
 export function routeLength(from: Point, route: Point[]): number {
   let at = from, d = 0;

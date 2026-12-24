@@ -7,11 +7,9 @@ import { initialPixelRatio, initialQuality, type Quality } from './quality';
 import { Scene, type FrameListener } from './Scene';
 import type { Assets } from './loadAssets';
 import type { Finish, Room, Tile } from '../data/types';
-import type { Arrangement } from '../controls/arrangement';
 
 type Props = {
   room: Room;
-  arrangement: Arrangement;
   tile: Tile;
   finish: Finish;
   assets: Assets;

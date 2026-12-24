@@ -94,30 +94,3 @@ export async function tapAt(page: Page, touch: boolean, p: Pt) {
   if (touch) await page.touchscreen.tap(p.x, p.y);
   else await page.mouse.click(p.x, p.y);
 }
-
-/** A one-finger (or left-button) drag in small steps, as a person would. */
-export async function dragFrom(page: Page, touch: boolean, from: Pt, to: Pt, steps = 16) {
-  const at = (t: number) => ({ x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t });
-  if (touch) {
-    const cdp = await page.context().newCDPSession(page);
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at(0)] });
-    for (let s = 1; s <= steps; s++) {
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [at(s / steps)] });
-      await page.waitForTimeout(16);
-    }
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await cdp.detach();
-  } else {
-    await page.mouse.move(from.x, from.y);
-    await page.mouse.down();
-    for (let s = 1; s <= steps; s++) await page.mouse.move(at(s / steps).x, at(s / steps).y);
-    await page.mouse.up();
-  }
-}
-
-/** Where a piece of furniture is on screen (its upper middle), to tap or drag it. */
-export async function screenOf(page: Page, id: string): Promise<Pt> {
-  const p = await page.evaluate((i) => window.ceramica?.screenOf?.(i), id);
-  expect(p, `${id} is on screen`).toBeTruthy();
-  return p as Pt;
-}

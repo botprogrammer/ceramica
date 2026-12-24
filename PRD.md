@@ -57,7 +57,6 @@ All rooms use the same tile engine, so a new room means new furniture and lighti
 **Room**
 
 - Walk around by touch, mouse or keyboard
-- Move and rotate furniture. It can’t go through walls or other furniture
 - Switch between daytime and evening light
 - Reset the room
 
@@ -78,6 +77,7 @@ All rooms use the same tile engine, so a new room means new furniture and lighti
 
 ### Later
 
+- Move and rotate furniture, never through walls or other furniture (postponed on Dec 24, 2026; it was part of version 1)
 - See the tile in a photo of the buyer’s own room
 - Laying plan that wastes fewer tiles
 - Container builder for export orders
@@ -161,7 +161,7 @@ These are goals. They must be measured on real phones.
 | Step | What gets built | Move on only if |
 | --- | --- | --- |
 | 1. The look | One living room, a small area to look around, and a floor tile in glossy and matt | It looks beautiful on a phone |
-| 2. The play | Walking, moving furniture, light, tile options | It’s smooth and needs no explaining |
+| 2. The play | Walking, light, tile options | It’s smooth and needs no explaining |
 | 3. The enquiry | Real catalogue, tile count, WhatsApp, sharing | The factory would send it to a real buyer |
 | 4. More rooms | Bathroom, then kitchen | Each looks as good as the living room |
 | 5. Real use | Five real buyers or dealers try it | They use it without help |

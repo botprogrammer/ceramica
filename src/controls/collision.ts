@@ -6,6 +6,10 @@ export type Point = { x: number; z: number };
 /** The inside of the room, from wall to wall. */
 export type Bounds = { x0: number; x1: number; z0: number; z1: number };
 
+export const roomBounds = (room: { width: number; depth: number }): Bounds => ({
+  x0: -room.width / 2, x1: room.width / 2, z0: -room.depth / 2, z1: room.depth / 2,
+});
+
 /** A piece of furniture seen from above: a rectangle, turned about its centre. */
 export type Footprint = {
   x: number;
