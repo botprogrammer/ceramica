@@ -11,12 +11,13 @@ type Props = {
   laying: Laying;
   onLaying: (part: Partial<Laying>) => void;
   onCompare: () => void;
+  sizeNote: string | null;
 };
 
 type Tab = 'Size' | 'Pattern' | 'Grout';
 const TABS: Tab[] = ['Size', 'Pattern', 'Grout'];
 
-export function TileOptions({ tile, laying, onLaying, onCompare }: Props) {
+export function TileOptions({ tile, laying, onLaying, onCompare, sizeNote }: Props) {
   // Most catalogue tiles come in one size: then there is more to see under Pattern.
   const [tab, setTab] = useState<Tab>(tile.sizesMm.length > 1 ? 'Size' : 'Pattern');
   return (
@@ -30,6 +31,7 @@ export function TileOptions({ tile, laying, onLaying, onCompare }: Props) {
       {tab === 'Size' && (tile.sizesMm.length > 1
         ? <SizeChoices sizes={tile.sizesMm} size={laying.size} onPick={(size) => onLaying({ size })} />
         : <p className="choices">{sizeText(laying.size)} mm, the one size it is made in.</p>)}
+      {tab === 'Size' && sizeNote && <p className="size-note" role="status">{sizeNote}</p>}
       {tab === 'Pattern' && (
         <div className="choices" role="group" aria-label="Pattern">
           {patterns.map((p) => (

@@ -4,7 +4,7 @@ import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { ASSETS } from './assetManifest';
 import { finishes } from './finishes';
-import { findGrout, grouts, patterns } from './tileOptions';
+import { commonSizes, findGrout, grouts, patterns } from './tileOptions';
 import { tiles } from './tiles';
 
 const bundled = new Set(ASSETS.map((a) => a.url));
@@ -54,6 +54,11 @@ describe('options', () => {
   it('keeps the grouts the owner approved for the sample tiles', () => {
     expect(findGrout(tiles[0].grout).color).toBe('#bdb5a8');
     expect(findGrout(tiles[1].grout).color).toBe('#6f6759');
+  });
+
+  it('offers common sizes for photos, long side first, each once', () => {
+    for (const [long, short] of commonSizes) expect(long).toBeGreaterThanOrEqual(short);
+    expect(new Set(commonSizes.map(String)).size).toBe(commonSizes.length);
   });
 
   it('is laid straight first, or with a half offset', () => {

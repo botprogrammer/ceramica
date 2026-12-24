@@ -60,7 +60,8 @@ export type Tile = {
   name: string;
   /**
    * The sizes it is made in; the first one is how it opens. All have the shape of
-   * the design, so it is never stretched. Laid with the long side across the room (x).
+   * the design, so it is never stretched. (A visitor's photo offers all common
+   * sizes: it is cut again for each, see engine/photoTile.ts.) Laid with the long side across the room (x).
    */
   sizesMm: Size[];
   groutMm: number;

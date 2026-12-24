@@ -2,44 +2,44 @@
 
 The details behind each short report to the owner, newest part first.
 
-## Part 4B-2: size, pattern, grout and photo upload (plan, waiting for the owner's OK)
+## Part 4B-2: size, pattern, grout and photo upload (branch `part-4b`, waiting for the owner's OK)
 
-Nothing is built yet. Two steps, each committed and pushed to `part-4b`: first size, pattern and grout; then the upload.
+Not merged into `main`: the full set (`npm run check`) and the frame rate still have to be checked on the owner's laptop.
 
-### Size, pattern, grout
-- **Size:** each catalogue tile lists the sizes it is made in (`src/data/tiles.ts`). A unit test checks that each size has the same shape as the design, so nothing can be stretched. Both sample tiles are made in one size, so for them the size is plain text; the size buttons show up with an upload, and later with factory tiles.
-- **Common sizes for uploads:** 300 × 300, 300 × 600, 600 × 600, 600 × 1200, 800 × 800, 800 × 1600, 1200 × 1200 and 200 × 1200 mm.
-- **Pattern:** straight, or every second row moved by half a tile along its long side. `tiles/layout.ts` and the shader get the same small function, and a browser test compares the two on the graphics chip, as for the tile faces.
-- **Grout:** White, Ivory, Warm grey, Cement grey and Charcoal. Each tile opens with the grout it has today, so the first view must stay the same, pixel for pixel.
+### What works
+- **Options** on the tile card opens Size, Pattern and Grout, one at a time, and closes again. "Compare colour" is in there now. On a phone the folded card is as tall as before (it ends at 24% of the screen); open, it ends at 35%.
+- **Pattern:** straight or half offset. The shader and `src/tiles/layout.ts` give the same tile for 120 spots in the room, for a long and a square tile, in both patterns (compared on the graphics chip).
+- **Grout:** White, Ivory, Warm grey, Cement grey, Taupe and Charcoal. Taupe was added to the planned five because Travertine already had it.
+- **Size:** both sample tiles are made in one size, so they show it as text. A photo offers eight common sizes.
+- **Your own tile:** "+ Photo" on the card, choose a photo, drag four corners (with a magnifier, or the arrow keys), pick a size, lay it. Glossy, satin and matt. "+ Photo" again adjusts the same photo or takes another.
 
-### Files
-- New: `src/data/tileOptions.ts` (common sizes, grout colours), `src/tiles/straighten.ts` (corner maths, pure), `src/ui/readPhoto.ts` (opens the file), `src/ui/PhotoEditor.tsx` (the four corners), `src/ui/TileOptions.tsx` (the folded options).
-- Changed: `src/tiles/upload.ts` (already checks file type and size; gets the pixel limit), `src/tiles/layout.ts`, `src/engine/tileMaterial.ts`, `src/engine/TileFloor.tsx`, `src/engine/loadAssets.ts`, `src/data/types.ts`, `src/data/tiles.ts`, `src/ui/TileCard.tsx`, `src/App.tsx`, `src/styles.css`.
-- No new library.
+### The owner's four changes
+1. The corners' shape only suggests the size. Within about 10% the corners fit the picked size exactly; only a clearly different shape is trimmed, with "Part of the design is cut to fit this size."
+2. The tile's long side is always the size's long side. Unit tests cover the four ways to hold the phone; a browser test covers a photo taken sideways and one stored sideways with a "turn me" note.
+3. Over 60 megapixels: "This photo is over 60 megapixels, too big to open here. Take it again in the normal camera mode, or send a smaller copy." The same advice is given over 30 MB.
+4. The tip sits under the "Choose a photo" button. That button is on the photo screen, one tap after "+ Photo", because a line of text on the folded card would have made it taller.
 
-### How the upload works
-1. A "+ Photo" button sits beside the tile swatches. The file is checked before it is opened: type, 30 MB, and at most 60 megapixels, read from the start of the file. HEIC works only where the browser can open it; elsewhere a message says what to do.
-2. The browser turns sideways photos upright. A working copy of at most 2560 pixels is kept, and the original is let go.
-3. The visitor drags four corners onto the tile. A magnifier shows what is under the finger, and the arrow keys move a corner too. Crossed corners or a very small tile get a clear message.
-4. They pick a size. The tile's real shape is worked out from the corners. If the size has another shape, the design is trimmed around its middle, never stretched.
-5. The straightened picture (at most 2048 pixels long) becomes an ordinary tile with glossy, satin and matt. Its colours are not corrected in any way.
+### Measured
+- First view, straight layout and today's grout: every pixel of the room is the same as in the approved 4B-1 build, in light and in high mode (Glossy, Matt, Travertine).
+- Shape estimate on made-up photos with corners a few pixels off: under 1% miss by more than 10% (3% for photos zoomed in twice). See `docs/decisions.md`.
+- Straightening takes 0.04 to 0.3 seconds here in Node, at most 1000 to 2048 pixels long. A phone will be slower.
+- An uploaded 600 × 1200 tile takes at most 11 MB of graphics memory, a square one at most 22 MB (Statuario: 64 MB). Graphics objects stay flat after five photos and three size changes.
 
-The photo is never sent anywhere, not saved, and gone when the page is closed.
+### Weak points
+- **A photo's colour is the photo's light.** Yellow lamps give a yellowish floor, and one side brighter than the other shows as a repeating pattern. Nothing corrects this, on purpose.
+- Corners placed a little outside the tile bring a thin line of the table into the joints.
+- One photo is one face, so a strong vein repeats, although tiles are turned at random.
+- If the photo was cropped before, the size suggestion is less sure. The visitor can always pick another.
+- Reloading the page loses the photo: it is never saved.
+- The size row on a phone scrolls sideways; only the first three to four sizes show at once.
 
-### Phone
-- The folded card stays as tall as it is now, under 25% of the screen. "Options" takes the place of "Compare colour", which moves inside.
-- Open, it shows Size, Pattern and Grout as tabs with one row of choices, about a third of the screen. The floor starts lower than that, so changes show live.
-- Sideways, the options drop down as one extra row. The corner editor is a full screen of its own.
+### Checked here (software graphics)
+Type check, lint and 142 unit tests pass. The browser tests on the final build are still running; their results will be added here.
 
-### Memory
-- An uploaded tile takes 11 MB of graphics memory (22 MB if square), against 64 MB for Statuario.
-- Only one upload is kept. A new one frees the old picture first. The working copy takes about 20 MB of normal memory.
-- The 3D view pauses while the corner editor is open.
-
-### Tests
-- Unit: half offset, corner maths (a circle on the tile stays a circle), trimming, file and pixel limits, catalogue sizes.
-- Browser: shader against `layout.ts`; a sideways, a huge, a damaged and an unsupported photo; no request leaves the device; keyboard; card height folded and open; graphics memory after many uploads; the first view unchanged.
-- To check on real phones by the owner: choosing a photo from the camera and gallery, and dragging the corners.
+### Not checked
+- Frame rate, real phones, and Safari: choosing from the camera and gallery, HEIC photos on an iPhone, dragging corners with a real finger.
+- The full `npm run check`.
+- `scripts/screenshots.mjs` was updated for the Options button but not run.
 
 ## Part 4B-1: satin, carving and textured (branch `part-4b`, approved by the owner)
 

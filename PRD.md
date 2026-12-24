@@ -15,7 +15,7 @@ Dec 24, 2026 · @Pranav
 | 3 | Three room sizes and a better phone view | Done |
 | 4A | Walking around by tapping the floor | Built, walking works on phone and laptop. Full test run needed before merge |
 | 4B-1 | Satin, carving and textured finishes | Done. Full test run needed before merge |
-| 4B-2 | Size, pattern, grout and tile photo upload | Next |
+| 4B-2 | Size, pattern, grout and tile photo upload | Built, waiting for the owner's OK and the laptop check |
 | 4B-3 | Wall tiles | After 4B-2 and the laptop check |
 | 4C | Evening light | After 4B-3 |
 

@@ -14,12 +14,14 @@ type Props = {
   laying: Laying;
   finish: Finish;
   assets: Assets;
+  /** Stops drawing while something covers the whole room. */
+  paused: boolean;
   onReady: () => void;
   onFrame: FrameListener;
   onContextLost: () => void;
 };
 
-export function Viewer({ onContextLost, onReady, ...scene }: Props) {
+export function Viewer({ onContextLost, onReady, paused, ...scene }: Props) {
   const [quality, setQuality] = useState<Quality>(initialQuality);
   const [pixelRatio, setPixelRatio] = useState(() => initialPixelRatio(innerWidth, innerHeight, devicePixelRatio));
   // The frame rate is judged only once the room is lit: the first frames after
@@ -36,6 +38,7 @@ export function Viewer({ onContextLost, onReady, ...scene }: Props) {
 
   return (
     <Canvas
+      frameloop={paused ? 'never' : 'always'}
       dpr={pixelRatio}
       flat // tone mapping happens in Effects, once
       shadows="percentage"

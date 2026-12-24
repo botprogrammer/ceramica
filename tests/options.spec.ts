@@ -10,6 +10,7 @@ test('options are folded away, open and close again, and never sit on the floor'
   await expect(page.getByRole('group', { name: 'Options' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Compare colour' })).toHaveCount(0);
   const folded = (await card.boundingBox())!;
+  expect(folded.height).toBeLessThan(page.viewportSize()!.width === 390 ? 100 : 135); // the name and size fit beside the pictures
 
   await openOptions(page);
   const { width, height } = page.viewportSize()!;

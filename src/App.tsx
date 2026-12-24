@@ -6,11 +6,12 @@ import { defaultRoom, findRoom, rooms } from './data/rooms';
 import { finishes } from './data/finishes';
 import { findGrout, patterns } from './data/tileOptions';
 import { tiles } from './data/tiles';
-import type { Pattern, Room, Tile } from './data/types';
+import type { Laying, Pattern, Room, Size, Tile } from './data/types';
 import { loadAssets, type Assets, type Choice, type Progress } from './engine/loadAssets';
 import { Viewer } from './engine/Viewer';
 import { pickFloorSpot } from './engine/floorSpot';
 import type { FurnitureLayout } from './engine/Furniture';
+import { isPhoto, photoTile, type TilePhoto } from './engine/photoTile';
 import { Loader } from './ui/Loader';
 import { TileCard } from './ui/TileCard';
 import { RoomPicker } from './ui/RoomPicker';
@@ -18,6 +19,7 @@ import { Corner } from './ui/Corner';
 import { Hint } from './ui/Hint';
 import { Compare, type CaptureRequest } from './ui/Compare';
 import { Credits } from './ui/Credits';
+import { CUT_NOTE, PhotoEditor } from './ui/PhotoEditor';
 import { Problem, problemFor, type ProblemKind } from './ui/Problem';
 
 function hasWebGL2() {
@@ -35,8 +37,8 @@ function firstRoom(): Room {
 }
 
 /** A tile as it opens: its first finish and size, and its own grout. */
-const asItOpens = (tile: Tile, pattern: Pattern): Omit<Choice, 'room'> => ({
-  tile, finish: tile.finishes[0], laying: { size: tile.sizesMm[0], pattern, grout: findGrout(tile.grout) },
+const asItOpens = (tile: Tile, pattern: Pattern, size = tile.sizesMm[0]): Omit<Choice, 'room'> => ({
+  tile, finish: tile.finishes[0], laying: { size, pattern, grout: findGrout(tile.grout) },
 });
 const firstChoice = (): Choice => ({ room: firstRoom(), ...asItOpens(tiles[0], patterns[0]) });
 
@@ -55,6 +57,9 @@ export function App() {
   const [ready, setReady] = useState(false);
   // What is open besides the folded card. One at a time: on a phone there is no room for both.
   const [open, setOpen] = useState<'options' | 'compare' | null>(null);
+  // The visitor's own tile, once laid, and whether its editor is open.
+  const [own, setOwn] = useState<{ photo: TilePhoto; tile: Tile; size: Size; trimmed: boolean } | null>(null);
+  const [editing, setEditing] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [credits, setCredits] = useState(onCreditsPage);
   const capture = useRef<CaptureRequest | null>(null);
@@ -108,7 +113,21 @@ export function App() {
   const onContextLost = useCallback(() => setProblem('lost-graphics'), []);
   const closeCompare = useCallback(() => setOpen(null), []);
   const closeCredits = useCallback(() => { location.hash = ''; }, []);
-  const pickTile = (t: Tile) => setWanted((w) => (w.tile === t ? w : { ...w, ...asItOpens(t, w.laying.pattern) }));
+  const closeEditor = useCallback(() => setEditing(false), []);
+  const pickTile = (t: Tile) => setWanted((w) => (w.tile === t ? w : { ...w, ...asItOpens(t, w.laying.pattern, t === own?.tile ? own.size : undefined) }));
+  /** Cuts the visitor's photo for a size and lays it. Already on the floor: its finish, pattern and grout stay. */
+  const layPhoto = (photo: TilePhoto, size: Size) => {
+    if (!loaded.current) return;
+    const { tile: t, assets: a, trimmed } = photoTile(photo, size, loaded.current);
+    loaded.current = a;
+    setOwn({ photo, tile: t, size, trimmed });
+    setWanted((w) => (isPhoto(w.tile) ? { ...w, tile: t, laying: { ...w.laying, size } } : { ...w, ...asItOpens(t, w.laying.pattern, size) }));
+    setEditing(false);
+  };
+  const changeLaying = (part: Partial<Laying>) => {
+    if (part.size && own && wanted.tile === own.tile) layPhoto(own.photo, part.size);
+    else setWanted((w) => ({ ...w, laying: { ...w.laying, ...part } }));
+  };
   const retry = () => {
     setProblem(null);
     setAttempt((n) => n + 1);
@@ -123,7 +142,7 @@ export function App() {
     <>
       <main className="stage" aria-label={`3D view of a ${room.size.toLowerCase()} living room with ${tile.name} tiles on the floor. Drag or use the arrow keys to look around; tap the floor to walk there.`}>
         {assets && (
-          <Viewer room={room} tile={tile} laying={laying} finish={finish} assets={assets} onReady={onReady} onFrame={onFrame} onContextLost={onContextLost} />
+          <Viewer room={room} tile={tile} laying={laying} finish={finish} assets={assets} paused={editing} onReady={onReady} onFrame={onFrame} onContextLost={onContextLost} />
         )}
       </main>
 
@@ -138,16 +157,18 @@ export function App() {
             <RoomPicker rooms={rooms} current={wanted.room} onPick={(r) => setWanted((w) => ({ ...w, room: r }))} />
             <Hint />
             <TileCard
-              tiles={tiles}
+              tiles={own ? [...tiles, own.tile] : tiles}
               tile={wanted.tile}
               onTile={pickTile}
+              onPhoto={() => { setOpen(null); setEditing(true); }}
               finish={wanted.finish}
               onFinish={(f) => setWanted((w) => ({ ...w, finish: f }))}
               laying={wanted.laying}
-              onLaying={(part) => setWanted((w) => ({ ...w, laying: { ...w.laying, ...part } }))}
+              onLaying={changeLaying}
               optionsOpen={open === 'options'}
               onOptions={() => setOpen((v) => (v === 'options' ? null : 'options'))}
               onCompare={() => setOpen('compare')}
+              sizeNote={own?.trimmed && wanted.tile === own.tile ? CUT_NOTE : null}
             />
             {open === 'compare' && <Compare originalUrl={swatch} finish={finishes[finish].name.toLowerCase()} request={requestCapture} onClose={closeCompare} />}
           </>
@@ -160,6 +181,7 @@ export function App() {
       </div>
       <Corner hidden={hidden} onHide={setHidden} />
 
+      {editing && <PhotoEditor current={own} onLay={layPhoto} onClose={closeEditor} />}
       <Loader progress={progress} done={ready} />
       {problem && <Problem kind={problem} onRetry={retry} overlay />}
       {credits && <Credits onClose={closeCredits} />}

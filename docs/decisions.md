@@ -112,3 +112,14 @@ The tile card shows the tile and its finishes. "Options" opens size, pattern and
 - **Size:** a catalogue tile lists only the sizes it is made in. A unit test compares each with the shape of its design, so a tile can't be stretched by a mistake in the data.
 - **Half offset:** every second row moves half a tile along the long side. The rows are centred, or moved a quarter tile so each row mirrors the next, whichever leaves the bigger cuts: no cut at a side wall is ever narrower than a quarter of a tile. The shader's `tileAt` is a copy of the one in `tiles/layout.ts`, and a browser test compares the two on the graphics chip.
 - **Grout:** six everyday colours, not a colour wheel. Two of them (warm grey, taupe) are the colours the sample tiles already had, so the first view is unchanged, pixel for pixel.
+
+## A tile from the visitor's photo
+"+ Photo" on the card opens a full screen of its own: choose a photo, drag four corners onto the tile, pick a size, lay it. The 3D view stops drawing meanwhile. The result is an ordinary tile, so the floor, finishes, pattern, grout and colour check work as for any other.
+- **The shape is an estimate.** How the tile's sides run together in the photo gives its real shape, assuming a normal phone lens. Working the lens out from the corners as well was tried: with corners a few pixels off, it missed the real shape by more than 10% in 1 to 11% of made-up photos, against under 1% with a fixed lens (3% for photos zoomed in twice). The estimate suggests a size and finds the long side; it never decides more than that.
+- **Within about 10%, the corners fit the chosen size exactly.** Only when the shape clearly differs is the design trimmed, evenly on both sides, with the line "Part of the design is cut to fit this size." So a design is never visibly stretched.
+- **The tile's long side always becomes the size's long side,** however the phone was held. The picture is turned for this, never mirrored.
+- **Another size cuts the same photo again.** So the working copy (at most 2560 pixels) stays in normal memory while the tile is in use, about 20 MB. Only one photo is kept.
+- **Limits:** 30 MB and 60 megapixels, read from the first bytes before the photo is opened, because opening takes 4 bytes a pixel. Every refusal says what to do next.
+- **Straightened in plain code, not on the graphics chip:** a second graphics context could cost a phone its first one. It takes under half a second here.
+- **Colours are not corrected.** A photo taken in yellow light gives a yellowish tile; correcting it would be guessing. The tip under the button asks for even light and no flash.
+- **Tiles are still turned 180° at random,** as catalogue tiles are, so one photo repeats less obviously.
