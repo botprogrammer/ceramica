@@ -283,7 +283,7 @@ export function createTileMaterial() {
         float tileRough = uRough + (lum - 0.8) * uStone;
         if (uRelief > 0.0) {
           if (uRoughMapOn > 0.0) tileRough = mix(tileRough, textureGrad(uRoughMap, atlasUv(tUvT, tLaid), tGx, tGy).r, uRelief);
-          else tileRough = mix(tileRough, uRaisedRough, smoothstep(0.3, 0.8, tHigh));
+          else tileRough = mix(tileRough, uRaisedRough, smoothstep(0.3, 0.8, tHigh) * tNear); // the polish fades with the relief
           // Where the surface turns a lot within one pixel, a shiny edge would break into
           // sparkling dots. Such a pixel shows many slopes at once, which is what rough means.
           vec2 turnX = dFdx(tRelief), turnY = dFdy(tRelief);

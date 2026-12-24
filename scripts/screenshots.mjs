@@ -5,8 +5,8 @@
 // - A strict Content-Security-Policy (only the site's own files; images may be
 //   data:/blob:; fetch only to 'self') mimics the preview host.
 // - Every request to another origin is blocked and reported.
-// - Phone (upright and sideways), tablet and laptop: glossy, matt, and glossy
-//   after moving in the default room, then the other room sizes.
+// - Phone (upright and sideways), tablet and laptop: every finish from the normal
+//   view and looking down, glossy after moving, then the other room sizes.
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from '@playwright/test';
@@ -24,6 +24,10 @@ const VIEWPORTS = [
   { name: 'side', width: 844, height: 390, dpr: 2, touch: true }, // a phone held sideways
   { name: 'tablet', width: 820, height: 1180, dpr: 2, touch: true },
   { name: 'laptop', width: 1440, height: 900, dpr: 1.5, touch: false },
+];
+const TILES = [
+  ['Statuario Bianco', ['Glossy', 'Satin', 'Matt', 'Carving']],
+  ['Travertine', ['Textured']],
 ];
 const only = process.argv[3];
 
@@ -61,11 +65,30 @@ for (const vp of VIEWPORTS.filter((v) => !only || v.name === only)) {
   await page.waitForTimeout(2500);
   await page.screenshot({ path: path.join(OUT, `${vp.name}-1-glossy.jpg`), type: 'jpeg', quality: 88 });
 
-  await page.getByRole('button', { name: 'Matt', exact: true }).click();
-  await page.waitForTimeout(2000);
-  await page.screenshot({ path: path.join(OUT, `${vp.name}-2-matt.jpg`), type: 'jpeg', quality: 88 });
+  // Every finish of every tile, from the normal view and then looking down at the floor.
+  for (const view of ['normal', 'close']) {
+    if (view === 'close') {
+      // Above the tile card, where the drag reaches the room.
+      await page.mouse.move(vp.width / 2, vp.height * 0.7);
+      await page.mouse.down();
+      await page.mouse.move(vp.width / 2, vp.height * 0.05, { steps: 6 });
+      await page.mouse.up();
+      await page.waitForTimeout(1500);
+    }
+    for (const [tile, names] of TILES) {
+      await page.getByRole('group', { name: 'Tile' }).getByRole('button', { name: tile }).click();
+      for (const name of names) {
+        await page.getByRole('button', { name, exact: true }).click();
+        await page.waitForSelector(`html[data-finish="${name.toLowerCase()}"]`);
+        await page.waitForTimeout(2500);
+        await page.screenshot({ path: path.join(OUT, `${vp.name}-2-${name.toLowerCase()}-${view}.jpg`), type: 'jpeg', quality: 88 });
+      }
+    }
+    await page.getByRole('group', { name: 'Tile' }).getByRole('button', { name: TILES[0][0] }).click();
+  }
 
-  await page.getByRole('button', { name: 'Glossy', exact: true }).click();
+  await page.goto(`http://localhost:${PORT}/?test`);
+  await page.waitForSelector('html[data-ready="1"]', { timeout: 180000 });
   await page.evaluate(() => window.ceramica.move(0.9, -0.9));
   await page.waitForTimeout(2500);
   await page.screenshot({ path: path.join(OUT, `${vp.name}-3-moved.jpg`), type: 'jpeg', quality: 88 });

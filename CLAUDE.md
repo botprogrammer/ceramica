@@ -32,7 +32,7 @@ The product plan is [PRD.md](PRD.md); important choices and their reasons are in
 ## Assets and licences
 - Every model, texture, HDRI and font must allow commercial use (CC0, CC BY, MIT, OFL and similar). Read the source's own licence file before using it.
 - Add every asset to `src/data/credits.ts` (author, licence, changes) and to `docs/licences.md`.
-- Bundle everything: the app must not load anything from other sites. Downloads stay small: each room loads only its own models (currently 8.4 MB for the first room, 9.7 MB for all three).
+- Bundle everything: the app must not load anything from other sites. Downloads stay small: each room loads only its own models (currently 8.4 MB for the first room, 9.7 MB for all three; a second tile adds about 0.8 MB, only when picked).
 
 ## Checks
 - While building, run only `npm run typecheck`, `npm test` and the browser tests for what changed (`npx playwright test tests/<file>.spec.ts`).

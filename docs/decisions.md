@@ -87,3 +87,22 @@ The owner postponed moving furniture on 24 Dec 2026. The code was removed rather
 
 ## Checking without a graphics card
 Part 4A was finished on a cloud machine with software graphics (about one frame a second). Behaviour was checked there with the same browser tests, given longer time limits. Frame rate and the look were not judged there, and no quality setting was changed to suit it.
+
+## Finishes are data
+Each finish is one row of numbers in `src/data/finishes.ts` (how rough, how much mirror image, how blurred, how much relief). Which finishes a design comes in, and its relief picture, belong to the tile in `src/data/tiles.ts`. The shader knows no finish or tile by name, so a new tile or finish needs no engine change.
+
+## Relief: true to scale, and gone before it can shimmer
+Raised veins are 0.6 mm high and Travertine's pits at most 1 mm deep. The shader compares heights at spots side by side on the floor, not in the picture, so on a tile laid turned 180° the light still comes from the right side; a browser test checks this.
+- Relief and the polish on it fade out between 2 mm and 8 mm of floor per screen pixel. Without that, far-off veins mirroring a window became short white marks, like scratches, and would flicker while walking.
+- A polished edge thinner than a pixel broke into sparkling dots. Where the surface turns a lot within one pixel, that pixel is now drawn rougher, so the highlight stays one smooth line.
+- The tiny shadows of rough stone take 3 reads per window, close by only, and none in light mode.
+
+## Carving: veins traced from the tile's own picture
+`scripts/veins.mjs` looks for lines that are darker than the marble on both sides, follows each one along its longest route, and bridges gaps of up to 12 mm. Lines shorter than 150 mm are left flat, and so are soft grey clouds and specks. The raised line is wider where the vein is stronger and thins out towards its ends. This is a stand-in until the factory's real relief files arrive: a tile's `relief.heightUrl` then points to those instead.
+
+## Travertine 014: its colour and heights unchanged, its roughness lifted
+Colour, heights and roughness are cut from the same places of one scan, so they line up. The scan is of a polished slab (roughness about 0.3), so with its own values the "textured" tile mirrored the windows. Its roughness pattern is kept but lifted to about 0.75. Colour and heights are not changed.
+
+## The colour check on a coloured stone
+Travertine is a warm grey-brown, so it can never read as neutral itself. What matters is that the room adds no tint. For a coloured tile the panel compares the floor with the tile's own colour, whatever their brightness, and says "no colour cast" when the difference is below the same limit used for neutral. White and grey tiles must still read as neutral.
+The check also used to pick a patch where a glossy floor mirrored the window on phones, so it measured the garden's green. It now prefers a patch with no sun and no window reflection.
