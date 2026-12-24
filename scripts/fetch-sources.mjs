@@ -1,0 +1,53 @@
+// Downloads the original, unoptimised source assets into assets-src/ (git-ignored).
+// Run once on a fresh clone: `node scripts/fetch-sources.mjs`, then `npm run assets`.
+// Files that already exist are skipped. Licences: see src/credits.ts.
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+
+const OUT = path.resolve('assets-src');
+const KHRONOS = 'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models';
+const khronos = ['GlamVelvetSofa', 'SheenChair', 'DiffuseTransmissionPlant', 'GlassVaseFlowers', 'AnisotropyBarnLamp'];
+const polyhaven = [
+  'modern_wooden_cabinet', 'modern_coffee_table_01', 'side_table_tall_01', 'brass_vase_01', 'brass_pot_01',
+  'brass_diya_lantern', 'carved_wooden_elephant', 'throw_pillows_01', 'ceramic_vase_02', 'hanging_picture_frame_02',
+];
+
+async function get(url, file) {
+  if (fs.existsSync(file)) return;
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${res.status} ${url}`);
+  fs.writeFileSync(file, Buffer.from(await res.arrayBuffer()));
+  console.log('got', path.relative(OUT, file));
+}
+
+for (const m of khronos) {
+  await get(`${KHRONOS}/${m}/glTF-Binary/${m}.glb`, path.join(OUT, 'khronos', `${m}.glb`));
+  await get(`${KHRONOS}/${m}/LICENSE.md`, path.join(OUT, 'khronos', `${m}.LICENSE.md`));
+  await get(`${KHRONOS}/${m}/README.md`, path.join(OUT, 'khronos', `${m}.README.md`));
+}
+
+for (const id of polyhaven) {
+  const dir = path.join(OUT, 'polyhaven', id);
+  const files = await (await fetch(`https://api.polyhaven.com/files/${id}`)).json();
+  const g = files.gltf['1k'].gltf;
+  await get(g.url, path.join(dir, path.basename(g.url)));
+  for (const [rel, v] of Object.entries(g.include ?? {})) await get(v.url, path.join(dir, rel));
+  const info = path.join(dir, 'info.json');
+  if (!fs.existsSync(info)) fs.writeFileSync(info, await (await fetch(`https://api.polyhaven.com/info/${id}`)).text());
+}
+
+// Sample tile: ambientCG Marble012 (CC0), 4K colour map.
+const acg = path.join(OUT, 'ambientcg');
+if (!fs.existsSync(path.join(acg, 'Marble012_4K-JPG_Color.jpg'))) {
+  const zip = path.join(acg, 'Marble012_4K-JPG.zip');
+  await get('https://ambientcg.com/get?file=Marble012_4K-JPG.zip', zip);
+  execFileSync('tar', ['-xf', zip, '-C', acg]); // Windows tar.exe and bsdtar read zip files
+  fs.rmSync(zip);
+}
+
+// Garden seen through the window: Poly Haven "Ninomaru Teien" (CC0).
+await get('https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/ninomaru_teien_1k.hdr', path.join(OUT, 'hdri', 'ninomaru_teien_1k.hdr'));
+await get('https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/ninomaru_teien.jpg', path.join(OUT, 'hdri', 'ninomaru_teien_tonemapped.jpg'));
+console.log('sources ready');

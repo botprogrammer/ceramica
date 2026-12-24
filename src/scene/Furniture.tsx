@@ -1,0 +1,112 @@
+// Places the furniture models and adjusts their materials to one palette:
+// cream, teak, brass and a single deep green accent (the velvet sofa).
+import { useMemo } from 'react';
+import * as THREE from 'three';
+import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { ROOM, PALETTE } from './layout';
+
+type Mat = THREE.MeshStandardMaterial & Partial<THREE.MeshPhysicalMaterial>;
+
+const lin = (hex: string) => new THREE.Color(hex);
+
+/** Per-model material changes, by material name. */
+const RESTYLE: Record<string, (m: Mat) => void> = {
+  sofa(m) {
+    if (m.name.includes('fabric')) {
+      m.color = lin(PALETTE.green);
+      m.roughness = 0.78;
+      if ('sheen' in m) {
+        m.sheen = 1;
+        m.sheenColor = lin('#5f8f78');
+        m.sheenRoughness = 0.45;
+      }
+    }
+    if (m.name.includes('feet')) {
+      m.color = lin(PALETTE.brass);
+      m.roughness = 0.3;
+    }
+  },
+  chair(m) {
+    if (m.name.includes('fabric')) {
+      // Mango velvet becomes a warm oatmeal velvet (the texture keeps the weave).
+      m.color = lin('#d8c3a0');
+      if ('sheen' in m) m.sheenColor = lin('#f1e4cc');
+    }
+  },
+  'picture-frame'(m) {
+    if (m.name.endsWith('_glass')) {
+      m.metalness = 0;
+      m.metalnessMap = null;
+      m.roughnessMap = null;
+      m.roughness = 0.04;
+      m.color = lin('#ffffff');
+      m.map = null;
+      m.opacity = 0.1;
+    }
+    if (m.name === 'hanging_picture_frame_02') {
+      m.color = lin(PALETTE.brass);
+      m.metalness = 1;
+      m.metalnessMap = null;
+      m.roughness = 0.35;
+    }
+  },
+};
+
+type Placement = { id: string; pos: [number, number, number]; rotY?: number; scale?: number };
+
+const SOFA_Z = ROOM.z0 + 0.66;
+
+export const PLACEMENTS: Placement[] = [
+  // Back wall, right of the window
+  { id: 'sofa', pos: [1.15, 0, SOFA_Z] },
+  { id: 'pillows', pos: [1.15, 0.43, SOFA_Z - 0.18] },
+  { id: 'picture-frame', pos: [1.15, 1.66, ROOM.z0 + 0.005] },
+  { id: 'side-table', pos: [2.42, 0, ROOM.z0 + 0.34] },
+  { id: 'diya-lantern', pos: [2.42, 0.76, ROOM.z0 + 0.34] },
+  // In front of the sofa
+  { id: 'coffee-table', pos: [1.15, 0, -0.78], rotY: Math.PI / 2 },
+  { id: 'vase-flowers', pos: [0.92, 0.39, -0.8] },
+  { id: 'brass-pot', pos: [1.45, 0.39, -0.74], scale: 0.62 },
+  // Left wall: teak console with brass and a carved elephant
+  { id: 'cabinet', pos: [ROOM.x0 + 0.27, 0, 0.35], rotY: Math.PI / 2 },
+  { id: 'brass-vase', pos: [ROOM.x0 + 0.27, 0.68, 1.15] },
+  { id: 'elephant', pos: [ROOM.x0 + 0.27, 0.68, 0.2], rotY: Math.PI / 2, scale: 1.6 },
+  { id: 'ceramic-vase', pos: [ROOM.x0 + 0.29, 0.68, -0.45] },
+  { id: 'barn-lamp', pos: [ROOM.x0 + 0.002, 1.75, 0.35], rotY: Math.PI / 2 },
+  // Corner by the window
+  { id: 'plant', pos: [ROOM.x0 + 0.42, 0, ROOM.z0 + 0.45], rotY: 0.6 },
+  // Armchair angled towards the sofa
+  { id: 'chair', pos: [2.0, 0, 0.45], rotY: -2.2 },
+];
+
+function prepare(id: string, gltf: GLTF) {
+  const root = gltf.scene;
+  root.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    const transparent = mats.some((m) => m.transparent || (m as Mat).transmission);
+    mesh.castShadow = !transparent;
+    mesh.receiveShadow = true;
+    for (const m of mats as Mat[]) {
+      RESTYLE[id]?.(m);
+      if (m.map) m.map.anisotropy = 8;
+      m.needsUpdate = true;
+    }
+  });
+  return root;
+}
+
+export function Furniture({ models }: { models: Record<string, GLTF> }) {
+  const items = useMemo(
+    () => PLACEMENTS.filter((p) => models[p.id]).map((p) => ({ ...p, object: prepare(p.id, models[p.id]) })),
+    [models],
+  );
+  return (
+    <group>
+      {items.map((p) => (
+        <primitive key={p.id} object={p.object} position={p.pos} rotation={[0, p.rotY ?? 0, 0]} scale={p.scale ?? 1} />
+      ))}
+    </group>
+  );
+}
