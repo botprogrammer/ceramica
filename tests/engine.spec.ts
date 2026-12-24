@@ -2,7 +2,7 @@
 import { expect, test } from '@playwright/test';
 import { TILE_HASH_GLSL, TILE_RELIEF_GLSL } from '../src/engine/tileMaterial';
 import { atlasUv, tileHash } from '../src/tiles/layout';
-import { openRoom, settle, waitForQualityDecision } from './helpers';
+import { openRoom, pick, settle, waitForQualityDecision } from './helpers';
 
 test.describe('engine', () => {
   test.skip(({ hasTouch }) => hasTouch, 'once is enough');
@@ -117,8 +117,14 @@ test.describe('engine', () => {
     await openRoom(page);
     await waitForQualityDecision(page);
     const cycle = async (i: number) => {
-      const finish = ['Matt', 'Satin', 'Carving', 'Glossy'][i % 4];
-      await page.getByRole('button', { name: finish, exact: true }).click();
+      // Every finish in turn, then the other tile and back.
+      const finish = ['Matt', 'Satin', 'Carving'][i % 4];
+      if (finish) await pick(page, 'finish', finish);
+      else {
+        await pick(page, 'tile', 'Travertine');
+        await page.waitForTimeout(400);
+        await pick(page, 'tile', 'Statuario Bianco');
+      }
       await page.evaluate((k) => window.ceramica?.move?.(k % 2 ? 0.3 : -0.3, 0), i);
       await page.getByRole('button', { name: 'Compare colour' }).click();
       await page.waitForTimeout(400);

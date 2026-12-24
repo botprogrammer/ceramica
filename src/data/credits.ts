@@ -31,7 +31,8 @@ export const credits: Credit[] = [
   { what: 'Brass Vase 02', usedAs: 'Brass jug (Grand)', author: 'Rico Cilliers, Poly Haven', licence: 'CC0 1.0', source: PH + 'brass_vase_02', changes: WEBP },
   { what: 'Ceramic Vase 03', usedAs: 'Marble vase (Grand)', author: 'James Ray Cock, Poly Haven', licence: 'CC0 1.0', source: PH + 'ceramic_vase_03', changes: WEBP },
   { what: 'Side Table 01', usedAs: 'Low table (Grand)', author: 'James Ray Cock, Poly Haven', licence: 'CC0 1.0', source: PH + 'side_table_01', changes: WEBP },
-  { what: 'Marble 019', usedAs: 'Sample floor tile (six faces cut from one scan)', author: 'Lennart Demes, ambientCG', licence: 'CC0 1.0', source: 'https://ambientcg.com/view?id=Marble019', changes: 'Cut into six 600 × 1200 mm faces and converted to WebP. Colour not changed.' },
+  { what: 'Marble 019', usedAs: 'Sample floor tile (six faces cut from one scan)', author: 'Lennart Demes, ambientCG', licence: 'CC0 1.0', source: 'https://ambientcg.com/view?id=Marble019', changes: 'Cut into six 600 × 1200 mm faces and converted to WebP. Colour not changed. Raised veins for the carving finish traced from it.' },
+  { what: 'Travertine 014', usedAs: 'Sample floor tile (two faces cut from one scan)', author: 'Lennart Demes, ambientCG', licence: 'CC0 1.0', source: 'https://ambientcg.com/view?id=Travertine014', changes: 'Cut into two 600 × 1200 mm faces and converted to WebP. Colour and heights not changed; made rougher.' },
   { what: 'Ninomaru Teien HDRI', usedAs: 'Garden outside the window and its light', author: 'Greg Zaal, Poly Haven', licence: 'CC0 1.0', source: PH + 'ninomaru_teien', changes: 'HDR halved to 512 × 256 for light; tonemapped image resized to 2048 px for the view.' },
 ];
 

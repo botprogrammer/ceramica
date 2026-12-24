@@ -110,7 +110,27 @@ export const ASSETS: { url: string; bytes: number }[] = [
   },
   {
     "url": "assets/tiles/statuario-veins.webp",
-    "bytes": 56636
+    "bytes": 26888
+  },
+  {
+    "url": "assets/tiles/travertine-atlas.webp",
+    "bytes": 476854
+  },
+  {
+    "url": "assets/tiles/travertine-face1-original.webp",
+    "bytes": 145668
+  },
+  {
+    "url": "assets/tiles/travertine-heights.webp",
+    "bytes": 123554
+  },
+  {
+    "url": "assets/tiles/travertine-roughness.webp",
+    "bytes": 90898
+  },
+  {
+    "url": "assets/tiles/travertine-thumb.webp",
+    "bytes": 2772
   }
 ];
-export const ASSET_BYTES = 10239965;
+export const ASSET_BYTES = 11049963;

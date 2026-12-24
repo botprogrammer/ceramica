@@ -282,7 +282,7 @@ export function createTileMaterial() {
         float lum = dot(tileTex.rgb, vec3(0.299, 0.587, 0.114));
         float tileRough = uRough + (lum - 0.8) * uStone;
         if (uRelief > 0.0) {
-          if (uRoughMapOn > 0.0) tileRough = mix(tileRough, textureGrad(uRoughMap, atlasUv(tUvT, tLaid), tGx, tGy).g, uRelief);
+          if (uRoughMapOn > 0.0) tileRough = mix(tileRough, textureGrad(uRoughMap, atlasUv(tUvT, tLaid), tGx, tGy).r, uRelief);
           else tileRough = mix(tileRough, uRaisedRough, smoothstep(0.3, 0.8, tHigh));
         }
         float roughnessFactor = mix(tileRough, 0.92, tGrout);

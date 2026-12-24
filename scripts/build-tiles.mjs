@@ -49,10 +49,27 @@ const jobs = {
       const grey = await sharp(path.join(OUT, 'statuario-atlas.webp'))
         .extract({ left: (i % 3) * FACE_W, top: Math.floor(i / 3) * FACE_H, width: FACE_W, height: FACE_H })
         .resize(w, h).greyscale().raw().toBuffer();
-      return sharp(veinHeights(grey, w, h, 600 / w), { raw: { width: w, height: h, channels: 1 } }).png().toBuffer();
+      const { heights, veins } = veinHeights(grey, w, h, 600 / w);
+      console.log(`face ${i + 1}: ${veins} veins`);
+      return sharp(heights, { raw: { width: w, height: h, channels: 1 } }).png().toBuffer();
     }));
     const packed = await pack(faces, 3, w, h).png().toBuffer();
     await sharp(packed).greyscale().webp({ quality: 80, effort: 6 }).toFile(path.join(OUT, 'statuario-veins.webp'));
+  },
+
+  // "Travertine": the left and right half of one 1.2 x 1.2 m scan (ambientCG Travertine014).
+  // Colour, heights and roughness are cut in the same places, so they line up.
+  async 'travertine'() {
+    const cut = (map) => Promise.all([0, 1].map((x) => sharp(path.join(SRC, `Travertine014_4K-JPG_${map}.jpg`))
+      .extract({ left: x * 2048, top: 0, width: 2048, height: 4096 }).resize(FACE_W, FACE_H).toColourspace('srgb').png().toBuffer()));
+    const colour = await cut('Color');
+    await swatches('travertine', colour[0]);
+    await pack(colour, 2, FACE_W, FACE_H).webp({ quality: 82, effort: 6 }).toFile(path.join(OUT, 'travertine-atlas.webp'));
+    const grey = async (map) => sharp(await pack(await cut(map), 2, FACE_W, FACE_H).png().toBuffer()).greyscale();
+    await (await grey('Displacement')).webp({ quality: 85, effort: 6 }).toFile(path.join(OUT, 'travertine-heights.webp'));
+    // The scan is of a polished slab (roughness about 0.3), but a textured tile is rough
+    // all over. So its pattern is kept and lifted to about 0.75; half size is plenty for it.
+    await (await grey('Roughness')).resize(FACE_W, FACE_H / 2).linear(0.9, 120).webp({ quality: 70, effort: 6 }).toFile(path.join(OUT, 'travertine-roughness.webp'));
   },
 };
 

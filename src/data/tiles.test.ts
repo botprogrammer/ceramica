@@ -36,6 +36,12 @@ describe('finishes', () => {
     expect(tiles[0].finishes).toEqual(['glossy', 'satin', 'matt', 'carving']);
   });
 
+  it('Travertine comes only as textured, with its own heights and roughness', () => {
+    const t = tiles.find((x) => x.id === 'travertine');
+    expect(t?.finishes).toEqual(['textured']);
+    expect(t?.relief?.roughnessUrl).toBeDefined();
+  });
+
   it('go from shiny to rough: glossy, satin, matt, textured', () => {
     const order = [finishes.glossy, finishes.satin, finishes.matt, finishes.textured].map((f) => f.roughness);
     expect([...order].sort((a, b) => a - b)).toEqual(order);

@@ -30,7 +30,8 @@ Each was checked against its source's own licence file (the Khronos `LICENSE.md`
 | Brass Vase 02 (Poly Haven) | Brass jug | Rico Cilliers | CC0 1.0 | Yes |
 | Ceramic Vase 03 (Poly Haven) | Marble vase | James Ray Cock | CC0 1.0 | Yes |
 | Side Table 01 (Poly Haven) | Low table | James Ray Cock | CC0 1.0 | Yes |
-| Marble 019 (ambientCG) | Sample tile | Lennart Demes | CC0 1.0 | Yes |
+| Marble 019 (ambientCG) | Sample tile; its carving veins are traced from it | Lennart Demes | CC0 1.0 | Yes |
+| Travertine 014 (ambientCG) | Sample tile, textured | Lennart Demes | CC0 1.0 | Yes |
 | Ninomaru Teien HDRI (Poly Haven) | Garden view and its light | Greg Zaal | CC0 1.0 | Yes |
 | Artwork in the picture frame | Art | Made for Ceramica | Ours | Yes |
 
@@ -54,5 +55,5 @@ All of this is on the Credits page. The Khronos licences exclude logos and trade
 
 ## Adding an asset
 1. Read the source's licence file. Only CC0, CC BY, MIT, OFL or similar licences that allow commercial use are acceptable.
-2. Add it to `scripts/fetch-sources.mjs` (download) and `scripts/build-assets.mjs` (prepare).
+2. Add it to `scripts/fetch-sources.mjs` (download) and `scripts/build-assets.mjs`, or `scripts/build-tiles.mjs` for a tile (prepare).
 3. Add a line to `src/data/credits.ts` and to the table above, including what we changed.

@@ -50,15 +50,43 @@ test('every finish looks different, and glossy comes back unchanged', async ({ p
   expect(seen.back).toBeLessThan(0.3);
 });
 
-test('the colour check shows both colours as neutral, and closes with Escape', async ({ page }) => {
-  await openRoom(page);
-  await page.getByRole('button', { name: 'Compare colour' }).click();
-  const panel = page.getByRole('complementary', { name: 'Colour comparison' });
-  await expect(panel).toBeVisible();
-  await expect(panel.getByText(/Both read as neutral|Hue difference|No shaded/)).toBeVisible();
-  await expect(panel.getByText(/#[0-9a-f]{6} · L \d+/).first()).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(panel).toBeHidden();
+for (const { name, says } of [
+  { name: 'Statuario Bianco', says: /Both read as neutral white-grey: no colour cast/ },
+  { name: 'Travertine', says: /matches this tile’s own colour: no colour cast/ }, // a warm grey stone: never neutral itself
+]) {
+  test(`the colour check finds no colour cast on ${name}, and closes with Escape`, async ({ page }) => {
+    await openRoom(page);
+    await pick(page, 'tile', name);
+    await page.getByRole('button', { name: 'Compare colour' }).click();
+    const panel = page.getByRole('complementary', { name: 'Colour comparison' });
+    await expect(panel.getByText(/#[0-9a-f]{6} · L \d+/)).toHaveCount(2);
+    await settle(page);
+    console.log(`${name}:`, (await panel.locator('.avg').allTextContents()).join(' against '), await panel.locator('.compare-note').textContent());
+    await expect(panel.getByText(says)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+  });
+}
+
+test('Travertine and its relief are downloaded only when picked, and nothing twice', async ({ page }) => {
+  const got: string[] = [];
+  page.on('request', (r) => { if (/assets\/tiles\//.test(r.url())) got.push(r.url().split('/').pop()!); });
+  const watch = await openRoom(page);
+  const before = [...got].sort();
+  expect(before).toEqual(['statuario-atlas.webp', 'statuario-face1-original.webp', 'statuario-thumb.webp', 'travertine-thumb.webp']);
+
+  await pick(page, 'tile', 'Travertine');
+  await expect(page.getByRole('button', { name: 'Textured', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Glossy', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('main')).toHaveAccessibleName(/Travertine tiles on the floor/);
+  await pick(page, 'tile', 'Statuario Bianco');
+  await expect(page.getByRole('button', { name: 'Glossy', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await pick(page, 'finish', 'Carving');
+  await pick(page, 'tile', 'Travertine');
+
+  expect(got.slice(before.length).sort()).toEqual(['statuario-veins.webp', 'travertine-atlas.webp', 'travertine-face1-original.webp', 'travertine-heights.webp', 'travertine-roughness.webp']);
+  expect(watch.errors).toEqual([]);
+  expect(watch.outside).toEqual([]);
 });
 
 test('the credits page lists every asset with its licence', async ({ page, request }) => {
