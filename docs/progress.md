@@ -2,9 +2,32 @@
 
 The details behind each short report to the owner, newest part first.
 
+## Part 4C: evening light (branch `part-4c`, built overnight 25 Dec 2026, waiting for the owner's OK)
+
+Built in the same night after the kitchen, because it is the next step in the plan and there was time. `part-4c` holds everything built that night: wall tiles, bathroom, kitchen and evening light. Not merged into `main`.
+
+### What works
+- **The moon button**, top right, dims the view, turns the lamps on and shows the room again. The sun button brings daylight back, exactly as it was. Evening stays on in every room.
+- **Ceiling lights** become warm, soft spotlights with shadows: pools of light on the floor, brighter walls below them. On a glossy tile they leave bright streaks, on a matt one a soft patch, as the PRD asks.
+- **Lamps:** the bathroom's globes, the kitchen hood's light on the wall behind the hob, and the brass lantern beside the sofa.
+- **The garden** after sunset: the same photo, dark and blue.
+- The colour check is hidden in the evening, because it compares with daylight. Lamplight is a little warm on purpose, so the marble is not neutral then.
+
+### Fixed on the way
+- The dusk picture of the garden was freed while still on screen, and leaked two textures at every change. The new memory test caught it.
+
+### Weak points
+- **The living room needs a proper lamp.** Apart from the lantern, only ceiling lights shine. A floor lamp by the sofa would do a lot, but it would also change the approved daytime look, so that is the owner's choice.
+- Every ceiling light has its own shadow map: 6 in Spacious, 9 in Grand. **This is the most likely place for a phone to slow down, and the frame rate has not been measured.** In light mode only every third light has shadows.
+- The first change to evening builds new shaders, so it can take a moment on a phone. The dimming covers it.
+- The green cabinets get quite dark in the evening.
+
+### Checks (software graphics)
+CHECKS_4C
+
 ## Part 6: kitchen (branch `part-6`, built overnight 25 Dec 2026, waiting for the owner's OK)
 
-Built in a chat session, not in Claude Code, while the owner slept; he waived the stops for his OK for the night. Not merged into `main`. `part-6` holds everything: wall tiles, bathroom and kitchen.
+Built in a chat session, not in Claude Code, while the owner slept; he waived the stops for his OK for the night. Not merged into `main`. `part-6` holds wall tiles, bathroom and kitchen.
 
 ### What works
 - **The room:** 4.0 × 3.8 m, 2.7 m high. An L of deep green cabinets with a cream counter, a white sink under the window, a hob with a black and brass chimney hood, open teak shelves, teak tall units with the oven, garden doors and a teak door.

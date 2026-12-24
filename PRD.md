@@ -19,7 +19,7 @@ Dec 24, 2026 · @Pranav
 | 4B-3 | Wall tiles | Built, waiting for the owner's OK and the laptop check |
 | 5 | Bathroom | Built, waiting for the owner's OK and the laptop check |
 | 6 | Kitchen | Built, waiting for the owner's OK and the laptop check |
-| 4C | Evening light | Next, for all rooms at once |
+| 4C | Evening light | Built, waiting for the owner's OK and the laptop check |
 | 7 | Tile count, WhatsApp enquiry, saved picture and share link | After 4C. The real catalogue waits for the factory’s files |
 
 Moving furniture is postponed. Automatic GitHub checks and public hosting wait until closer to launch.

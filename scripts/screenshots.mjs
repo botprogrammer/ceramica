@@ -6,7 +6,7 @@
 //   data:/blob:; fetch only to 'self') mimics the preview host.
 // - Every request to another origin is blocked and reported.
 // - Phone (upright and sideways), tablet and laptop: every finish from the normal
-//   view and looking down, glossy after moving, a tiled wall, then the other rooms.
+//   view and looking down, glossy after moving, a tiled wall, then the other rooms by day and in the evening.
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from '@playwright/test';
@@ -116,6 +116,10 @@ for (const vp of VIEWPORTS.filter((v) => !only || v.name === only)) {
     await page.waitForSelector(`html[data-ready="1"][data-room="${id}"]`, { timeout: 180000 });
     await page.waitForTimeout(2500);
     await page.screenshot({ path: path.join(OUT, `${vp.name}-6-${id}.jpg`), type: 'jpeg', quality: 88 });
+    await page.getByRole('button', { name: 'Evening light' }).click();
+    await page.waitForSelector('html[data-time="evening"] .stage:not(.dimmed)');
+    await page.waitForTimeout(2500);
+    await page.screenshot({ path: path.join(OUT, `${vp.name}-8-${id}-evening.jpg`), type: 'jpeg', quality: 88 });
   }
   if (vp.name === 'phone') {
     await page.getByRole('button', { name: 'Hide buttons' }).click();

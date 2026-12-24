@@ -153,3 +153,10 @@ Changing from Cosy to Grand keeps the tiles, because it is the same living room 
 
 ## The colour check takes a smaller sample if it must
 It looks for a square of floor without furniture, sun or a mirrored window. In a small room the usual square rarely fits, so it tries two smaller ones before it gives up.
+
+## Evening: real lights, not a darker picture
+Turning the daytime picture down would look like a cloudy afternoon. Instead the sun and sky lights are taken out of the scene, the ceiling lights and lamps are switched on, and the bounce light is photographed again. So a glossy tile really mirrors the lamps and a matt one doesn't.
+- **Lamp power follows the floor area** each ceiling light has to cover, so a small bathroom is not flooded and Grand is not dim.
+- **The lamps are whiter than real bulbs** (about 4500 K instead of 3000 K). In a lamplit room the eye adapts and still sees white marble; a photo does not, and would show orange tiles.
+- **The view dims while the light changes.** Other lights mean other shaders, which take a moment to build the first time. Fading through dark hides it, and feels like dusk.
+- Which models are lamps is data (`lamp` in `src/data/furniture.ts`).
