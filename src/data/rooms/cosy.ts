@@ -16,6 +16,9 @@ export const cosy: Room = {
     { kind: 'window', wall: 'back', center: -1.15, width: 1.8, sill: 0.42, head: 2.62, transom: 2.12, panes: 3, curtains: true },
   ],
 
+  // The left wall, behind the console: no window, and in full view when the room opens.
+  tileWalls: ['left'],
+
   furniture: [
     // Back wall, right of the window
     { id: 'sofa', model: 'sofa', at: [1.15, 0, -1.74] },

@@ -55,13 +55,20 @@ export type Pattern = {
 /** How the visitor wants the tile laid. */
 export type Laying = { size: Size; pattern: Pattern; grout: Grout };
 
+/** The two things a visitor can tile. "wall" is every wall the room lists in `tileWalls`. */
+export type Surface = 'floor' | 'wall';
+
+/** What covers a surface: a tile, its finish, and how it is laid. */
+export type Cover = { tile: Tile; finish: Finish; laying: Laying };
+
 export type Tile = {
   id: string;
   name: string;
   /**
    * The sizes it is made in; the first one is how it opens. All have the shape of
    * the design, so it is never stretched. (A visitor's photo offers all common
-   * sizes and any typed one: it is cut again for each, see engine/photoTile.ts.) Laid with the long side across the room (x).
+   * sizes and any typed one: it is cut again for each, see engine/photoTile.ts.) Laid with the long side across: along the
+   * room's width (x) on the floor, level on a wall.
    */
   sizesMm: Size[];
   /** Can the visitor also type a size of their own? Only for their own photo. */
@@ -151,6 +158,8 @@ export type Room = {
   height: number;
   wallThickness: number;
   openings: Opening[];
+  /** The walls that get the visitor's wall tile. They are painted until one is picked. */
+  tileWalls: Wall[];
   furniture: Placement[];
   /** Recessed ceiling lights, [x, z]. */
   downlights: [number, number][];

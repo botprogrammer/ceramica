@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import type { Finish, Laying, Room, Tile } from '../data/types';
+import type { Cover, Room, Surface } from '../data/types';
 import { CameraRig, type Marks as MarkState, type Steering } from '../controls/CameraRig';
 import { Gestures } from '../controls/Gestures';
 import { exposeForTests } from '../testHooks';
@@ -15,6 +15,8 @@ import { Openings } from './Openings';
 import { Furniture, type FurnitureLayout } from './Furniture';
 import { Marks } from './Marks';
 import { TileFloor } from './TileFloor';
+import { TiledWalls } from './TiledWalls';
+import { wallToFace } from './walls';
 import { Lights } from './Lights';
 import { BounceLight } from './BounceLight';
 import { Effects } from './Effects';
@@ -23,9 +25,11 @@ export type FrameListener = (gl: THREE.WebGLRenderer, camera: THREE.Camera, layo
 
 type Props = {
   room: Room;
-  tile: Tile;
-  laying: Laying;
-  finish: Finish;
+  floor: Cover;
+  /** The tile on the room's `tileWalls`; null leaves them painted. */
+  wall: Cover | null;
+  /** What the tile card is about: for the wall, the view turns to it. */
+  facing: Surface;
   assets: Assets;
   quality: Quality;
   pixelRatio: number;
@@ -36,7 +40,17 @@ type Props = {
 
 const EMPTY: FurnitureLayout = { footprints: [], solids: [], boxes: [] };
 
-export function Scene({ room, tile, laying, finish, assets, quality, pixelRatio, onReady, onFrame }: Props) {
+/** Takes tile pictures that no surface shows any more out of the graphics memory; three.js uploads them again if they come back. */
+function useFreeWhenHidden(shown: (THREE.Texture | null | undefined)[]) {
+  const before = useRef(new Set<THREE.Texture>());
+  useEffect(() => {
+    const now = new Set(shown.filter((t) => !!t));
+    for (const t of before.current) if (!now.has(t)) t.dispose();
+    before.current = now;
+  });
+}
+
+export function Scene({ room, floor, wall, facing, assets, quality, pixelRatio, onReady, onFrame }: Props) {
   const gl = useThree((s) => s.gl);
   const m = useRoomMaterials(room);
   const [layout, setLayout] = useState<FurnitureLayout>(EMPTY);
@@ -44,7 +58,14 @@ export function Scene({ room, tile, laying, finish, assets, quality, pixelRatio,
   // Shared by the camera, the input and the rings on the floor (see CameraRig.tsx).
   const steer = useRef<Steering | null>(null);
   const marks = useMemo<MarkState>(() => ({ hover: null, walkTo: null }), []);
-  const atlas = assets.atlases.get(tile.id);
+  /** The downloaded pictures of a cover's tile. */
+  const pictures = ({ tile }: Cover) => {
+    const atlas = assets.atlases.get(tile.id);
+    if (!atlas) throw new Error(`Tile "${tile.id}" was not loaded`);
+    return { atlas, relief: assets.reliefs.get(tile.id) ?? null };
+  };
+  const onFloor = pictures(floor), onWall = wall && pictures(wall);
+  useFreeWhenHidden([onFloor, onWall].flatMap((p) => [p?.atlas, p?.relief?.heights, p?.relief?.roughness]));
 
   useEffect(() => {
     // Nothing moves yet, so shadow maps are drawn once, not every frame.
@@ -53,9 +74,17 @@ export function Scene({ room, tile, laying, finish, assets, quality, pixelRatio,
     exposeForTests({ gpuMemory: () => ({ ...gl.info.memory, programs: gl.info.programs?.length ?? 0 }) });
   }, [gl]);
 
+  const roomNow = useRef(room);
+  useEffect(() => {
+    roomNow.current = room;
+  }, [room]);
+  // Only when the visitor picks the wall: in another room they look round for themselves.
+  useEffect(() => {
+    if (facing === 'wall') steer.current?.face(roomNow.current.tileWalls.map((w) => wallToFace(roomNow.current, w)));
+  }, [facing]);
+
   useFrame(({ camera }) => onFrame(gl, camera, layout), 2);
 
-  if (!atlas) throw new Error(`Tile "${tile.id}" was not loaded`);
   return (
     <>
       {/* A new room starts from its own view: keyed so the camera state starts afresh. */}
@@ -66,8 +95,9 @@ export function Scene({ room, tile, laying, finish, assets, quality, pixelRatio,
       <Openings room={room} m={m} />
       <Furniture placements={room.furniture} models={assets.models} onLayout={onLayout} />
       <Marks marks={marks} />
-      <TileFloor room={room} tile={tile} laying={laying} atlas={atlas} relief={assets.reliefs.get(tile.id) ?? null} finish={finish} quality={quality} />
-      <BounceLight room={room} tile={tile} gardenView={assets.gardenView} gardenLight={assets.gardenLight} onReady={onReady} />
+      <TileFloor room={room} cover={floor} quality={quality} {...onFloor} />
+      {wall && onWall && <TiledWalls room={room} cover={wall} floor={floor} quality={quality} {...onWall} />}
+      <BounceLight room={room} floorTile={floor.tile} wallTile={wall?.tile ?? null} gardenView={assets.gardenView} gardenLight={assets.gardenLight} onReady={onReady} />
       <Effects quality={quality} pixelRatio={pixelRatio} />
     </>
   );

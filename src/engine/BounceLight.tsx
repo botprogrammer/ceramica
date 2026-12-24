@@ -16,9 +16,9 @@ import type { Room, Tile } from '../data/types';
 const BOUNCE = 0.45; // kept low, so light visibly falls off away from the window
 const VIEW_BRIGHTNESS = 14; // the garden photo seen through the glass
 
-type Props = { room: Room; tile: Tile; gardenView: THREE.Texture; gardenLight: THREE.Texture; onReady: () => void };
+type Props = { room: Room; floorTile: Tile; wallTile: Tile | null; gardenView: THREE.Texture; gardenLight: THREE.Texture; onReady: () => void };
 
-export function BounceLight({ room, tile, gardenView, gardenLight, onReady }: Props) {
+export function BounceLight({ room, floorTile, wallTile, gardenView, gardenLight, onReady }: Props) {
   const { gl, scene } = useThree();
   const env = useRef<THREE.WebGLRenderTarget | null>(null);
   useEffect(() => () => {
@@ -61,8 +61,8 @@ export function BounceLight({ room, tile, gardenView, gardenLight, onReady }: Pr
       cancelled = true;
       pmrem.dispose();
     };
-    // eslint-disable-next-line react/exhaustive-effect-dependencies -- `tile` isn't read here, but a new one means new light to capture
-  }, [gl, scene, room, tile, gardenView, gardenLight, onReady]);
+    // eslint-disable-next-line react/exhaustive-effect-dependencies -- the tiles aren't read here, but a new one means new light to capture
+  }, [gl, scene, room, floorTile, wallTile, gardenView, gardenLight, onReady]);
 
   return null;
 }

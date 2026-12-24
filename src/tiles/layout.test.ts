@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { atlasCell, atlasUv, cutsAcross, faceOf, tileAt, tileGrid, tileHash } from './layout';
+import { atlasCell, atlasUv, cutsAcross, faceOf, tileAt, tileGrid, tileHash, wallGrid } from './layout';
 import { tiles } from '../data/tiles';
 import { patterns } from '../data/tileOptions';
 import { cosy as livingRoom } from '../data/rooms/cosy';
@@ -38,6 +38,33 @@ describe('tileGrid', () => {
     expect(tileAt(0.1, back + 0.001, grid).v).toBeCloseTo(0, 2);
     const c = cutsAcross(livingRoom.depth, grid.sizeZ, grid.originZ, back);
     expect(c.leftCut).toBeCloseTo(grid.sizeZ);
+  });
+});
+
+describe('wallGrid', () => {
+  it('starts with a full row at the floor, and leaves the cut row under the ceiling', () => {
+    const g = wallGrid(statuario, { size, pattern: straight }, 4.8);
+    // Just above the floor (heights are counted down, so they are negative): the foot of a tile.
+    expect(tileAt(0, -0.001, g).v).toBeCloseTo(1, 2);
+    expect(tileAt(0, -0.599, g).v).toBeCloseTo(0, 2);
+    expect(tileAt(0, -0.601, g).row).toBe(tileAt(0, -0.001, g).row - 1);
+  });
+
+  it('puts the joints of all walls at the same heights, whatever their length', () => {
+    for (const length of [1.7, 2.4, 4.8, 7.5]) {
+      const g = wallGrid(statuario, { size, pattern: straight }, length, 2);
+      for (const y of [0.3, 0.9, 1.5, 2.7]) expect(tileAt(0.2, -y, g).v).toBeCloseTo(0.5);
+    }
+  });
+
+  it('centres the tiles on the wall, with other design faces on each wall but the same joints', () => {
+    const [a, b] = [0, 1].map((i) => wallGrid(statuario, { size, pattern: straight }, 5.4, i));
+    for (const x of [-2.5, -0.7, 0, 1.3]) {
+      expect(tileAt(x, -1, b).u).toBeCloseTo(tileAt(x, -1, a).u);
+      expect(tileAt(x, -1, b).col - tileAt(x, -1, a).col).toBe(100);
+    }
+    const { leftCut, rightCut } = cutsAcross(5.4, a.sizeX, a.originX, -2.7);
+    expect(leftCut).toBeCloseTo(rightCut);
   });
 });
 

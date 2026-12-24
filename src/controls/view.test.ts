@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { anglesBetween, dragLook, ease, lookDirection, stepFrom, verticalFov, type Limits } from './view';
+import { anglesBetween, dragLook, ease, lookDirection, stepFrom, verticalFov, type Limits, turnBetween } from './view';
 
 const free: Limits = { yaw: [-10, 10], pitch: [-1.4, 1.4] };
 const level = { yaw: 0, pitch: 0 };
@@ -58,6 +58,16 @@ describe('anglesBetween', () => {
     expect(d[0]).toBeCloseTo(-2 / len);
     expect(d[1]).toBeCloseTo(-1 / len);
     expect(d[2]).toBeCloseTo(-2 / len);
+  });
+});
+
+describe('turnBetween', () => {
+  it('takes the short way round, also after turning past half a circle', () => {
+    const deg = Math.PI / 180;
+    expect(turnBetween(10 * deg, 30 * deg)).toBeCloseTo(20 * deg);
+    expect(turnBetween(170 * deg, -170 * deg)).toBeCloseTo(20 * deg);
+    expect(turnBetween(-170 * deg, 170 * deg)).toBeCloseTo(-20 * deg);
+    expect(turnBetween(725 * deg, 0)).toBeCloseTo(-5 * deg); // after two full turns
   });
 });
 

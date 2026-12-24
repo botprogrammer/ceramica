@@ -13,7 +13,7 @@ import { reducedMotion } from '../reducedMotion';
 import { exposeForTests } from '../testHooks';
 import { roomBounds, slide, type Footprint, type Point } from './collision';
 import { findPath, pointAlong, routeLength, straightUntilBlocked } from './path';
-import { anglesBetween, dragLook, ease, lookDirection, stepFrom, verticalFov, type Limits } from './view';
+import { anglesBetween, dragLook, ease, lookDirection, stepFrom, turnBetween, verticalFov, type Limits } from './view';
 
 const BODY = 0.3; // metres: how close the viewer may come to walls and furniture
 const TURN_SPEED = 1.0; // radians per second for ← →
@@ -23,6 +23,9 @@ const MOVE_KEYS = new Set(['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w
 // You can turn all the way round; looking up and down stays within reason.
 const LIMITS: Limits = { yaw: [-Infinity, Infinity], pitch: [-0.55, 0.3] };
 
+const IN_VIEW = 0.2; // radians: something this close to the middle of the view needs no turn
+const FACING_PITCH = -0.1; // looking almost level, to see a wall rather than the floor
+
 /** How the rest of the app steers the eye. */
 export type Steering = {
   /** A drag of (dx, dy) screen pixels: the room follows it. */
@@ -31,6 +34,8 @@ export type Steering = {
   move: (right: number, back: number) => void;
   /** Walk to a point on the floor, round the furniture. */
   walkTo: (p: Point) => void;
+  /** Turn towards the nearest of these spots, unless one is already well in view. */
+  face: (spots: Point[]) => void;
 };
 
 /** The marks on the floor that answer input (drawn by engine/Marks.tsx). */
@@ -110,7 +115,15 @@ export function CameraRig({ room, footprints, steer, marks }: Props) {
       walk.current = { from, route, length, time: 0, duration: Math.min(2.4, Math.max(0.7, 0.5 + length * 0.35)) };
       marks.walkTo = route[route.length - 1];
     };
-    steer.current = { look, move, walkTo };
+    const face = (spots: Point[]) => {
+      const g = goal.current;
+      const turns = spots.map((p) => turnBetween(g.yaw, anglesBetween([g.x, 0, g.z], [p.x, 0, p.z]).yaw));
+      const turn = turns.reduce((best, t) => (Math.abs(t) < Math.abs(best) ? t : best), Infinity);
+      if (!Number.isFinite(turn) || Math.abs(turn) < IN_VIEW) return;
+      g.yaw += turn;
+      g.pitch = Math.max(g.pitch, FACING_PITCH);
+    };
+    steer.current = { look, move, walkTo, face };
 
     const keyDown = (e: KeyboardEvent) => {
       if (isTyping(e.target) || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -129,6 +142,12 @@ export function CameraRig({ room, footprints, steer, marks }: Props) {
     exposeForTests({
       move,
       walkTo,
+      place: ({ x, z }, at) => {
+        stopWalking();
+        const { yaw, pitch } = anglesBetween([x, startView.eye[1], z], at);
+        goal.current = { x, z, yaw, pitch };
+        shown.current = { x, z, yaw, pitch };
+      },
       footprints: () => live.current.footprints,
       view: () => {
         const d = new THREE.Vector3();
@@ -144,7 +163,7 @@ export function CameraRig({ room, footprints, steer, marks }: Props) {
       window.removeEventListener('keyup', keyUp);
       window.removeEventListener('blur', blur);
     };
-  }, [camera, room, steer, marks]);
+  }, [camera, room, steer, marks, startView]);
 
   useFrame((_, dt) => {
     const k = keys.current;

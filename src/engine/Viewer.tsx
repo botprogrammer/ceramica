@@ -5,14 +5,15 @@ import { Canvas } from '@react-three/fiber';
 import { FrameRateGuard } from './FrameRateGuard';
 import { initialPixelRatio, initialQuality, type Quality } from './quality';
 import { Scene, type FrameListener } from './Scene';
+import { pinnedQuality } from '../testHooks';
 import type { Assets } from './loadAssets';
-import type { Finish, Laying, Room, Tile } from '../data/types';
+import type { Cover, Room, Surface } from '../data/types';
 
 type Props = {
   room: Room;
-  tile: Tile;
-  laying: Laying;
-  finish: Finish;
+  floor: Cover;
+  wall: Cover | null;
+  facing: Surface;
   assets: Assets;
   /** Stops drawing while something covers the whole room. */
   paused: boolean;
@@ -22,7 +23,7 @@ type Props = {
 };
 
 export function Viewer({ onContextLost, onReady, paused, ...scene }: Props) {
-  const [quality, setQuality] = useState<Quality>(initialQuality);
+  const [quality, setQuality] = useState<Quality>(() => pinnedQuality ?? initialQuality());
   const [pixelRatio, setPixelRatio] = useState(() => initialPixelRatio(innerWidth, innerHeight, devicePixelRatio));
   // The frame rate is judged only once the room is lit: the first frames after
   // loading build shaders and capture the bounce light, and are slow on every device.
@@ -47,7 +48,7 @@ export function Viewer({ onContextLost, onReady, paused, ...scene }: Props) {
       onCreated={({ gl }) => gl.domElement.addEventListener('webglcontextlost', onContextLost)}
     >
       <FrameRateGuard
-        active={lit}
+        active={lit && !pinnedQuality}
         onSlow={() => {
           setQuality('low');
           setPixelRatio((r) => Math.max(1, r * 0.75));

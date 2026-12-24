@@ -9,7 +9,8 @@ type Props = {
   tile: Tile;
   laying: Laying;
   onLaying: (part: Partial<Laying>) => void;
-  onCompare: () => void;
+  /** Opens the colour check, which looks at the floor; null when this is about the wall. */
+  onCompare: (() => void) | null;
   sizeNote: string | null;
 };
 
@@ -26,7 +27,7 @@ export function TileOptions({ tile, laying, onLaying, onCompare, sizeNote }: Pro
           <button key={t} aria-pressed={t === tab} className={t === tab ? 'on' : ''} onClick={() => setTab(t)}>{t}</button>
         ))}
       </div>
-      <button className="link" onClick={onCompare}>Compare colour</button>
+      {onCompare && <button className="link" onClick={onCompare}>Compare colour</button>}
       {tab === 'Size' && (tile.sizesMm.length > 1
         ? <SizeChoices sizes={tile.sizesMm} size={laying.size} onPick={(size) => onLaying({ size })} anySize={tile.anySize} />
         : <p className="choices">{sizeName(laying.size)}, the one size it is made in.</p>)}

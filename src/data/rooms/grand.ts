@@ -20,6 +20,10 @@ export const grand: Room = {
     { kind: 'window', wall: 'left', center: 1.4, width: 2.0, sill: 0.45, head: 2.95, transom: 2.5, panes: 3, curtains: true },
   ],
 
+  // The sofa wall. It has an opening, but it is the only long wall in view when the
+  // room opens; the walls without one are beside or behind the visitor.
+  tileWalls: ['back'],
+
   furniture: [
     // Back wall, right of the garden doors
     { id: 'sofa', model: 'sofa', at: [1.9, 0, -3.09] },

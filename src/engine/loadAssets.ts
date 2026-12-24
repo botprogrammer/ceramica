@@ -13,12 +13,12 @@ import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { ASSETS } from '../data/assetManifest';
 import { findModel } from '../data/furniture';
 import { finishes } from '../data/finishes';
-import type { Finish, Laying, Room, Tile } from '../data/types';
+import type { Cover, Room } from '../data/types';
 import { prepareModel } from './restyle';
 import type { ReliefMaps } from './tileMaterial';
 
 /** What the visitor wants to see. (How the tile is laid needs no download.) */
-export type Choice = { room: Room; tile: Tile; finish: Finish; laying: Laying };
+export type Choice = { room: Room; floor: Cover; wall: Cover | null };
 
 export type Progress = { loaded: number; total: number; stage: 'download' | 'prepare' };
 
@@ -120,14 +120,16 @@ const GARDEN_LIGHT = 'assets/garden.hdr';
  * Loads what `choice` needs. Pass what is already loaded (`have`) to download
  * only what is missing; the result contains everything, old and new.
  */
-export async function loadAssets({ room, tile, finish }: Choice, onProgress: (p: Progress) => void, have: Assets | null = null): Promise<Assets> {
+export async function loadAssets({ room, floor, wall }: Choice, onProgress: (p: Progress) => void, have: Assets | null = null): Promise<Assets> {
   const newModels = [...new Set(room.furniture.map((p) => p.model))].filter((id) => !have?.models.has(id)).map(findModel);
-  const newTile = !have?.atlases.has(tile.id);
-  const newRelief = finishes[finish].relief && !have?.reliefs.has(tile.id) ? tile.relief : undefined;
+  const covers = wall ? [floor, wall] : [floor];
+  const newTiles = [...new Set(covers.map((c) => c.tile))].filter((t) => !have?.atlases.has(t.id));
+  const newReliefs = [...new Set(covers.filter((c) => finishes[c.finish].relief).map((c) => c.tile))]
+    .flatMap((t) => (t.relief && !have?.reliefs.has(t.id) ? [{ tile: t, relief: t.relief }] : []));
 
   const urls = newModels.map((m) => m.file);
-  if (newTile) urls.push(tile.atlas.url, tile.swatchUrl);
-  if (newRelief) urls.push(newRelief.heightUrl, ...(newRelief.roughnessUrl ? [newRelief.roughnessUrl] : []));
+  for (const t of newTiles) urls.push(t.atlas.url, t.swatchUrl);
+  for (const { relief } of newReliefs) urls.push(relief.heightUrl, ...(relief.roughnessUrl ? [relief.roughnessUrl] : []));
   if (!have) urls.push(GARDEN_VIEW, GARDEN_LIGHT);
   const total = urls.reduce((n, url) => {
     const size = SIZES.get(url);
@@ -171,13 +173,12 @@ export async function loadAssets({ room, tile, finish }: Choice, onProgress: (p:
 
   const atlases = new Map(have?.atlases);
   const swatches = new Map(have?.swatches);
-  if (newTile) {
+  for (const tile of newTiles) {
     atlases.set(tile.id, await tilePicture(file(tile.atlas.url), 'colour', tile.name));
     swatches.set(tile.id, URL.createObjectURL(new Blob([file(tile.swatchUrl)], { type: 'image/webp' })));
   }
   const reliefs = new Map(have?.reliefs);
-  if (newRelief) {
-    const { heightUrl, roughnessUrl } = newRelief;
+  for (const { tile, relief: { heightUrl, roughnessUrl } } of newReliefs) {
     reliefs.set(tile.id, {
       heights: await tilePicture(file(heightUrl), 'grey', `${tile.name} heights`),
       roughness: roughnessUrl ? await tilePicture(file(roughnessUrl), 'grey', `${tile.name} roughness`) : null,

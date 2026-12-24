@@ -82,24 +82,36 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--green); outline
 /* Tile card, bottom */
 .card {
   position: fixed; left: 50%; bottom: calc(16px + var(--safe-b)); transform: translateX(-50%);
-  width: min(520px, calc(100vw - 24px)); /* room for three tile pictures, + Photo and the size on one line */
+  width: min(560px, calc(100vw - 24px)); /* room for three tile pictures, + Photo and the size on one line */
   background: var(--card); backdrop-filter: blur(14px) saturate(1.1); -webkit-backdrop-filter: blur(14px) saturate(1.1);
   border-radius: 18px; padding: 12px; box-shadow: 0 10px 40px rgba(40, 28, 15, 0.18);
   display: grid; gap: 10px;
   animation: rise 0.6s ease both;
 }
+/* Floor or wall: a switch on top of the card. */
+.surfaces {
+  position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+  display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(30, 22, 14, 0.42);
+}
+.surfaces button {
+  border: 0; background: transparent; color: #fff; font-size: 14px; font-weight: 560;
+  padding: 0 18px; min-height: 36px; border-radius: 999px; cursor: pointer; transition: background 0.25s, color 0.25s;
+}
+.surfaces button:hover { background: rgba(255, 255, 255, 0.14); }
+.surfaces button.on { background: #fbf8f2; color: var(--ink); }
 .tile-info { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; }
 /* One small picture per tile. The button is a full finger wide; the picture sits in its middle. */
 .swatches { display: flex; gap: 4px; }
 .swatches button { border: 0; padding: 0 3px; min-height: 44px; background: none; cursor: pointer; display: grid; place-items: center; }
-.swatches img { display: block; width: 52px; height: 26px; object-fit: cover; border-radius: 4px; box-shadow: 0 0 0 1px var(--line), 0 1px 3px rgba(0,0,0,.12); }
-.swatches button.on img { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--green); }
+.swatches img, .swatches i { display: block; width: 52px; height: 26px; object-fit: cover; border-radius: 4px; box-shadow: 0 0 0 1px var(--line), 0 1px 3px rgba(0,0,0,.12); }
+.swatches button.on img, .swatches button.on i { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--green); }
 .swatches .add-photo span {
   display: grid; place-items: center; height: 26px; padding: 0 7px; border: 1px dashed var(--muted); border-radius: 5px;
   font-size: 12px; font-weight: 560; color: var(--muted); white-space: nowrap;
 }
 .tile-name { font-weight: 620; font-size: 16px; line-height: 1.2; }
 .tile-meta { font-size: 13px; color: var(--muted); }
+.tile-name, .tile-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .link {
   background: none; border: 0; padding: 10px 6px; font-size: 13px; color: var(--green);
   text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 44px;
@@ -109,6 +121,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--green); outline
   display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: rgba(42, 37, 31, 0.07);
   border-radius: 12px; padding: 4px; gap: 4px;
 }
+p.seg { display: grid; place-items: center; margin: 0; min-height: 52px; font-size: 14px; color: var(--muted); }
 .seg button {
   border: 0; background: transparent; min-height: 44px; border-radius: 9px; font-weight: 560;
   font-size: 15px; cursor: pointer; color: var(--muted); transition: background 0.25s, color 0.25s, box-shadow 0.25s;
@@ -157,7 +170,7 @@ p.choices { color: var(--muted); padding-left: 10px; }
 .grouts span { padding-left: 4px; color: var(--muted); white-space: nowrap; }
 
 .hint {
-  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(150px + var(--safe-b));
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(204px + var(--safe-b));
   margin: 0; padding: 8px 14px; border-radius: 999px; font-size: 13px; color: #fff;
   background: rgba(30, 22, 14, 0.45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   white-space: nowrap; transition: opacity 0.6s; pointer-events: none;
@@ -242,6 +255,10 @@ p.choices { color: var(--muted); padding-left: 10px; }
   .rooms { top: calc(66px + var(--safe-t)); }
   .rooms button { font-size: 13px; min-height: 32px; padding: 0 13px; }
   .card { top: calc(110px + var(--safe-t)); bottom: auto; animation-name: fade-x; }
+  /* The room sizes on the left, floor or wall on the right, in one line above the card. */
+  .rooms { left: 12px; transform: none; }
+  .surfaces { left: auto; right: 0; transform: none; bottom: calc(100% + 6px); background: rgba(30, 22, 14, 0.32); }
+  .surfaces button { font-size: 13px; min-height: 32px; padding: 0 13px; }
   .switching { top: calc(218px + var(--safe-t)); }
   .compare { top: calc(218px + var(--safe-t)); }
   .hint { bottom: calc(24px + var(--safe-b)); }
@@ -262,19 +279,24 @@ p.choices { color: var(--muted); padding-left: 10px; }
   .switching { top: 54px; }
   .compare { top: 112px; max-height: calc(100vh - 122px); overflow-y: auto; }
   .hint { bottom: calc(14px + var(--safe-b)); }
+  .surfaces { left: auto; right: calc(100% + 8px); transform: none; bottom: auto; top: 6px; }
+  .surfaces button { font-size: 13px; min-height: 32px; padding: 0 12px; }
 }
 /* The compact tile card used on phones: the tiles, name and colour check, then the finishes. */
 @media (max-width: 600px) and (orientation: portrait), (max-height: 500px) and (orientation: landscape) {
   .card { gap: 4px; padding: 4px 6px 6px; border-radius: 14px; }
-  .tile-info { gap: 8px; }
-  .swatches button { min-height: 40px; }
-  .swatches img { width: 44px; height: 22px; }
+  .tile-info { gap: 8px; grid-template-columns: minmax(0, auto) minmax(64px, 1fr) auto; }
+  .swatches { overflow-x: auto; scrollbar-width: none; } /* more tiles than fit scroll sideways */
+  .swatches button { min-height: 40px; flex: none; padding: 0 4px; }
+  .swatches { gap: 2px; }
+  .swatches img, .swatches i { width: 44px; height: 22px; }
   .swatches .add-photo span { height: 22px; padding: 0 5px; font-size: 11px; }
   .tile-name { font-size: 14px; }
   .tile-meta { display: none; }
   .tile-info .link { min-height: 40px; padding: 0 6px; font-size: 12px; }
   .seg { padding: 3px; gap: 3px; border-radius: 10px; }
   .seg button { min-height: 36px; font-size: 14px; padding: 0 8px; }
+  p.seg { min-height: 42px; font-size: 13px; }
   .options { gap: 2px 6px; padding-top: 2px; }
   .options .link { min-height: 40px; padding: 0 6px; font-size: 12px; }
   .tabs button { min-height: 40px; font-size: 13px; }
@@ -292,7 +314,7 @@ p.choices { color: var(--muted); padding-left: 10px; }
 }
 /* Sideways, everything stays in one row. */
 @media (max-height: 500px) and (orientation: landscape) {
-  .card { width: 620px; grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
+  .card { width: min(640px, calc(100vw - 150px)); /* floor or wall sits on its left */ grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
   .options { grid-column: 1 / -1; grid-template-columns: auto 1fr auto; gap: 8px; }
   .choices { grid-column: 2; grid-row: 1; }
   .options .link { grid-column: 3; }

@@ -12,6 +12,11 @@
 // straight down, strong at grazing angles, as on a real polished tile. Blur
 // follows roughness through the mirror image's mipmaps; satin averages several
 // reads of them, so its reflections are soft shapes. Grout never shines.
+// Walls use one picture of the room taken all round from its middle instead
+// (RoomReflection), so a shiny wall doesn't mean drawing the room once more per frame.
+//
+// Any flat surface: a mesh is built in its own frame, x to the right, y up and z out
+// of the surface. The floor lies on its back, so its "down" is the room's +z.
 //
 // Relief (carving, textured): a grey picture of heights tilts the surface, so
 // light catches it. It is true to scale and fades out with distance, where it
@@ -36,7 +41,7 @@ uint tileHash(ivec2 c) {
 }`;
 
 /**
- * Which tile covers a spot (metres from the corner the layout starts at), and
+ * Which tile covers a spot (metres right and down from the corner the layout starts at), and
  * where in it. GLSL twin of tileAt() in tiles/layout.ts, checked by an e2e test.
  */
 export const TILE_AT_GLSL = /* glsl */ `
@@ -50,7 +55,7 @@ vec2 tileAt(vec2 p, vec2 size, float offset, out vec2 local) {
 }`;
 
 /**
- * Reading the pictures of a tile. `Laid` is how one tile lies on the floor.
+ * Reading the pictures of a tile. `Laid` is how one tile lies on the surface.
  * atlasUv is the GLSL twin of atlasUv() in tiles/layout.ts; both functions here
  * are checked by an e2e test.
  */
@@ -68,8 +73,8 @@ vec2 atlasUv(vec2 uvT, Laid t) {
   return vec2((fc + fuv.x) / t.grid.x, 1.0 - (fr + 1.0 - fuv.y) / t.grid.y);
 }
 
-// How steeply the surface rises along the room's x and z (rise over run).
-// It compares heights at spots side by side on the floor, not in the picture,
+// How steeply the surface rises to the right and down (rise over run).
+// It compares heights at spots side by side on the surface, not in the picture,
 // so on a tile laid turned 180° the slopes turn too and light still comes from
 // the right side. gx, gy: how fast the picture passes by per screen pixel.
 vec2 reliefSlope(sampler2D heights, vec2 uvT, Laid t, float apart, vec2 gx, vec2 gy) {
@@ -81,7 +86,7 @@ vec2 reliefSlope(sampler2D heights, vec2 uvT, Laid t, float apart, vec2 gx, vec2
   return vec2(x1 - x0, z1 - z0) / apart;
 }`;
 
-const NEAR = 0.002, FAR = 0.008; // metres of floor per screen pixel: full relief up to NEAR, none from FAR
+const NEAR = 0.002, FAR = 0.008; // metres of surface per screen pixel: full relief up to NEAR, none from FAR
 
 /** Part of a tile per screen pixel: single joints up to TINY_FROM, only their average from TINY_TO. A 600 mm tile gets there only at the far end of the largest room. */
 const TINY_FROM = 0.12, TINY_TO = 0.3;
@@ -113,11 +118,16 @@ export type TileUniforms = {
   uReflMatrix: { value: THREE.Matrix4 };
   uReflOn: { value: number };
   uReflLod: { value: number };
+  // The picture of the room, for walls
+  uRoom: { value: THREE.CubeTexture | null };
+  uRoomFrom: { value: THREE.Vector3 };
+  uRoomMin: { value: THREE.Vector3 };
+  uRoomMax: { value: THREE.Vector3 };
 };
 
 export type ReliefMaps = { heights: THREE.Texture; roughness: THREE.Texture | null };
 
-/** Puts a tile on the floor: its picture, size, joints and layout. */
+/** Puts a tile on a surface: its picture, size, joints and layout. */
 export function layTile(u: TileUniforms, tile: Tile, grid: TileGrid, grout: Grout, atlas: THREE.Texture) {
   u.uAtlas.value = atlas;
   u.uFaces.value = tile.atlas.faces;
@@ -152,8 +162,8 @@ export function applyFinish(u: TileUniforms, look: LookNow) {
   u.uRelief.value = look.relief;
 }
 
-export function createTileMaterial() {
-  const uniforms: TileUniforms = {
+export function newTileUniforms(): TileUniforms {
+  return {
     uAtlas: { value: null },
     uFaces: { value: 1 },
     uGrid: { value: new THREE.Vector2(1, 1) },
@@ -177,25 +187,99 @@ export function createTileMaterial() {
     uReflMatrix: { value: new THREE.Matrix4() },
     uReflOn: { value: 0 },
     uReflLod: { value: 6 },
+    uRoom: { value: null },
+    uRoomFrom: { value: new THREE.Vector3() },
+    uRoomMin: { value: new THREE.Vector3() },
+    uRoomMax: { value: new THREE.Vector3() },
   };
+}
 
+/**
+ * What a shiny tile mirrors, one way for each kind of surface: `mirrored` gives the
+ * light from the room for a surface tilted by `slope` (normal `n`), blurred to `lod`,
+ * and blurred softly on top of that for satin (`soft`).
+ */
+const MIRRORS = {
+  /** The floor: its own mirror image, drawn every frame. Satin's reads lie side by side, taller than wide. */
+  plane: /* glsl */ `
+    uniform sampler2D uRefl;
+    uniform mat4 uReflMatrix;
+    vec3 mirrored(vec2 slope, vec3 n, vec3 toEye, float lod, float soft) {
+      vec4 rc = uReflMatrix * vec4(vWPos, 1.0);
+      vec2 ruv = rc.xy / rc.w + slope * 0.6;
+      if (soft <= 0.0) return textureLod(uRefl, ruv, lod).rgb;
+      // Eight reads, as real half-polished floors stretch reflections towards you.
+      // One read of a small mip level would look blocky.
+      vec3 refl = vec3(0.0);
+      vec2 spread = soft * exp2(lod) / vec2(textureSize(uRefl, 0));
+      for (int i = 0; i < 8; i++) refl += textureLod(uRefl, ruv + spread * vec2(float(i & 1) - 0.5, float(i >> 1) - 1.5), lod).rgb / 8.0;
+      return refl;
+    }`,
+  /**
+   * Walls: the picture of the room. It was taken from the middle, so the line of
+   * sight is followed to where it meets the room's opposite side, and the picture is
+   * read in the direction of that spot. Things standing free in the room are a little
+   * out of place; windows, walls and floor are where they should be.
+   */
+  room: /* glsl */ `
+    uniform samplerCube uRoom;
+    uniform vec3 uRoomFrom;
+    uniform vec3 uRoomMin;
+    uniform vec3 uRoomMax;
+    vec3 roomAlong(vec3 r, float lod) {
+      vec3 far = (mix(uRoomMin, uRoomMax, step(0.0, r)) - vWPos) / (r + (step(0.0, r) * 2.0 - 1.0) * 1e-5);
+      return textureLod(uRoom, vWPos + r * max(min(far.x, min(far.y, far.z)), 0.0) - uRoomFrom, lod).rgb;
+    }
+    vec3 mirrored(vec2 slope, vec3 n, vec3 toEye, float lod, float soft) {
+      vec3 r = reflect(-toEye, n);
+      if (soft <= 0.0) return roomAlong(r, lod);
+      vec3 refl = vec3(0.0);
+      float spread = soft * exp2(lod) * 2.0 / float(textureSize(uRoom, 0).x);
+      for (int i = 0; i < 8; i++) refl += roomAlong(normalize(r + spread * ((float(i & 1) - 0.5) * vAlong + (float(i >> 1) - 1.5) * vDown)), lod) / 8.0;
+      return refl;
+    }`,
+};
+
+/** The material of one surface. Surfaces with the same tile can share uniforms: see TiledWalls.tsx. */
+export function tileMaterial(uniforms: TileUniforms, mirror: keyof typeof MIRRORS) {
   // Polished porcelain is a glass glaze over the body: index of refraction about
   // 1.5–1.6 (4–5 % reflection head-on). We use 1.6 for every finish.
   const material = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 1, metalness: 0, ior: 1.6, specularIntensity: 1 });
   material.name = 'tile';
-  material.customProgramCacheKey = () => 'tile-v5';
+  material.userData.uniforms = uniforms; // so a picture of the room can be taken without reflections in it
+  material.customProgramCacheKey = () => `tile-v6-${mirror}`;
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
 
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      .replace(
+        '#include <common>',
+        /* glsl */ `#include <common>
+        varying vec3 vWPos;
+        varying vec2 vSpot;
+        flat out vec3 vAlong;
+        flat out vec3 vDown;
+        flat out vec3 vOut;`,
+      )
+      .replace(
+        '#include <project_vertex>',
+        /* glsl */ `#include <project_vertex>
+        vWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
+        vSpot = vec2(transformed.x, -transformed.y);
+        vAlong = modelMatrix[0].xyz;
+        vDown = -modelMatrix[1].xyz;
+        vOut = modelMatrix[2].xyz;`,
+      );
 
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
         /* glsl */ `#include <common>
         varying vec3 vWPos;
+        varying vec2 vSpot;    // metres right and down in the surface's own frame
+        flat in vec3 vAlong;   // that frame in the room: right, down, and out of the surface
+        flat in vec3 vDown;
+        flat in vec3 vOut;
         uniform sampler2D uAtlas;
         uniform float uFaces;
         uniform vec2 uGrid;
@@ -215,13 +299,11 @@ export function createTileMaterial() {
         uniform sampler2D uRoughMap;
         uniform float uRoughMapOn;
         uniform int uShadowReads;
-        uniform sampler2D uRefl;
-        uniform mat4 uReflMatrix;
         uniform float uReflOn;
         uniform float uReflLod;
         float tGrout;  // 1 in the joint, 0 on the tile face
-        vec2 tSlope;   // tiny surface slope (edge bevel + lippage), world xz
-        vec2 tRelief;  // slope of the raised surface (carving, textured), world xz
+        vec2 tSlope;   // tiny surface slope (edge bevel + lippage), to the right and down
+        vec2 tRelief;  // slope of the raised surface (carving, textured), the same way
         float tHigh;   // its height here, 0..1
         float tNear;   // 1 close by, 0 where the relief is too small to draw
         vec2 tUvT, tGx, tGy;
@@ -234,10 +316,12 @@ export function createTileMaterial() {
         ${TILE_AT_GLSL}
         ${TILE_RELIEF_GLSL}
         Laid tLaid;
+        ${MIRRORS[mirror]}
 
         // How much window light reaches a spot of rough stone: looks a few steps
         // towards the light for something higher in the way.
-        float windowLight(vec3 toLight) {
+        float windowLight(vec3 light) {
+          vec3 toLight = vec3(dot(light, vAlong), dot(light, vOut), dot(light, vDown));
           if (uShadowReads == 0 || uRelief * tNear < 0.01 || toLight.y < 0.05) return 1.0;
           float h = uHeight * uRelief;
           float rise = 1.0 - tHigh;                        // nothing stands higher than the top of the relief
@@ -254,7 +338,7 @@ export function createTileMaterial() {
       .replace(
         '#include <map_fragment>',
         /* glsl */ `
-        vec2 tp = vWPos.xz - uOrigin;
+        vec2 tp = vSpot - uOrigin;
         vec2 local;
         vec2 cell = tileAt(tp, uTile, uOffset, local);
 
@@ -266,7 +350,7 @@ export function createTileMaterial() {
         vec2 uvT = local / uTile;
         tLaid = Laid(faceI, turned, uGrid, uTile);
         // Gradients from the continuous position, so mipmaps have no seams at tile edges.
-        vec2 px = dFdx(tp), py = dFdy(tp); // metres of floor per screen pixel
+        vec2 px = dFdx(tp), py = dFdy(tp); // metres of surface per screen pixel
         vec2 dx = px / uTile, dy = py / uTile;
         vec2 gx = vec2(dx.y, dx.x) / uGrid, gy = vec2(dy.y, dy.x) / uGrid;
         vec4 tileTex = textureGrad(uAtlas, atlasUv(uvT, tLaid), gx, gy);
@@ -327,7 +411,7 @@ export function createTileMaterial() {
         /* glsl */ `#include <normal_fragment_begin>
         {
           vec2 slope = tSlope + tRelief;
-          vec3 nW = normalize(vec3(-slope.x, 1.0, -slope.y));
+          vec3 nW = normalize(vOut - slope.x * vAlong - slope.y * vDown);
           normal = normalize((viewMatrix * vec4(nW, 0.0)).xyz);
         }`,
       )
@@ -345,19 +429,9 @@ export function createTileMaterial() {
         /* glsl */ `#include <lights_fragment_maps>
         #if defined( RE_IndirectSpecular )
         {
-          vec4 rc = uReflMatrix * vec4(vWPos, 1.0);
-          vec2 ruv = rc.xy / rc.w + (tSlope + tRelief) * 0.6;
           // Polished glaze: nearly sharp. Rougher surfaces sample blurrier mip levels.
           float lod = clamp((material.roughness - 0.04) * 14.0, 0.0, uReflLod);
-          vec3 refl = vec3(0.0);
-          if (uSoft > 0.0) {
-            // Satin: eight reads side by side, taller than wide, as real half-polished floors
-            // stretch reflections towards you. One read of a small mip level would look blocky.
-            vec2 spread = uSoft * exp2(lod) / vec2(textureSize(uRefl, 0));
-            for (int i = 0; i < 8; i++) refl += textureLod(uRefl, ruv + spread * vec2(float(i & 1) - 0.5, float(i >> 1) - 1.5), lod).rgb / 8.0;
-          } else {
-            refl = textureLod(uRefl, ruv, lod).rgb;
-          }
+          vec3 refl = mirrored(tSlope + tRelief, inverseTransformDirection(normal, viewMatrix), inverseTransformDirection(geometryViewDir, viewMatrix), lod, uSoft);
           // Too rough to mirror anything: back to the room's soft light.
           float w = uReflOn * (1.0 - tGrout) * (1.0 - smoothstep(mix(0.12, 0.4, uSoft), mix(0.4, 0.6, uSoft), material.roughness));
           radiance = mix(radiance, refl, w);
@@ -365,5 +439,5 @@ export function createTileMaterial() {
         #endif`,
       );
   };
-  return { material, uniforms };
+  return material;
 }

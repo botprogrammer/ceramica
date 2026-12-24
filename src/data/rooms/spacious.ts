@@ -19,6 +19,10 @@ export const spacious: Room = {
     { kind: 'door', wall: 'left', center: 0.95, width: 1.7, sill: 0, head: 2.6, transom: 2.25, panes: 2, curtains: true },
   ],
 
+  // The sofa wall. It has an opening, but it is the only long wall in view when the
+  // room opens; the walls without one are beside or behind the visitor.
+  tileWalls: ['back'],
+
   furniture: [
     // Back wall, right of the window
     { id: 'sofa', model: 'sofa', at: [1.7, 0, -2.34] },

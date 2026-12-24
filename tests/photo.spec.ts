@@ -117,6 +117,24 @@ test('a photo becomes a tile on the floor, and never leaves the device', async (
   expect(kept).toEqual([0, 0, 0]);
 });
 
+test('a photo laid on the floor can go on the wall too, in its own size', async ({ page }) => {
+  const watch = await openRoom(page);
+  await openEditor(page);
+  await choose(page, file(await photo()));
+  await dragCorners(page);
+  await layTile(page);
+  await page.getByRole('group', { name: 'What to tile' }).getByRole('button', { name: 'Wall' }).click();
+  await page.getByRole('button', { name: 'Your photo' }).click();
+  await page.waitForSelector('html[data-wall^="photo-wall-"][data-wall$="glossy 1200x600 straight warm-grey"]', { state: 'attached' });
+  await openOptions(page);
+  await page.getByRole('button', { name: 'Size', exact: true }).click();
+  await page.getByRole('button', { name: '300 × 600 mm (1 × 2 ft)' }).click();
+  await page.waitForSelector('html[data-wall^="photo-wall-"][data-wall$="glossy 600x300 straight warm-grey"]', { state: 'attached' });
+  await expect(page.locator('html[data-tile^="photo-floor-"][data-size="1200x600"]')).toHaveCount(1); // the floor didn't change
+  await expect(page.getByRole('button', { name: 'Your photo' })).toHaveCount(1); // one photo, one picture on the card
+  expect(watch.errors).toEqual([]);
+});
+
 test('another size can be typed, for the photo and later in Options', async ({ page, viewport }) => {
   const watch = await openRoom(page);
   await openEditor(page);

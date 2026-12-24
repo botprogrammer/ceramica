@@ -1,10 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { checkOpenings, roomToWall, skirtingRuns, wallFrame, wallPieces, wallToRoom } from './walls';
+import { checkOpenings, roomToWall, skirtingRuns, wallFrame, wallPieces, wallToFace, wallToRoom } from './walls';
 import { cosy as livingRoom } from '../data/rooms/cosy';
+import { spacious } from '../data/rooms/spacious';
 import type { Opening } from '../data/types';
 
 const window1: Opening = { kind: 'window', wall: 'back', center: -1.15, width: 1.8, sill: 0.42, head: 2.62, panes: 3, curtains: true };
 const door: Opening = { kind: 'door', wall: 'back', center: 1.5, width: 0.9, sill: 0, head: 2.4, panes: 1, curtains: false };
+
+describe('wallToFace', () => {
+  it('is the middle of a wall without openings', () => {
+    expect(wallToFace(livingRoom, 'left').x).toBeCloseTo(-2.7);
+    expect(wallToFace(livingRoom, 'left').z).toBeCloseTo(0);
+  });
+  it('is the widest clear part of a wall with a window, not the window', () => {
+    // Spacious: the window ends at x = -0.05, the wall at 3.75.
+    expect(wallToFace(spacious, 'back').x).toBeCloseTo(1.85);
+    expect(wallToFace(spacious, 'back').z).toBeCloseTo(-3);
+  });
+});
 
 describe('wallFrame', () => {
   it('puts each wall on the room edge, facing in', () => {

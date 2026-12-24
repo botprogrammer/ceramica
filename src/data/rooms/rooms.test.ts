@@ -54,6 +54,11 @@ describe('rooms', () => {
         }
       });
 
+      it('has at least one wall to tile, each listed once', () => {
+        expect(room.tileWalls.length).toBeGreaterThan(0);
+        expect(new Set(room.tileWalls).size).toBe(room.tileWalls.length);
+      });
+
       it('has downlights on the ceiling inside the room', () => {
         for (const [x, z] of room.downlights) expect(inside(room, [x, 0, z], 0.2)).toBe(true);
       });

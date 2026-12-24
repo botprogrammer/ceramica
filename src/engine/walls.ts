@@ -63,6 +63,14 @@ export function wallPieces(a0: number, a1: number, height: number, openings: Ope
   return pieces;
 }
 
+/** The spot to look at to see a wall's tiles best: the middle of its widest piece without an opening. */
+export function wallToFace(room: Room, wall: Wall): { x: number; z: number } {
+  const f = wallFrame(room, wall);
+  const full = wallPieces(-f.length / 2, f.length / 2, room.height, room.openings.filter((o) => o.wall === wall)).filter((p) => p.y0 === 0 && p.y1 === room.height);
+  const widest = full.reduce((a, b) => (b.a1 - b.a0 > a.a1 - a.a0 ? b : a), { a0: 0, a1: 0, y0: 0, y1: 0 });
+  return wallToRoom(f, (widest.a0 + widest.a1) / 2, 0);
+}
+
 /** Stretches of floor line along a wall that get skirting (everywhere except across doors). */
 export function skirtingRuns(length: number, openings: Opening[]): [number, number][] {
   const doors = openings.filter((o) => o.sill < 0.1).map((o) => [o.center - o.width / 2, o.center + o.width / 2]).sort((p, q) => p[0] - q[0]);

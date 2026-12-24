@@ -1,8 +1,8 @@
 // Turns the visitor's photo into an ordinary tile: straightened and cut for a
-// size, as a texture for the floor and small pictures for the buttons.
+// size, as a texture for the floor or the wall and small pictures for the buttons.
 import * as THREE from 'three';
 import { commonSizes } from '../data/tileOptions';
-import type { Size, Tile } from '../data/types';
+import type { Size, Surface, Tile } from '../data/types';
 import { cutFor, pictureSize, straighten, type Corners } from '../tiles/straighten';
 import type { Assets } from './loadAssets';
 
@@ -14,8 +14,8 @@ export const isPhoto = (tile: Tile) => tile.id.startsWith(PHOTO_ID);
 
 let made = 0;
 
-/** Cuts the photo for `size`. Returns the tile, and the assets with its pictures in them; an earlier photo's are dropped. */
-export function photoTile(photo: TilePhoto, size: Size, assets: Assets): { tile: Tile; assets: Assets; trimmed: boolean } {
+/** Cuts the photo for `size`. Returns the tile, and the assets with its pictures in them; an earlier cut for the same surface is dropped. */
+export function photoTile(photo: TilePhoto, size: Size, surface: Surface, assets: Assets): { tile: Tile; assets: Assets; trimmed: boolean } {
   const { canvas, corners } = photo;
   const cut = cutFor(corners, canvas, size);
   const { width, height } = pictureSize(cut, size);
@@ -30,7 +30,8 @@ export function photoTile(photo: TilePhoto, size: Size, assets: Assets): { tile:
   texture.anisotropy = 8;
   texture.minFilter = THREE.LinearMipmapLinearFilter;
 
-  const id = `${PHOTO_ID}${++made}`; // a new cut is a new tile
+  const mine = `${PHOTO_ID}${surface}-`;
+  const id = `${mine}${++made}`; // a new cut is a new tile
   const swatchUrl = smaller(picture, 512, false);
   const tile: Tile = {
     id,
@@ -45,7 +46,7 @@ export function photoTile(photo: TilePhoto, size: Size, assets: Assets): { tile:
     thumbUrl: smaller(picture, 192, true),
     note: '',
   };
-  const others = <T,>(m: Map<string, T>) => [...m].filter(([key]) => !key.startsWith(PHOTO_ID));
+  const others = <T,>(m: Map<string, T>) => [...m].filter(([key]) => !key.startsWith(mine));
   return {
     tile,
     trimmed: cut.trimmed,
