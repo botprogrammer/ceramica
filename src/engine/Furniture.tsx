@@ -1,20 +1,22 @@
-// Places the room's furniture, as listed in its data file. Each placement is a
-// light copy (clone) of a loaded model: copies share geometry and materials, so
-// two armchairs cost little more than one.
-import { useEffect, useMemo } from 'react';
+// Places the room's furniture, as listed in its data file, and keeps each
+// piece where the visitor has arranged it (controls/arrangement.ts), gliding
+// there as it moves or turns.
+//  - Each placement is a light copy (clone) of a loaded model: copies share
+//    geometry and materials, so two armchairs cost little more than one.
+//  - Things standing on a piece (a vase on a table) become part of it, so they move with it.
+//  - Shadows: the sun's shadow map is drawn again only while something moves.
+//    Reflections in the floor and the soft shading where things meet are drawn
+//    every frame anyway, so they follow by themselves.
+import { useEffect, useMemo, type Ref } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { Placement } from '../data/types';
-import type { Footprint } from '../controls/collision';
+import { standsOnFloor, type Arrangement, type Shape } from '../controls/arrangement';
+import { ease } from '../controls/view';
+import { reducedMotion } from '../reducedMotion';
+import { exposeForTests } from '../testHooks';
 
-/** What the rest of the scene needs to know about the furniture. */
-export type FurnitureLayout = {
-  /** Plan-view rectangles of pieces standing on the floor, for walking. */
-  footprints: Footprint[];
-  /** World boxes of every piece, for line-of-sight tests. */
-  boxes: THREE.Box3[];
-};
-
-const ON_FLOOR = 0.05; // a piece whose base is this low stands on the floor
+const GLIDE = 16; // how quickly a piece catches up with the finger or a button press
 
 function place(p: Placement, models: Map<string, THREE.Object3D>) {
   const source = models.get(p.model);
@@ -28,47 +30,107 @@ function place(p: Placement, models: Map<string, THREE.Object3D>) {
   return object;
 }
 
-/** The piece's rectangle seen from above, measured in its own (unturned) frame. */
-function footprintOf(p: Placement, object: THREE.Object3D): Footprint {
+/**
+ * Copies of every placement; things that stand on another piece become its
+ * children. Floor pieces start where the visitor left them (when they come
+ * back to a room), without gliding there.
+ */
+function build(placements: Placement[], models: Map<string, THREE.Object3D>, arrangement: Arrangement) {
+  const byId = new Map(placements.map((p) => [p.id, place(p, models)]));
+  const roots: THREE.Object3D[] = [];
+  const moving: { id: string; object: THREE.Object3D }[] = [];
+  for (const p of placements) {
+    const object = byId.get(p.id)!; // every placement was just built
+    const base = p.on ? byId.get(p.on) : undefined;
+    if (base) base.attach(object); // keeps where it is in the room, now relative to the piece below
+    else roots.push(object);
+  }
+  for (const p of placements.filter(standsOnFloor)) {
+    const object = byId.get(p.id)!;
+    const pose = arrangement.pose(p.id);
+    if (pose) {
+      object.position.set(pose.x, 0, pose.z);
+      object.rotation.y = pose.turn;
+    }
+    moving.push({ id: p.id, object });
+  }
+  return { roots, byId, moving };
+}
+
+/** A piece's size in its own frame, with everything standing on it. */
+function measure(object: THREE.Object3D): Shape {
   const unturned = object.clone();
-  unturned.rotation.y = 0;
   unturned.position.set(0, 0, 0);
+  unturned.rotation.set(0, 0, 0);
   unturned.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(unturned);
-  const turn = object.rotation.y;
-  // The box centre may be off the model's origin; turn that offset into place.
-  const cx = (box.min.x + box.max.x) / 2, cz = (box.min.z + box.max.z) / 2;
-  const c = Math.cos(turn), s = Math.sin(turn);
   return {
-    x: p.at[0] + c * cx + s * cz,
-    z: p.at[2] - s * cx + c * cz,
+    cx: (box.min.x + box.max.x) / 2,
+    cz: (box.min.z + box.max.z) / 2,
     halfW: (box.max.x - box.min.x) / 2,
     halfD: (box.max.z - box.min.z) / 2,
-    turn,
+    height: box.max.y,
   };
 }
 
 type Props = {
   placements: Placement[];
   models: Map<string, THREE.Object3D>;
-  onLayout: (layout: FurnitureLayout) => void;
+  arrangement: Arrangement;
+  ref?: Ref<THREE.Group>;
 };
 
-export function Furniture({ placements, models, onLayout }: Props) {
-  const items = useMemo(() => placements.map((p) => ({ p, object: place(p, models) })), [placements, models]);
+export function Furniture({ placements, models, arrangement, ref }: Props) {
+  const gl = useThree((s) => s.gl);
+  const { roots, byId, moving } = useMemo(() => build(placements, models, arrangement), [placements, models, arrangement]);
 
   useEffect(() => {
-    onLayout({
-      footprints: items.filter(({ p }) => p.at[1] < ON_FLOOR && !p.on).map(({ p, object }) => footprintOf(p, object)),
-      boxes: items.map(({ object }) => new THREE.Box3().setFromObject(object)),
+    arrangement.setShapes(new Map(moving.map(({ id, object }) => [id, measure(object)])));
+    gl.shadowMap.needsUpdate = true;
+  }, [moving, arrangement, gl]);
+
+  // Before the floor's mirror image is drawn (priority -1), so both show the same.
+  useFrame((_, dt) => {
+    const rate = reducedMotion() ? Infinity : GLIDE;
+    let still = true;
+    for (const { id, object } of moving) {
+      const goal = arrangement.pose(id);
+      if (!goal) continue;
+      const o = object.position, r = object.rotation;
+      if (Math.abs(o.x - goal.x) + Math.abs(o.z - goal.z) + Math.abs(r.y - goal.turn) < 1e-4) {
+        if (o.x !== goal.x || o.z !== goal.z || r.y !== goal.turn) { o.x = goal.x; o.z = goal.z; r.y = goal.turn; still = false; }
+        continue;
+      }
+      o.x = ease(o.x, goal.x, dt, rate);
+      o.z = ease(o.z, goal.z, dt, rate);
+      r.y = ease(r.y, goal.turn, dt, rate);
+      still = false;
+    }
+    if (!still) {
+      gl.shadowMap.needsUpdate = true;
+      shadowUpdates++;
+    }
+  }, -3);
+
+  useEffect(() => {
+    exposeForTests({
+      shadowUpdates: () => shadowUpdates,
+      worldOf: (id: string) => {
+        const o = byId.get(id);
+        if (!o) return null;
+        const v = o.getWorldPosition(new THREE.Vector3());
+        return { x: v.x, y: v.y, z: v.z };
+      },
     });
-  }, [items, onLayout]);
+  }, [byId]);
 
   // Clones share the loaded model's geometry and materials, which stay loaded
   // for the whole visit; nothing here needs freeing.
   return (
-    <group>
-      {items.map(({ p, object }) => <primitive key={p.id} object={object} />)}
+    <group ref={ref}>
+      {roots.map((object) => <primitive key={object.name} object={object} />)}
     </group>
   );
 }
+
+let shadowUpdates = 0; // for tests: how often moving furniture redrew the shadow map

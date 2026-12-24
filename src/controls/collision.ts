@@ -79,6 +79,14 @@ export function slide(from: Point, to: Point, r: number, walls: Bounds, boxes: F
 
 /** True if a circle of radius r at p touches no wall and no footprint. */
 export function isFree(p: Point, r: number, walls: Bounds, boxes: Footprint[]): boolean {
-  const q = pushOut(p, r, walls, boxes);
-  return Math.hypot(q.x - p.x, q.z - p.z) < 1e-6;
+  if (p.x < walls.x0 + r - 1e-9 || p.x > walls.x1 - r + 1e-9 || p.z < walls.z0 + r - 1e-9 || p.z > walls.z1 - r + 1e-9) return false;
+  for (const b of boxes) {
+    const c = Math.cos(b.turn), s = Math.sin(b.turn);
+    const dx = p.x - b.x, dz = p.z - b.z;
+    // Distance from p to the nearest point of the box, in the box's own frame.
+    const lx = Math.abs(c * dx - s * dz) - b.halfW;
+    const lz = Math.abs(s * dx + c * dz) - b.halfD;
+    if (Math.hypot(Math.max(lx, 0), Math.max(lz, 0)) < r - 1e-9) return false;
+  }
+  return true;
 }

@@ -8,10 +8,6 @@ import { defaultRoom, findRoom, rooms } from './index';
 
 const inside = (room: Room, [x, , z]: Vec3, margin = 0) =>
   Math.abs(x) <= room.width / 2 - margin && Math.abs(z) <= room.depth / 2 - margin;
-const inArea = (room: Room, [x, , z]: Vec3) => {
-  const { area } = room.camera;
-  return x >= area.x[0] && x <= area.x[1] && z >= area.z[0] && z <= area.z[1];
-};
 
 describe('rooms', () => {
   it('come in three sizes, smallest first, and open on Spacious', () => {
@@ -49,9 +45,9 @@ describe('rooms', () => {
         }
       });
 
-      it('starts both cameras inside the room, where you may stand, looking into the room', () => {
+      it('starts both cameras inside the room, clear of the walls, looking into the room', () => {
+        // (Clear of the furniture too: the browser tests check that, as it needs the models' sizes.)
         for (const view of [room.camera, room.camera.portrait]) {
-          expect(inArea(room, view.eye)).toBe(true);
           expect(inside(room, view.eye, 0.3)).toBe(true);
           expect(view.eye[1]).toBeLessThan(room.height);
           expect(view.lookAt[1]).toBeLessThan(view.eye[1]); // looking a little down, at the floor

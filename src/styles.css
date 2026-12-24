@@ -115,6 +115,45 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--green); outline
 }
 .hint.hide { opacity: 0; }
 
+/* Furniture: the selected piece's buttons and "Reset room", above the tile card */
+.furniture {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(158px + var(--safe-b));
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px;
+  width: max-content; max-width: calc(100vw - 24px); padding: 6px; border-radius: 22px;
+  background: var(--card); backdrop-filter: blur(14px) saturate(1.1); -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  box-shadow: 0 10px 40px rgba(40, 28, 15, 0.18); animation: rise 0.3s ease both;
+}
+.piece { display: flex; align-items: center; }
+.piece-name { display: grid; text-align: center; line-height: 1.2; min-width: 104px; padding: 0 4px; }
+.piece-name strong { font-size: 15px; font-weight: 620; }
+.piece-name span { font-size: 12px; color: var(--muted); }
+.step {
+  border: 0; background: transparent; width: 30px; min-height: 44px; font-size: 24px; line-height: 1;
+  color: var(--muted); cursor: pointer; border-radius: 10px;
+}
+.step:hover { color: var(--ink); }
+.ink {
+  border: 0; min-height: 44px; padding: 0 16px; border-radius: 999px; cursor: pointer;
+  background: rgba(42, 37, 31, 0.07); font-size: 14px; font-weight: 560; transition: background 0.2s;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none;
+}
+.ink:hover { background: rgba(42, 37, 31, 0.13); }
+.ink:disabled { opacity: 0.4; cursor: default; background: rgba(42, 37, 31, 0.07); }
+.round-ink { width: 44px; padding: 0; display: grid; place-items: center; }
+.round-ink svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.done { background: var(--green); color: #fff; }
+.done:hover { background: #163a2c; }
+.reset-room { background: transparent; color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
+.reset-room:hover { background: rgba(29, 69, 53, 0.08); }
+.step:focus-visible, .ink:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+/* Shown only when the keyboard reaches it (Tab), for people who can't tap the furniture */
+.skip {
+  position: fixed; left: 50%; transform: translate(-50%, -200%); top: calc(16px + var(--safe-t)); z-index: 6;
+  border: 0; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--card); color: var(--ink);
+  font-weight: 600; cursor: pointer; box-shadow: 0 6px 24px rgba(40, 28, 15, 0.2);
+}
+.skip:focus { transform: translate(-50%, 0); }
+
 /* Colour check */
 .compare {
   position: fixed; right: 16px; top: calc(64px + var(--safe-t)); width: min(340px, calc(100vw - 24px));
@@ -196,6 +235,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--green); outline
   .switching { top: calc(176px + var(--safe-t)); }
   .compare { top: calc(176px + var(--safe-t)); }
   .hint { bottom: calc(24px + var(--safe-b)); }
+  .furniture { bottom: calc(18px + var(--safe-b)); }
+  .step { display: none; } /* picking pieces one by one is for keyboards; on a phone you tap them */
 }
 /* Phones, sideways: a wide view with one slim row of controls along the top. */
 @media (max-height: 500px) and (orientation: landscape) {
@@ -213,6 +254,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--green); outline
   .switching { top: 54px; }
   .compare { top: 112px; max-height: calc(100vh - 122px); overflow-y: auto; }
   .hint { bottom: calc(14px + var(--safe-b)); }
+  .furniture { bottom: calc(10px + var(--safe-b)); }
 }
 /* The compact tile card used on phones: one row, the swatch, name, finish and colour check. */
 @media (max-width: 600px) and (orientation: portrait), (max-height: 500px) and (orientation: landscape) {

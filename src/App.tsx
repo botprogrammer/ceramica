@@ -8,12 +8,13 @@ import type { Finish, Room } from './data/types';
 import { loadAssets, type Assets, type Progress } from './engine/loadAssets';
 import { Viewer } from './engine/Viewer';
 import { pickFloorSpot } from './engine/floorSpot';
-import type { FurnitureLayout } from './engine/Furniture';
+import { Arrangement } from './controls/arrangement';
 import { Loader } from './ui/Loader';
 import { TileCard } from './ui/TileCard';
 import { RoomPicker } from './ui/RoomPicker';
 import { Corner } from './ui/Corner';
 import { Hint } from './ui/Hint';
+import { FurnitureBar } from './ui/FurnitureBar';
 import { Compare, type CaptureRequest } from './ui/Compare';
 import { Credits } from './ui/Credits';
 import { Problem, problemFor, type ProblemKind } from './ui/Problem';
@@ -34,6 +35,17 @@ function firstRoom(): Room {
   return (id && findRoom(id)) || defaultRoom;
 }
 
+/** Each room's furniture as the visitor arranged it, kept for the visit (switching rooms and back keeps it). */
+const arrangements = new Map<string, Arrangement>();
+function arrangementFor(room: Room): Arrangement {
+  let a = arrangements.get(room.id);
+  if (!a) {
+    a = new Arrangement(room);
+    arrangements.set(room.id, a);
+  }
+  return a;
+}
+
 const onCreditsPage = () => location.hash === '#credits';
 const canShow3d = hasWebGL2();
 
@@ -50,6 +62,7 @@ export function App() {
   const [compareOpen, setCompareOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [credits, setCredits] = useState(onCreditsPage);
+  const arrangement = arrangementFor(room);
   const capture = useRef<CaptureRequest | null>(null);
   const loaded = useRef<Assets | null>(null);
 
@@ -87,13 +100,13 @@ export function App() {
   }, [room]);
 
   // After each frame: if the colour check asked for a picture, give it one.
-  const onFrame = useCallback((gl: THREE.WebGLRenderer, camera: THREE.Camera, layout: FurnitureLayout) => {
+  const onFrame = useCallback((gl: THREE.WebGLRenderer, camera: THREE.Camera, boxes: () => THREE.Box3[]) => {
     const request = capture.current;
     if (!request) return;
     capture.current = null;
     const c = gl.domElement;
     const size = Math.min(c.width, c.height) * 0.16;
-    const spot = pickFloorSpot(camera, size / 2 / Math.max(c.width, c.height), room, layout.boxes);
+    const spot = pickFloorSpot(camera, size / 2 / Math.max(c.width, c.height), room, boxes());
     request(c, spot && { x: spot.u * c.width, y: spot.v * c.height, size });
   }, [room]);
   const requestCapture = useCallback((cb: CaptureRequest) => { capture.current = cb; }, []);
@@ -112,9 +125,9 @@ export function App() {
   const switching = ready && wanted !== room;
   return (
     <>
-      <main className="stage" aria-label={`3D view of a ${room.size.toLowerCase()} living room with a marble floor. Drag or use the arrow keys to look around.`}>
+      <main className="stage" aria-label={`3D view of a ${room.size.toLowerCase()} living room with a marble floor. Drag or use the arrow keys to look around; tap the floor to walk there, or a piece of furniture to move it.`}>
         {assets && (
-          <Viewer room={room} tile={tile} finish={finish} assets={assets} onReady={onReady} onFrame={onFrame} onContextLost={onContextLost} />
+          <Viewer room={room} arrangement={arrangement} tile={tile} finish={finish} assets={assets} onReady={onReady} onFrame={onFrame} onContextLost={onContextLost} />
         )}
       </main>
 
@@ -128,6 +141,7 @@ export function App() {
           <>
             <RoomPicker rooms={rooms} current={wanted} onPick={setWanted} />
             <Hint />
+            <FurnitureBar arrangement={arrangement} />
             <TileCard
               tile={tile}
               swatch={swatch}

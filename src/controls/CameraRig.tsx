@@ -1,25 +1,46 @@
-// Turns touch, mouse and keyboard input into camera movement.
-// Every drag "grabs" the room, like a 360° photo (rules in view.ts):
-//   Look:  one-finger drag / left-drag; ← → turn.
-//   Move:  two-finger drag / right-drag / shift-drag grabs the floor;
-//          pinch out or wheel up steps forward; ↑ ↓ W S forward/back, A D sideways.
-// Movement eases smoothly (so reflections glide), and the viewer can't pass
-// through walls or furniture (collision.ts).
-import { useEffect, useRef, useState } from 'react';
+// The visitor's eye: where they stand, which way they look, and how that
+// changes. Pointer input is sorted out in Gestures.tsx, which steers the eye
+// through `steer`; the keys are read here:
+//   ← → turn; ↑ ↓ W S forward and back; A D sideways.
+// Movement eases smoothly (so reflections glide), and the visitor can't pass
+// through walls or furniture (collision.ts). Tapping the floor walks there
+// along a route round the furniture (path.ts), with a ring on the floor.
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { Room } from '../data/types';
 import { reducedMotion } from '../reducedMotion';
 import { exposeForTests } from '../testHooks';
-import { slide, type Footprint } from './collision';
+import type { Arrangement } from './arrangement';
+import { isFree, pushOut, slide, type Point } from './collision';
+import { findPath, pointAlong, routeLength } from './path';
 import { anglesBetween, dragLook, ease, lookDirection, stepFrom, verticalFov, type Limits } from './view';
 
-const BODY = 0.3; // metres: how close the viewer may come to walls and furniture
+export const BODY = 0.3; // metres: how close the viewer may come to walls and furniture
 const TURN_SPEED = 1.0; // radians per second for ← →
 const WALK_SPEED = 1.1; // metres per second for ↑ ↓ W S A D
 const GLIDE = 5; // how quickly the view catches up with input
 const MOVE_KEYS = new Set(['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd']);
+// You can turn all the way round; looking up and down stays within reason.
+const LIMITS: Limits = { yaw: [-Infinity, Infinity], pitch: [-0.55, 0.3] };
 
+/** How the rest of the app steers the eye. */
+export type Steering = {
+  /** A drag of (dx, dy) screen pixels: the room follows it. */
+  look: (dx: number, dy: number) => void;
+  /** Step right / back (metres), relative to where you face. */
+  move: (right: number, back: number) => void;
+  /** Walk to a point on the floor, round the furniture. */
+  walkTo: (p: Point) => void;
+};
+
+/** The marks on the floor that answer input (drawn by engine/Marks.tsx). */
+export type Marks = {
+  /** Where a click on the floor would walk to (mouse only). */
+  hover: Point | null;
+  /** Where the visitor is walking to. */
+  walkTo: Point | null;
+};
 
 /** Keys typed into a text field are not for the camera. Buttons don't use arrows. */
 function isTyping(t: EventTarget | null) {
@@ -28,27 +49,26 @@ function isTyping(t: EventTarget | null) {
   return t instanceof HTMLInputElement && !['radio', 'checkbox', 'button', 'range'].includes(t.type);
 }
 
-export function CameraRig({ room, footprints }: { room: Room; footprints: Footprint[] }) {
-  const { camera, gl, size } = useThree();
+type Props = { room: Room; arrangement: Arrangement; steer: RefObject<Steering | null>; marks: Marks };
+
+export function CameraRig({ room, arrangement, steer, marks }: Props) {
+  const { camera, size } = useThree();
   // Upright phones start from the room's portrait view (further back, looking lower).
   // Turning the phone later keeps you where you are.
   const [startView] = useState(() => (size.width < size.height ? room.camera.portrait : room.camera));
   const start = anglesBetween(startView.eye, startView.lookAt);
-  const limits: Limits = {
-    yaw: [start.yaw - 0.75, start.yaw + 0.75],
-    pitch: [-0.55, 0.3],
-  };
 
   // Where the input wants to be (goal) and where the camera is now (shown).
   const initial = { x: startView.eye[0], z: startView.eye[2], yaw: start.yaw, pitch: start.pitch };
   const goal = useRef(initial);
   const shown = useRef({ ...initial });
   const keys = useRef(new Set<string>());
-  const keyMove = useRef<(right: number, back: number) => void>(() => {});
-  // The latest screen size, limits and furniture, for the input handlers below.
-  const live = useRef({ size, limits, footprints });
+  // A walk to a tapped spot: where it began, the corners to pass, its length, and how long it takes.
+  const walk = useRef<{ from: Point; route: Point[]; length: number; time: number; duration: number } | null>(null);
+  const seen = useRef(-1); // the arrangement's version the camera last checked its footing against
+  const live = useRef({ size });
   useEffect(() => {
-    live.current = { size, limits, footprints };
+    live.current = { size };
   });
 
   // Field of view: about 66° across, within limits on tall phones.
@@ -61,72 +81,38 @@ export function CameraRig({ room, footprints }: { room: Room; footprints: Footpr
   }, [camera, size]);
 
   useEffect(() => {
-    const walls = { x0: -room.width / 2, x1: room.width / 2, z0: -room.depth / 2, z1: room.depth / 2 };
-    const area = room.camera.area;
+    const walls = arrangement.walls;
+    const stopWalking = () => {
+      walk.current = null;
+      marks.walkTo = null;
+    };
 
-    /** Step right / back (metres), relative to where you face. */
     const move = (right: number, back: number) => {
+      stopWalking();
       const g = goal.current;
       const s = stepFrom(g.yaw, -back, right);
-      const to = { x: g.x + s.dx, z: g.z + s.dz };
-      // For now you stay inside a small area (walking everywhere comes in step 2).
-      to.x = Math.min(area.x[1], Math.max(area.x[0], to.x));
-      to.z = Math.min(area.z[1], Math.max(area.z[0], to.z));
-      const p = slide({ x: g.x, z: g.z }, to, BODY, walls, live.current.footprints);
+      const p = slide({ x: g.x, z: g.z }, { x: g.x + s.dx, z: g.z + s.dz }, BODY, walls, arrangement.footprints());
       g.x = p.x; g.z = p.z;
     };
     const look = (dx: number, dy: number) => {
-      const next = dragLook(goal.current, dx, dy, (camera as THREE.PerspectiveCamera).fov, live.current.size.height, live.current.limits);
+      const next = dragLook(goal.current, dx, dy, (camera as THREE.PerspectiveCamera).fov, live.current.size.height, LIMITS);
       goal.current.yaw = next.yaw;
       goal.current.pitch = next.pitch;
     };
+    const walkTo = (to: Point) => {
+      const g = goal.current;
+      const from = { x: g.x, z: g.z };
+      const boxes = arrangement.footprints();
+      // No way round (a closed-off corner): go as far as a straight walk gets.
+      const route = findPath(from, to, BODY, walls, boxes) ?? [slide(from, to, BODY, walls, boxes)];
+      const length = routeLength(from, route);
+      if (length < 0.05) return;
+      // Short walks at a stroll, long ones a little quicker, so none takes much more than 2 s.
+      walk.current = { from, route, length, time: 0, duration: Math.min(2.4, Math.max(0.7, 0.5 + length * 0.35)) };
+      marks.walkTo = route[route.length - 1];
+    };
+    steer.current = { look, move, walkTo };
 
-    const el = gl.domElement;
-    const pointers = new Map<number, { x: number; y: number }>();
-    let mode: 'look' | 'move' | null = null;
-    let spread = 0;
-    let mid = { x: 0, y: 0 };
-    const metresPerPx = () => 3 / Math.min(live.current.size.width, live.current.size.height);
-
-    const down = (e: PointerEvent) => {
-      el.setPointerCapture(e.pointerId);
-      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (pointers.size === 2) {
-        const [a, b] = [...pointers.values()];
-        spread = Math.hypot(a.x - b.x, a.y - b.y);
-        mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-        mode = 'move';
-      } else {
-        mode = e.button === 2 || e.button === 1 || e.shiftKey ? 'move' : 'look';
-      }
-    };
-    const drag = (e: PointerEvent) => {
-      const p = pointers.get(e.pointerId);
-      if (!p) return;
-      const dx = e.clientX - p.x, dy = e.clientY - p.y;
-      p.x = e.clientX; p.y = e.clientY;
-      const k = metresPerPx();
-      if (pointers.size >= 2) {
-        // Two fingers grab the floor like a map; spreading them steps forward.
-        const [a, b] = [...pointers.values()];
-        const d = Math.hypot(a.x - b.x, a.y - b.y);
-        const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-        move(-(m.x - mid.x) * k, -(m.y - mid.y) * k - (d - spread) * k * 1.2);
-        spread = d; mid = m;
-      } else if (mode === 'look') {
-        look(dx, dy);
-      } else if (mode === 'move') {
-        move(-dx * k, -dy * k);
-      }
-    };
-    const up = (e: PointerEvent) => {
-      pointers.delete(e.pointerId);
-      mode = pointers.size === 0 ? null : 'look';
-    };
-    const wheel = (e: WheelEvent) => {
-      e.preventDefault();
-      move(0, Math.min(120, Math.max(-120, e.deltaY)) * 0.004);
-    };
     const keyDown = (e: KeyboardEvent) => {
       if (isTyping(e.target) || e.altKey || e.ctrlKey || e.metaKey) return;
       const key = e.key.toLowerCase();
@@ -137,20 +123,13 @@ export function CameraRig({ room, footprints }: { room: Room; footprints: Footpr
     const keyUp = (e: KeyboardEvent) => keys.current.delete(e.key.toLowerCase());
     // A key released while the tab is in the background would otherwise stay "held".
     const blur = () => keys.current.clear();
-    const noMenu = (e: Event) => e.preventDefault();
-
-    el.addEventListener('pointerdown', down);
-    el.addEventListener('pointermove', drag);
-    el.addEventListener('pointerup', up);
-    el.addEventListener('pointercancel', up);
-    el.addEventListener('wheel', wheel, { passive: false });
-    el.addEventListener('contextmenu', noMenu);
     window.addEventListener('keydown', keyDown);
     window.addEventListener('keyup', keyUp);
     window.addEventListener('blur', blur);
 
     exposeForTests({
       move,
+      walkTo,
       view: () => {
         const d = new THREE.Vector3();
         camera.getWorldDirection(d);
@@ -159,21 +138,13 @@ export function CameraRig({ room, footprints }: { room: Room; footprints: Footpr
       },
     });
 
-    // Keys are read every frame (see below), so they share the move() rules.
-    keyMove.current = move;
     return () => {
-      el.removeEventListener('pointerdown', down);
-      el.removeEventListener('pointermove', drag);
-      el.removeEventListener('pointerup', up);
-      el.removeEventListener('pointercancel', up);
-      el.removeEventListener('wheel', wheel);
-      el.removeEventListener('contextmenu', noMenu);
+      steer.current = null;
       window.removeEventListener('keydown', keyDown);
       window.removeEventListener('keyup', keyUp);
       window.removeEventListener('blur', blur);
     };
-  }, [gl, camera, room]);
-
+  }, [camera, arrangement, steer, marks]);
 
   useFrame((_, dt) => {
     const k = keys.current;
@@ -181,15 +152,40 @@ export function CameraRig({ room, footprints }: { room: Room; footprints: Footpr
     const turn = (k.has('arrowleft') ? 1 : 0) - (k.has('arrowright') ? 1 : 0);
     const fwd = (k.has('w') || k.has('arrowup') ? 1 : 0) - (k.has('s') || k.has('arrowdown') ? 1 : 0);
     const side = (k.has('d') ? 1 : 0) - (k.has('a') ? 1 : 0);
-    if (turn) g.yaw = Math.min(limits.yaw[1], Math.max(limits.yaw[0], g.yaw + turn * TURN_SPEED * dt));
-    if (fwd || side) keyMove.current(side * WALK_SPEED * dt, -fwd * WALK_SPEED * dt);
+    if (turn) g.yaw += turn * TURN_SPEED * dt;
+    if (fwd || side) steer.current?.move(side * WALK_SPEED * dt, -fwd * WALK_SPEED * dt);
 
+    // Walking to a tapped spot: exactly along the route (which is clear of everything),
+    // setting off and slowing down smoothly, rather than easing after it and cutting corners.
+    const w = walk.current;
     const n = shown.current;
+    if (w) {
+      w.time = reducedMotion() ? w.duration : Math.min(w.duration, w.time + dt);
+      const t = w.time / w.duration;
+      const p = pointAlong(w.from, w.route, w.length * t * t * (3 - 2 * t));
+      g.x = n.x = p.x;
+      g.z = n.z = p.z;
+      if (t >= 1) walk.current = null;
+    }
+
+    // Furniture was moved or put back where you stand: step out of its way.
+    if (arrangement.version !== seen.current) {
+      seen.current = arrangement.version;
+      const boxes = arrangement.footprints();
+      if (!isFree(g, BODY, arrangement.walls, boxes)) {
+        const p = pushOut(g, BODY, arrangement.walls, boxes);
+        g.x = p.x; g.z = p.z;
+      }
+    }
+    arrangement.viewer = { x: g.x, z: g.z, yaw: g.yaw };
+
     const rate = reducedMotion() ? Infinity : GLIDE;
     n.x = ease(n.x, g.x, dt, rate);
     n.z = ease(n.z, g.z, dt, rate);
     n.yaw = ease(n.yaw, g.yaw, dt, rate);
     n.pitch = ease(n.pitch, g.pitch, dt, rate);
+    // The ring fades once you have all but arrived.
+    if (marks.walkTo && !walk.current && Math.hypot(n.x - g.x, n.z - g.z) < 0.08) marks.walkTo = null;
 
     const [dx, dy, dz] = lookDirection({ yaw: n.yaw, pitch: n.pitch });
     const eyeHeight = startView.eye[1];

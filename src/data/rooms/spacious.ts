@@ -66,6 +66,5 @@ export const spacious: Room = {
     eye: [2.75, 1.55, 2.4],
     lookAt: [-1.7, 0.55, -2.55],
     portrait: { eye: [3.1, 1.55, 2.65], lookAt: [-1.45, 0.35, -2.75] },
-    area: { x: [0.6, 3.3], z: [0.4, 2.7] },
   },
 };

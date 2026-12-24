@@ -5,7 +5,7 @@ import type { Opening, Room } from '../data/types';
 import { Block } from './Block';
 import { Curtain } from './Curtain';
 import type { RoomMaterials } from './roomMaterials';
-import { wallFrame } from './walls';
+import { CURTAIN, SILL, wallFrame } from './walls';
 
 const FRAME = 0.065; // width of a frame member
 
@@ -34,21 +34,21 @@ function OpeningFrame({ o, room, m }: { o: Opening; room: Room; m: RoomMaterials
         <planeGeometry args={[o.width, o.head - o.sill]} />
       </mesh>
       {o.kind === 'window' && (
-        <Block min={[l - 0.06, o.sill - 0.04, -t * 0.5]} max={[r + 0.06, o.sill, 0.05]} material={m.wood} />
+        <Block min={[l - SILL.overhang, o.sill - 0.04, -t * 0.5]} max={[r + SILL.overhang, o.sill, SILL.out]} material={m.wood} />
       )}
 
       {o.curtains && (
         <>
-          <mesh position={[o.center, rodY, 0.12]} rotation={[0, 0, Math.PI / 2]} material={m.brass} castShadow>
+          <mesh position={[o.center, rodY, CURTAIN.out]} rotation={[0, 0, Math.PI / 2]} material={m.brass} castShadow>
             <cylinderGeometry args={[0.014, 0.014, o.width + 0.9, 16]} />
           </mesh>
           {[l - 0.45, r + 0.45].map((x) => (
-            <mesh key={x} position={[x, rodY, 0.12]} material={m.brass}>
+            <mesh key={x} position={[x, rodY, CURTAIN.out]} material={m.brass}>
               <sphereGeometry args={[0.03, 16, 12]} />
             </mesh>
           ))}
-          <Curtain x={l + 0.02} width={0.75} top={rodY - 0.04} out={0.12} material={m.sheer} />
-          <Curtain x={r - 0.02} width={0.75} top={rodY - 0.04} out={0.12} material={m.sheer} />
+          <Curtain x={l + 0.02} width={CURTAIN.width} top={rodY - 0.04} out={CURTAIN.out} material={m.sheer} />
+          <Curtain x={r - 0.02} width={CURTAIN.width} top={rodY - 0.04} out={CURTAIN.out} material={m.sheer} />
         </>
       )}
     </>

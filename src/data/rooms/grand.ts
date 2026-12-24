@@ -76,6 +76,5 @@ export const grand: Room = {
     eye: [3.6, 1.55, 3.0],
     lookAt: [-1.9, 0.55, -3.35],
     portrait: { eye: [4.0, 1.55, 3.3], lookAt: [-1.6, 0.35, -3.55] },
-    area: { x: [0.8, 4.4], z: [0.6, 3.4] },
   },
 };

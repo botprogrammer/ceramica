@@ -75,6 +75,36 @@ for (const vp of VIEWPORTS.filter((v) => !only || v.name === only)) {
     await page.waitForTimeout(2000);
     await page.screenshot({ path: path.join(OUT, `${vp.name}-4-compare.jpg`), type: 'jpeg', quality: 88 });
   }
+  // Furniture: a piece in view tapped, dragged towards the open floor and turned, then the room put back.
+  if (vp.name !== 'tablet') await page.getByRole('button', { name: 'Close colour check' }).click();
+  let target = null;
+  for (const id of ['coffee-table', 'armchair']) {
+    const p = await page.evaluate((i) => window.ceramica.screenOf(i), id);
+    if (p && p.x > vp.width * 0.15 && p.x < vp.width * 0.85 && p.y > vp.height * 0.3 && p.y < vp.height * 0.75) { target = p; break; }
+  }
+  if (target) {
+    const to = { x: target.x - vp.width * 0.08, y: target.y + vp.height * 0.06 };
+    if (vp.touch) {
+      await page.touchscreen.tap(target.x, target.y);
+      const cdp = await ctx.newCDPSession(page);
+      const at = (t) => [{ x: target.x + (to.x - target.x) * t, y: target.y + (to.y - target.y) * t }];
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0) });
+      for (let s = 1; s <= 16; s++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(s / 16) });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    } else {
+      await page.mouse.click(target.x, target.y);
+      await page.mouse.move(target.x, target.y);
+      await page.mouse.down();
+      for (let s = 1; s <= 16; s++) await page.mouse.move(target.x + (to.x - target.x) * s / 16, target.y + (to.y - target.y) * s / 16);
+      await page.mouse.up();
+    }
+    await page.getByRole('button', { name: /^Turn the .* left$/ }).click();
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: path.join(OUT, `${vp.name}-5-furniture.jpg`), type: 'jpeg', quality: 88 });
+    await page.getByRole('button', { name: 'Reset room' }).click();
+    await page.getByRole('button', { name: 'Done' }).click();
+  } else report.errors.push(`[${vp.name}] no piece in view for the furniture shot`);
+
   // The other room sizes, each opened from its address.
   for (const id of ['cosy', 'grand']) {
     await page.goto(`http://localhost:${PORT}/?test&room=${id}`);

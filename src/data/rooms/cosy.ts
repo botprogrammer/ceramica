@@ -62,6 +62,5 @@ export const cosy: Room = {
     // From the corner, a little further back, turned so the chair, window,
     // sun patch and sofa all fit, and looking lower so the floor fills the view.
     portrait: { eye: [1.75, 1.5, 2.05], lookAt: [-1.15, 0.5, -1.5] },
-    area: { x: [0.3, 2.25], z: [0.5, 2.2] },
   },
 };
