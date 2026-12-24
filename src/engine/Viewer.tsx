@@ -29,6 +29,7 @@ export function Viewer({ onContextLost, onReady, paused, ...scene }: Props) {
   // The frame rate is judged only once the room is lit: the first frames after
   // loading build shaders and capture the bounce light, and are slow on every device.
   const [lit, setLit] = useState(false);
+  const [slowed, setSlowed] = useState(false); // the lighter mode was asked for: once is enough
   const ready = useCallback(() => {
     setLit(true);
     onReady();
@@ -49,8 +50,10 @@ export function Viewer({ onContextLost, onReady, paused, ...scene }: Props) {
       onCreated={({ gl }) => gl.domElement.addEventListener('webglcontextlost', onContextLost)}
     >
       <FrameRateGuard
-        active={lit && !pinnedQuality}
+        key={`${scene.room.id}-${scene.time}`} // starts afresh: another room or light builds new shaders too
+        active={lit && !slowed && !pinnedQuality}
         onSlow={() => {
+          setSlowed(true);
           setQuality('low');
           setPixelRatio((r) => Math.max(1, r * 0.75));
         }}
