@@ -63,3 +63,6 @@ Laptops that only have built-in graphics will often run in light mode.
 
 ## Browser tests run one at a time, on the real graphics card
 Windows gives Chrome the built-in graphics chip unless told otherwise, so the tests and screenshots pass `--force_high_performance_gpu`. Two test browsers at once shared one graphics card and pushed each other into light mode partway through a test, so tests now run one at a time. Tests that compare pictures or count GPU objects first wait for the frame-rate guard's decision, because on CI (software graphics) the guard switches to light mode after about 6 seconds.
+
+## CI runs the browser tests at one size
+CI machines have no graphics card, and software graphics draw this scene (mirror reflection, ambient occlusion, soft shadows) very slowly: the full three-size run did not finish within 40 minutes. So GitHub runs the type check, lint, unit tests, build, and the browser tests at the laptop size. The full run on phone, tablet and laptop sizes, on a real graphics card, is the local check before every commit (`npm run check`).

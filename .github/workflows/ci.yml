@@ -1,9 +1,17 @@
 # Runs on every push: type check, lint, unit tests, build, then the browser
 # tests (Chrome with software graphics, as CI machines have no GPU).
+# Software graphics draw this scene very slowly, so CI runs the browser tests at
+# the laptop size only. The full run (phone, tablet and laptop, on a real
+# graphics card) is the local check before every commit: npm run check.
 name: CI
 on:
   push:
   pull_request:
+
+# A newer push to the same branch replaces a run that is still going.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check:
@@ -26,8 +34,8 @@ jobs:
         run: npm run build
       - name: Install Chrome for tests
         run: npx playwright install --with-deps chromium
-      - name: Browser tests
-        run: npx playwright test
+      - name: Browser tests (laptop size)
+        run: npx playwright test --project=laptop
       - name: Keep the test report if something failed
         if: failure()
         uses: actions/upload-artifact@v4
