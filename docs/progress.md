@@ -2,24 +2,43 @@
 
 The details behind each short report to the owner, newest part first.
 
-## Part 4B-1: satin, carving and textured (branch `part-4b`, in progress)
+## Part 4B-1: satin, carving and textured (branch `part-4b`, waiting for the owner's OK)
 
-### Done
-- Finishes are plain numbers in `src/data/finishes.ts`; the tile shader knows no finish or tile by name.
-- **Satin:** the room's mirror image, blurred with eight reads per pixel.
-- **Carving:** matt, with Statuario's dark veins raised 0.6 mm and polished. `scripts/veins.mjs` finds them in the tile's own picture; soft grey clouds and specks are left flat. 57 KB, downloaded only when Carving is tapped.
-- Relief turns with a tile that is laid turned 180°, and fades out between 2 mm and 8 mm of floor per screen pixel.
-- The shader for textured stone, with tiny shadows from the windows' light: 3 reads per window, close by only, none in light mode. Not seen on a real tile yet.
-- Tiles are downloaded when first picked, and leave the graphics memory when another tile is laid.
+Not merged into `main`: the full set (`npm run check`) and the frame rate still have to be checked on the owner's laptop.
 
-### Waiting for
-- **Travertine 014.** ambientcg.com is allowed and its page says CC0, but its download link leads to `acg-download.struffelproductions.com`, which is blocked. `scripts/fetch-sources.mjs` is ready for it.
-- Then: the second swatch, textured on a real tile, the colour check on both tiles, screenshots and the preview.
+### What works
+- **Two tiles:** Statuario Bianco (glossy, satin, matt, carving) and Travertine 014 (textured only), both 600 × 1200 mm, switched with two small pictures in the tile card. Travertine (about 0.8 MB) and the carving relief (27 KB) are downloaded only when picked.
+- **Satin:** the room's mirror image, softly blurred.
+- **Carving:** matt, with the marble's dark veins raised 0.6 mm and polished.
+- **Textured:** Travertine's own colour, heights and roughness, with tiny shadows from the windows' light (3 reads per window, close by only, off in light mode).
+- Finishes are plain numbers in `src/data/finishes.ts`; the shader knows no finish or tile by name.
 
-### Checks so far (software graphics)
-- Glossy and Matt, normal and looking down, compared with the version before this part in light mode: no pixel differs.
-- Type check, lint, 92 unit tests. Browser tests at laptop size: relief turns with the tile, tile faces, every finish looks different and glossy comes back unchanged.
-- Not run yet: phone and tablet, room switching, access, messages, memory.
+### The carving veins (one round, as asked)
+- The veins are now long lines, 150 mm or more, that taper towards their ends. Short pieces and specks are gone.
+- On the last measured version of the trace, every raised line lay on marble 22 to 65 levels (of 255) darker than its surroundings. No line crosses more than 12 mm without a visible vein. Unit tests cover joined gaps, specks, clouds and real ends.
+- Two causes of "scratches" were fixed in the shader too: sparkling dots on thin polished edges, and short white marks far from the camera.
+
+### Fixed on the way
+- The colour check on phones measured a patch where the glossy floor mirrored the garden, so it did not read neutral. This was already so before this part. It now picks a patch without sun or window reflection.
+
+### Weak points to watch
+- **Travertine cannot read "neutral":** the stone itself is warm grey-brown. The panel compares it with its own colour instead and says "no colour cast".
+- **Travertine's roughness was raised** (from about 0.3 to 0.75): the scan is of a polished slab and mirrored the windows. Its colour and heights are untouched.
+- Its relief is very flat (small pits), so close up it reads as rough stone more than as deep texture.
+- Carving is subtle, and hardly differs from matt across the room. Right beside the windows the white marble is so bright that the raised veins disappear.
+- A few strong dark veins are still not raised, for example one short thick branch near a tile edge. The factory's relief files will replace this trace.
+
+### Checks
+On a machine without a graphics card, three browsers at a time, with longer time limits than the project's own and phones and tablets at density 1 unless said otherwise.
+- Type check, lint and 103 unit tests pass.
+- **Glossy and Matt against the version before this part:** normal view and looking down, 1000 × 640, in light mode and in high mode: the floor is identical, pixel for pixel. In high mode one single pixel, on a cushion's edge, differs in some runs and not in others.
+- **Colour check:** Statuario reads neutral and Travertine shows no colour cast, at phone, tablet and laptop size.
+- **Phone and tablet:** opening the room, credits, every finish, downloads only when picked, button names, layout upright and sideways, room switching and tapping to walk all pass. On the phone, error messages and touch gestures pass too.
+- **Laptop:** the same, plus relief turning with a turned tile, keyboard, walls and furniture, and error messages.
+- **Graphics memory** stays flat when changing finishes, tiles and rooms, tested in a 700 × 440 window. At full laptop size both memory tests ran out of time here (4 and 15 minutes) before they could compare.
+- The phone test "every finish looks different" failed once at density 1, where Carving fades more (0.28 against a limit of 0.3). At density 2, which the project itself uses, it passes (0.45). The limit was not changed.
+- **Not checked:** frame rate, real phones and tablets, and the full `npm run check`. The updated `scripts/screenshots.mjs` was not run, as it needs Chrome and a graphics card.
+- Screenshots in `shots/p4b1/`, drawn in high mode: every finish, normal and looking down (`-close`), on phone, tablet and laptop. `sidelight-*` show Carving, Matt and Textured in low light from the windows; `*-closeup` are the same pictures enlarged.
 
 ## Later: moving furniture (postponed, 24 Dec 2026)
 The owner postponed it, so it is out of the app completely: no selecting, dragging, turning or reset, and no buttons or outline for them. Furniture stands where each room's data puts it. It is listed under "Later" in `PRD.md`; the last version with it is commit `db39d4f`.
