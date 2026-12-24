@@ -2,7 +2,48 @@
 
 The details behind each short report to the owner, newest part first.
 
-## Part 4B-1: satin, carving and textured (branch `part-4b`, waiting for the owner's OK)
+## Part 4B-2: size, pattern, grout and photo upload (plan, waiting for the owner's OK)
+
+Nothing is built yet. Two steps, each committed and pushed to `part-4b`: first size, pattern and grout; then the upload.
+
+### Size, pattern, grout
+- **Size:** each catalogue tile lists the sizes it is made in (`src/data/tiles.ts`). A unit test checks that each size has the same shape as the design, so nothing can be stretched. Both sample tiles are made in one size, so for them the size is plain text; the size buttons show up with an upload, and later with factory tiles.
+- **Common sizes for uploads:** 300 × 300, 300 × 600, 600 × 600, 600 × 1200, 800 × 800, 800 × 1600, 1200 × 1200 and 200 × 1200 mm.
+- **Pattern:** straight, or every second row moved by half a tile along its long side. `tiles/layout.ts` and the shader get the same small function, and a browser test compares the two on the graphics chip, as for the tile faces.
+- **Grout:** White, Ivory, Warm grey, Cement grey and Charcoal. Each tile opens with the grout it has today, so the first view must stay the same, pixel for pixel.
+
+### Files
+- New: `src/data/tileOptions.ts` (common sizes, grout colours), `src/tiles/straighten.ts` (corner maths, pure), `src/ui/readPhoto.ts` (opens the file), `src/ui/PhotoEditor.tsx` (the four corners), `src/ui/TileOptions.tsx` (the folded options).
+- Changed: `src/tiles/upload.ts` (already checks file type and size; gets the pixel limit), `src/tiles/layout.ts`, `src/engine/tileMaterial.ts`, `src/engine/TileFloor.tsx`, `src/engine/loadAssets.ts`, `src/data/types.ts`, `src/data/tiles.ts`, `src/ui/TileCard.tsx`, `src/App.tsx`, `src/styles.css`.
+- No new library.
+
+### How the upload works
+1. A "+ Photo" button sits beside the tile swatches. The file is checked before it is opened: type, 30 MB, and at most 60 megapixels, read from the start of the file. HEIC works only where the browser can open it; elsewhere a message says what to do.
+2. The browser turns sideways photos upright. A working copy of at most 2560 pixels is kept, and the original is let go.
+3. The visitor drags four corners onto the tile. A magnifier shows what is under the finger, and the arrow keys move a corner too. Crossed corners or a very small tile get a clear message.
+4. They pick a size. The tile's real shape is worked out from the corners. If the size has another shape, the design is trimmed around its middle, never stretched.
+5. The straightened picture (at most 2048 pixels long) becomes an ordinary tile with glossy, satin and matt. Its colours are not corrected in any way.
+
+The photo is never sent anywhere, not saved, and gone when the page is closed.
+
+### Phone
+- The folded card stays as tall as it is now, under 25% of the screen. "Options" takes the place of "Compare colour", which moves inside.
+- Open, it shows Size, Pattern and Grout as tabs with one row of choices, about a third of the screen. The floor starts lower than that, so changes show live.
+- Sideways, the options drop down as one extra row. The corner editor is a full screen of its own.
+
+### Memory
+- An uploaded tile takes 11 MB of graphics memory (22 MB if square), against 64 MB for Statuario.
+- Only one upload is kept. A new one frees the old picture first. The working copy takes about 20 MB of normal memory.
+- The 3D view pauses while the corner editor is open.
+
+### Tests
+- Unit: half offset, corner maths (a circle on the tile stays a circle), trimming, file and pixel limits, catalogue sizes.
+- Browser: shader against `layout.ts`; a sideways, a huge, a damaged and an unsupported photo; no request leaves the device; keyboard; card height folded and open; graphics memory after many uploads; the first view unchanged.
+- To check on real phones by the owner: choosing a photo from the camera and gallery, and dragging the corners.
+
+## Part 4B-1: satin, carving and textured (branch `part-4b`, approved by the owner)
+
+Travertine is a placeholder until the factory's tiles arrive.
 
 Not merged into `main`: the full set (`npm run check`) and the frame rate still have to be checked on the owner's laptop.
 
