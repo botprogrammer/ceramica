@@ -14,7 +14,7 @@ import type { Quality } from './quality';
 import { RoomReflection } from './RoomReflection';
 import { layRelief, layTile, newTileUniforms, tileMaterial, type ReliefMaps, type TileUniforms } from './tileMaterial';
 import { useFinish } from './useFinish';
-import { wallFrame, wallPieces, type Piece } from './walls';
+import { tiledPieces, wallFrame, type Piece } from './walls';
 
 type Props = {
   room: Room;
@@ -38,11 +38,11 @@ export function TiledWalls({ room, cover, atlas, relief, quality, floor }: Props
   const { tile, laying, finish } = cover;
   const uniforms = useMemo(() => newTileUniforms(), []);
 
-  const walls = useMemo(() => room.tileWalls.map((wall) => {
-    const f = wallFrame(room, wall);
+  const walls = useMemo(() => room.tileWalls.map((area) => {
+    const { wall } = area, f = wallFrame(room, wall);
     const own = { ...uniforms, uOrigin: { value: new THREE.Vector2() } }; // everything else is shared
-    const pieces = wallPieces(-f.length / 2, f.length / 2, room.height, room.openings.filter((o) => o.wall === wall));
-    return { wall, f, own, material: tileMaterial(own, 'room'), slabs: pieces.map(slab) };
+    const span = { from: -f.length / 2, to: f.length / 2, ...area };
+    return { wall, f, span, own, material: tileMaterial(own, 'room'), slabs: tiledPieces(room, area).map(slab) };
   }), [room, uniforms]);
   useEffect(() => () => walls.forEach(({ material, slabs }) => {
     material.dispose();
@@ -50,7 +50,7 @@ export function TiledWalls({ room, cover, atlas, relief, quality, floor }: Props
   }), [walls]);
 
   useLayoutEffect(() => {
-    walls.forEach(({ own, f }, i) => layTile(own, tile, wallGrid(tile, laying, f.length, i), laying.grout, atlas));
+    walls.forEach(({ own, span }, i) => layTile(own, tile, wallGrid(tile, laying, span, i), laying.grout, atlas));
   }, [walls, tile, laying, atlas]);
   useLayoutEffect(() => layRelief(uniforms, tile, laying.size, relief), [uniforms, tile, laying, relief]);
   useFinish(uniforms, cover, quality);

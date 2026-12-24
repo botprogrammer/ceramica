@@ -49,8 +49,16 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 840632
   },
   {
+    "url": "assets/models/chopping-boards.glb",
+    "bytes": 71620
+  },
+  {
     "url": "assets/models/coffee-table.glb",
     "bytes": 254716
+  },
+  {
+    "url": "assets/models/crockery.glb",
+    "bytes": 211812
   },
   {
     "url": "assets/models/dining-chair.glb",
@@ -71,6 +79,30 @@ export const ASSETS: { url: string; bytes: number }[] = [
   {
     "url": "assets/models/folded-towels.glb",
     "bytes": 258460
+  },
+  {
+    "url": "assets/models/fruit-bowl.glb",
+    "bytes": 196836
+  },
+  {
+    "url": "assets/models/hob.glb",
+    "bytes": 197176
+  },
+  {
+    "url": "assets/models/hood.glb",
+    "bytes": 21184
+  },
+  {
+    "url": "assets/models/kettle.glb",
+    "bytes": 185888
+  },
+  {
+    "url": "assets/models/kitchen-shelf.glb",
+    "bytes": 65124
+  },
+  {
+    "url": "assets/models/kitchen-tap.glb",
+    "bytes": 45488
   },
   {
     "url": "assets/models/lounge-chair.glb",
@@ -95,6 +127,14 @@ export const ASSETS: { url: string; bytes: number }[] = [
   {
     "url": "assets/models/plant.glb",
     "bytes": 1316416
+  },
+  {
+    "url": "assets/models/run-back.glb",
+    "bytes": 63480
+  },
+  {
+    "url": "assets/models/run-sink.glb",
+    "bytes": 90676
   },
   {
     "url": "assets/models/shower-glass.glb",
@@ -125,6 +165,14 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 506888
   },
   {
+    "url": "assets/models/spice-jars.glb",
+    "bytes": 88140
+  },
+  {
+    "url": "assets/models/tall-units.glb",
+    "bytes": 111868
+  },
+  {
     "url": "assets/models/teak-armchair.glb",
     "bytes": 460096
   },
@@ -143,6 +191,10 @@ export const ASSETS: { url: string; bytes: number }[] = [
   {
     "url": "assets/models/towel-rail.glb",
     "bytes": 255604
+  },
+  {
+    "url": "assets/models/utensils.glb",
+    "bytes": 140104
   },
   {
     "url": "assets/models/vanity.glb",
@@ -193,4 +245,4 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 2772
   }
 ];
-export const ASSET_BYTES = 12653099;
+export const ASSET_BYTES = 14142495;

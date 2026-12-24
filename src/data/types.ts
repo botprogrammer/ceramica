@@ -149,10 +149,20 @@ export type Placement = {
 };
 
 /** What kind of room it is. Each kind keeps the tiles the visitor picked for it. */
-export type Place = 'living' | 'bathroom';
+export type Place = 'living' | 'bathroom' | 'kitchen';
 
 /** A round mirror hanging on a wall. Its brass ring is a model (mirror-frame); this is the glass in it. */
 export type RoundMirror = { wall: Wall; /** Along the wall from its middle, as for openings. */ along: number; /** Height of its middle. */ height: number; radius: number };
+
+/** A wall, or the part of it, that gets tiles. Without the other numbers it is the whole wall. */
+export type TiledWall = {
+  wall: Wall;
+  /** Tiles start at this height (above a kitchen counter) instead of at the floor. */
+  above?: number;
+  /** Where they start and end along the wall, measured from its middle as for openings. */
+  from?: number;
+  to?: number;
+};
 
 /** What a surface wears when the room is first opened. */
 export type Start = { tile: string; finish: Finish };
@@ -170,7 +180,7 @@ export type Room = {
   wallThickness: number;
   openings: Opening[];
   /** The walls that get the visitor's wall tile. */
-  tileWalls: Wall[];
+  tileWalls: TiledWall[];
   /** The tiles it opens with; `wall: null` is a painted wall. */
   opensWith: { floor: Start; wall: Start | null };
   /** Wood skirting and a cornice. A room tiled from floor to ceiling has neither. */

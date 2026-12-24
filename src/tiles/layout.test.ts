@@ -43,7 +43,7 @@ describe('tileGrid', () => {
 
 describe('wallGrid', () => {
   it('starts with a full row at the floor, and leaves the cut row under the ceiling', () => {
-    const g = wallGrid(statuario, { size, pattern: straight }, 4.8);
+    const g = wallGrid(statuario, { size, pattern: straight }, { from: -2.4, to: 2.4 });
     // Just above the floor (heights are counted down, so they are negative): the foot of a tile.
     expect(tileAt(0, -0.001, g).v).toBeCloseTo(1, 2);
     expect(tileAt(0, -0.599, g).v).toBeCloseTo(0, 2);
@@ -52,13 +52,21 @@ describe('wallGrid', () => {
 
   it('puts the joints of all walls at the same heights, whatever their length', () => {
     for (const length of [1.7, 2.4, 4.8, 7.5]) {
-      const g = wallGrid(statuario, { size, pattern: straight }, length, 2);
+      const g = wallGrid(statuario, { size, pattern: straight }, { from: -length / 2, to: length / 2 }, 2);
       for (const y of [0.3, 0.9, 1.5, 2.7]) expect(tileAt(0.2, -y, g).v).toBeCloseTo(0.5);
     }
   });
 
+  it('starts with a full row on a counter, centred on the part that is tiled', () => {
+    const g = wallGrid(statuario, { size, pattern: straight }, { from: -2, to: 0.4, above: 0.9 });
+    expect(tileAt(-0.8, -0.901, g).v).toBeCloseTo(1, 2);
+    expect(tileAt(-0.8, -1.2, g).v).toBeCloseTo(0.5);
+    const { leftCut, rightCut } = cutsAcross(2.4, g.sizeX, g.originX, -2);
+    expect(leftCut).toBeCloseTo(rightCut);
+  });
+
   it('centres the tiles on the wall, with other design faces on each wall but the same joints', () => {
-    const [a, b] = [0, 1].map((i) => wallGrid(statuario, { size, pattern: straight }, 5.4, i));
+    const [a, b] = [0, 1].map((i) => wallGrid(statuario, { size, pattern: straight }, { from: -2.7, to: 2.7 }, i));
     for (const x of [-2.5, -0.7, 0, 1.3]) {
       expect(tileAt(x, -1, b).u).toBeCloseTo(tileAt(x, -1, a).u);
       expect(tileAt(x, -1, b).col - tileAt(x, -1, a).col).toBe(100);

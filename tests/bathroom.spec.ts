@@ -15,7 +15,7 @@ test('opens tiled all over, and each kind of room keeps its own tiles', async ({
   await go(page, 'Bathroom', 'bathroom');
   await expect(page.locator('html[data-finish="satin"][data-wall="statuario-bianco glossy 1200x600 straight warm-grey"]')).toHaveCount(1);
   await expect(page.getByRole('main')).toHaveAccessibleName(/3D view of a bathroom with Statuario Bianco tiles on the floor and Statuario Bianco tiles on the wall/);
-  await expect(page.getByText('Bathroom · preview')).toBeVisible();
+  await expect(page.getByText('Bathroom · preview')).toBeAttached(); // (hidden on a phone held sideways)
   const shown = page.getByRole('button', { name: /^Bathroom,/ });
   await expect(shown).toHaveAttribute('aria-pressed', 'true');
   await expect(shown).toBeInViewport(); // on a phone the row of rooms scrolls to it
@@ -33,8 +33,8 @@ test('the mirror shows the room behind you', async ({ page }) => {
   await page.goto('/?test&room=bathroom');
   await page.waitForSelector('html[data-room="bathroom"][data-ready="1"]', { state: 'attached', timeout: 120_000 });
   const [mirror] = bathroom.mirrors;
-  // From a little to the left, straight at the middle of the mirror: the door is behind on that side.
-  await page.evaluate((m) => window.ceramica?.place?.({ x: m.along - 0.3, z: 0 }, [m.along, m.height, -1.8]), mirror);
+  // From a little to the right, straight at the middle of the mirror: it shows the edge of the door, behind on the left.
+  await page.evaluate((m) => window.ceramica?.place?.({ x: m.along + 0.4, z: 0 }, [m.along, m.height, -1.8]), mirror);
   await page.waitForTimeout(4000);
   const { width, height } = page.viewportSize()!;
   const side = Math.round(Math.min(width, height) * 0.24);

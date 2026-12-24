@@ -26,14 +26,15 @@ export const tileGrid = (tile: Pick<Tile, 'groutMm'>, laying: HowLaid, room: { w
   gridFor(tile, laying, room.width, -room.depth / 2);
 
 /**
- * A wall: full tiles start at the floor and the cut row ends up under the ceiling, so
- * the joints of neighbouring walls meet in the corner at the same height. `index`
- * counts the room's tiled walls: each starts elsewhere in the endless mix of design
- * faces, so two facing walls don't look copied.
+ * A wall: full tiles start at the floor (or at the counter, `above` metres up) and the
+ * cut row ends up under the ceiling, so the joints of neighbouring walls meet in the
+ * corner at the same height. `from` and `to` are where the tiles start and end along
+ * the wall. `index` counts the room's tiled walls: each starts elsewhere in the endless
+ * mix of design faces, so two facing walls don't look copied.
  */
-export function wallGrid(tile: Pick<Tile, 'groutMm'>, laying: HowLaid, length: number, index = 0): TileGrid {
-  const g = gridFor(tile, laying, length, 0);
-  return { ...g, originX: g.originX - index * 100 * g.sizeX };
+export function wallGrid(tile: Pick<Tile, 'groutMm'>, laying: HowLaid, { from, to, above = 0 }: { from: number; to: number; above?: number }, index = 0): TileGrid {
+  const g = gridFor(tile, laying, to - from, -above);
+  return { ...g, originX: g.originX + (from + to) / 2 - index * 100 * g.sizeX };
 }
 
 /**

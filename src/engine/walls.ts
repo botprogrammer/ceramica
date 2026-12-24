@@ -3,7 +3,7 @@
 //
 // Each wall has its own flat frame, as if you stood in the room facing it:
 // "along" runs left → right on the wall, from its middle; "out" points into the room.
-import type { Opening, Room, Wall } from '../data/types';
+import type { Opening, Room, TiledWall, Wall } from '../data/types';
 
 export type WallFrame = {
   wall: Wall;
@@ -63,10 +63,18 @@ export function wallPieces(a0: number, a1: number, height: number, openings: Ope
   return pieces;
 }
 
-/** The spot to look at to see a wall's tiles best: the middle of its widest piece without an opening. */
-export function wallToFace(room: Room, wall: Wall): { x: number; z: number } {
-  const f = wallFrame(room, wall);
-  const full = wallPieces(-f.length / 2, f.length / 2, room.height, room.openings.filter((o) => o.wall === wall)).filter((p) => p.y0 === 0 && p.y1 === room.height);
+/** The part of a wall that gets tiles, as solid pieces round its windows and doors. */
+export function tiledPieces(room: Room, { wall, above = 0, from, to }: TiledWall): Piece[] {
+  const half = wallFrame(room, wall).length / 2;
+  return wallPieces(from ?? -half, to ?? half, room.height, room.openings.filter((o) => o.wall === wall))
+    .filter((p) => p.y1 > above)
+    .map((p) => ({ ...p, y0: Math.max(p.y0, above) }));
+}
+
+/** The spot to look at to see a wall's tiles best: the middle of their widest piece without an opening. */
+export function wallToFace(room: Room, area: TiledWall): { x: number; z: number } {
+  const f = wallFrame(room, area.wall);
+  const full = tiledPieces(room, area).filter((p) => p.y0 === (area.above ?? 0) && p.y1 === room.height);
   const widest = full.reduce((a, b) => (b.a1 - b.a0 > a.a1 - a.a0 ? b : a), { a0: 0, a1: 0, y0: 0, y1: 0 });
   return wallToRoom(f, (widest.a0 + widest.a1) / 2, 0);
 }

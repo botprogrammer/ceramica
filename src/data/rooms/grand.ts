@@ -23,7 +23,7 @@ export const grand: Room = {
 
   // The sofa wall. It has an opening, but it is the only long wall in view when the
   // room opens; the walls without one are beside or behind the visitor.
-  tileWalls: ['back'],
+  tileWalls: [{ wall: 'back' }],
   opensWith: { floor: { tile: 'statuario-bianco', finish: 'glossy' }, wall: null },
   mouldings: true,
   mirrors: [],

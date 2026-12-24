@@ -72,6 +72,21 @@ export const models: Model[] = [
   { id: 'soap-set', file: 'assets/models/soap-set.glb', label: 'Soap' },
   { id: 'teak-door', file: 'assets/models/teak-door.glb', label: 'Door' },
   { id: 'bath-mat', file: 'assets/models/bath-mat.glb', label: 'Bath mat' },
+
+  // The kitchen: our own models too
+  { id: 'run-back', file: 'assets/models/run-back.glb', label: 'Cabinets' },
+  { id: 'run-sink', file: 'assets/models/run-sink.glb', label: 'Sink and cabinets' },
+  { id: 'kitchen-tap', file: 'assets/models/kitchen-tap.glb', label: 'Tap' },
+  { id: 'hob', file: 'assets/models/hob.glb', label: 'Hob' },
+  { id: 'hood', file: 'assets/models/hood.glb', label: 'Hood' },
+  { id: 'kitchen-shelf', file: 'assets/models/kitchen-shelf.glb', label: 'Shelf' },
+  { id: 'tall-units', file: 'assets/models/tall-units.glb', label: 'Oven and fridge' },
+  { id: 'spice-jars', file: 'assets/models/spice-jars.glb', label: 'Spices' },
+  { id: 'crockery', file: 'assets/models/crockery.glb', label: 'Crockery' },
+  { id: 'chopping-boards', file: 'assets/models/chopping-boards.glb', label: 'Chopping boards' },
+  { id: 'utensils', file: 'assets/models/utensils.glb', label: 'Spoons' },
+  { id: 'fruit-bowl', file: 'assets/models/fruit-bowl.glb', label: 'Fruit' },
+  { id: 'kettle', file: 'assets/models/kettle.glb', label: 'Kettle' },
 ];
 
 export function findModel(id: string): Model {

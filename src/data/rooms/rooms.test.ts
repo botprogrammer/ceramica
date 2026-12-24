@@ -60,7 +60,7 @@ describe('rooms', () => {
 
       it('has at least one wall to tile, each listed once', () => {
         expect(room.tileWalls.length).toBeGreaterThan(0);
-        expect(new Set(room.tileWalls).size).toBe(room.tileWalls.length);
+        expect(new Set(room.tileWalls.map((t) => t.wall)).size).toBe(room.tileWalls.length);
       });
 
       it('opens with tiles from the catalogue, in a finish they are made in', () => {

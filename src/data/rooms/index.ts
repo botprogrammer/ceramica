@@ -6,8 +6,9 @@ import { bathroom } from './bathroom';
 import { cosy } from './cosy';
 import { spacious } from './spacious';
 import { grand } from './grand';
+import { kitchen } from './kitchen';
 
-export const rooms: Room[] = [cosy, spacious, grand, bathroom];
+export const rooms: Room[] = [cosy, spacious, grand, bathroom, kitchen];
 
 /** The room that opens first. */
 export const defaultRoom = spacious;

@@ -19,7 +19,7 @@ export const bathroom: Room = {
     { kind: 'window', wall: 'left', center: 1.22, width: 0.95, sill: 1.1, head: 2.35, panes: 2, curtains: false },
   ],
 
-  tileWalls: ['back', 'left', 'right', 'front'],
+  tileWalls: [{ wall: 'back' }, { wall: 'left' }, { wall: 'right' }, { wall: 'front' }],
   opensWith: { floor: { tile: 'statuario-bianco', finish: 'satin' }, wall: { tile: 'statuario-bianco', finish: 'glossy' } },
   mouldings: false,
   // Over the middle of the room: soft light from above, and sun on the teak.

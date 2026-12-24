@@ -18,7 +18,7 @@ export const cosy: Room = {
   ],
 
   // The left wall, behind the console: no window, and in full view when the room opens.
-  tileWalls: ['left'],
+  tileWalls: [{ wall: 'left' }],
   opensWith: { floor: { tile: 'statuario-bianco', finish: 'glossy' }, wall: null },
   mouldings: true,
   mirrors: [],

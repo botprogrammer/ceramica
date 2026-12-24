@@ -81,7 +81,7 @@ export function Scene({ room, floor, wall, facing, assets, quality, pixelRatio, 
   }, [room]);
   // Only when the visitor picks the wall: in another room they look round for themselves.
   useEffect(() => {
-    if (facing === 'wall') steer.current?.face(roomNow.current.tileWalls.map((w) => wallToFace(roomNow.current, w)));
+    if (facing === 'wall') steer.current?.face(roomNow.current.tileWalls.map((area) => wallToFace(roomNow.current, area)));
   }, [facing]);
 
   useFrame(({ camera }) => onFrame(gl, camera, layout), 2);
