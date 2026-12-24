@@ -36,6 +36,7 @@ export function photoTile(photo: TilePhoto, size: Size, assets: Assets): { tile:
     id,
     name: 'Your photo',
     sizesMm: commonSizes, // the photo is cut again for each, so it is never stretched
+    anySize: true,
     groutMm: 2.5,
     grout: 'warm-grey',
     finishes: ['glossy', 'satin', 'matt'], // a photo has no relief

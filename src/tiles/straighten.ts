@@ -81,28 +81,34 @@ export function closestSize(corners: Corners, photo: { width: number; height: nu
 export type Cut = {
   /** The corners again, turned (never mirrored) so the tile's long side runs up and down. */
   corners: Corners;
-  /** The middle part of the tile that is used, across and up: 1 = all of it. */
+  /** The middle part of the tile that is used, across and up: 1 would be all of it. */
   across: number;
   up: number;
-  /** Is part of the design left out? */
+  /** Is part of the design left out to fit the size? (The thin strip off every edge doesn't count.) */
   trimmed: boolean;
 };
 
 const CLOSE_ENOUGH = Math.log(1.1);
+/**
+ * A very thin strip comes off every edge, as part of the tile's width and height:
+ * corners are rarely placed to the pixel, and a line of table would show in every joint.
+ */
+const STRIP = 0.005;
 
 /**
  * How to cut the photo for a size. The tile's long side always becomes the size's
  * long side. If the shapes are within about 10%, that is the estimate's own error:
- * the corners fit the size exactly. If they clearly differ, the design is trimmed
- * evenly on both sides, so it is never stretched.
+ * the tile (without its thin strip) fits the size exactly. If they clearly differ,
+ * the design is trimmed evenly on both sides, so it is never stretched.
  */
 export function cutFor(corners: Corners, photo: { width: number; height: number }, size: Size): Cut {
   const shape = shapeOf(corners, photo);
   const [topLeft, topRight, bottomRight, bottomLeft] = corners;
   const upright: Corners = shape > 1 ? [bottomLeft, topLeft, topRight, bottomRight] : corners;
   const tile = Math.max(shape, 1 / shape), wanted = ratio(size);
-  if (apart(tile, wanted) <= CLOSE_ENOUGH) return { corners: upright, across: 1, up: 1, trimmed: false };
-  return { corners: upright, across: Math.min(1, tile / wanted), up: Math.min(1, wanted / tile), trimmed: true };
+  const kept = 1 - 2 * STRIP; // the same part of both sides, so the shape stays the same
+  if (apart(tile, wanted) <= CLOSE_ENOUGH) return { corners: upright, across: kept, up: kept, trimmed: false };
+  return { corners: upright, across: kept * Math.min(1, tile / wanted), up: kept * Math.min(1, wanted / tile), trimmed: true };
 }
 
 const MAX_LONG = 2048; // pixels, as the catalogue tiles have

@@ -4,7 +4,7 @@ import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { ASSETS } from './assetManifest';
 import { finishes } from './finishes';
-import { commonSizes, findGrout, grouts, patterns } from './tileOptions';
+import { commonSizes, findGrout, grouts, inFeet, patterns } from './tileOptions';
 import { tiles } from './tiles';
 
 const bundled = new Set(ASSETS.map((a) => a.url));
@@ -59,6 +59,17 @@ describe('options', () => {
   it('offers common sizes for photos, long side first, each once', () => {
     for (const [long, short] of commonSizes) expect(long).toBeGreaterThanOrEqual(short);
     expect(new Set(commonSizes.map(String)).size).toBe(commonSizes.length);
+  });
+
+  it('names every common size in feet, true to within 3%, and no other size', () => {
+    for (const [long, short] of commonSizes) {
+      const feet = inFeet([long, short]) ?? '';
+      const sides = feet.replace(/ ft$/, '').split(' × ').map((side) => (side.endsWith(' in') ? parseFloat(side) * 25.4 : parseFloat(side) * 304.8));
+      expect(sides).toHaveLength(2);
+      expect(Math.abs(sides[0] / short - 1), feet).toBeLessThan(0.03);
+      expect(Math.abs(sides[1] / long - 1), feet).toBeLessThan(0.03);
+    }
+    expect(inFeet([900, 450])).toBeNull();
   });
 
   it('is laid straight first, or with a half offset', () => {

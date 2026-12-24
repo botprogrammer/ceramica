@@ -83,6 +83,9 @@ vec2 reliefSlope(sampler2D heights, vec2 uvT, Laid t, float apart, vec2 gx, vec2
 
 const NEAR = 0.002, FAR = 0.008; // metres of floor per screen pixel: full relief up to NEAR, none from FAR
 
+/** Part of a tile per screen pixel: single joints up to TINY_FROM, only their average from TINY_TO. A 600 mm tile gets there only at the far end of the largest room. */
+const TINY_FROM = 0.12, TINY_TO = 0.3;
+
 export type TileUniforms = {
   uAtlas: { value: THREE.Texture | null };
   uFaces: { value: number };
@@ -180,7 +183,7 @@ export function createTileMaterial() {
   // 1.5–1.6 (4–5 % reflection head-on). We use 1.6 for every finish.
   const material = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 1, metalness: 0, ior: 1.6, specularIntensity: 1 });
   material.name = 'tile';
-  material.customProgramCacheKey = () => 'tile-v4';
+  material.customProgramCacheKey = () => 'tile-v5';
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
 
@@ -280,6 +283,13 @@ export function createTileMaterial() {
         float bz = 1.0 - smoothstep(uGrout * 0.5, uGrout * 0.5 + 0.0012, e2.y);
         vec2 lip = (vec2(hash12(cell + 5.1), hash12(cell + 9.3)) - 0.5) * 0.0016;
         tSlope = vec2(bx * toEdge.x, bz * toEdge.y) * 0.35 + lip;
+
+        // Small tiles far away: once a tile is only a few pixels wide its joints would break
+        // into flickering dots, so they blend into their average over the whole tile.
+        vec2 share = max(abs(px), abs(py)) / uTile; // how much of a tile one screen pixel covers
+        float tiny = smoothstep(${TINY_FROM}, ${TINY_TO}, max(share.x, share.y));
+        tGrout = mix(tGrout, 1.0 - (1.0 - uGrout / uTile.x) * (1.0 - uGrout / uTile.y), tiny);
+        tSlope *= 1.0 - tiny;
 
         // The raised surface, for finishes that have one.
         tHigh = 0.0; tRelief = vec2(0.0); tNear = 0.0;

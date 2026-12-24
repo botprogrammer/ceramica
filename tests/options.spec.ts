@@ -72,7 +72,7 @@ test('another tile opens with its own size and grout, and keeps the pattern', as
   await openRoom(page);
   await openOptions(page);
   await page.getByRole('button', { name: 'Size', exact: true }).click();
-  await expect(page.getByText('600 × 1200 mm, the one size it is made in.')).toBeVisible();
+  await expect(page.getByText('600 × 1200 mm (2 × 4 ft), the one size it is made in.')).toBeVisible();
   await lay(page, 'Grout', 'White');
   await lay(page, 'Pattern', 'Half offset');
   await pick(page, 'tile', 'Travertine');

@@ -3,8 +3,7 @@
 import { useState } from 'react';
 import { grouts, patterns } from '../data/tileOptions';
 import type { Laying, Tile } from '../data/types';
-import { sizeText } from '../tiles/size';
-import { SizeChoices } from './SizeChoices';
+import { SizeChoices, sizeName } from './SizeChoices';
 
 type Props = {
   tile: Tile;
@@ -29,8 +28,8 @@ export function TileOptions({ tile, laying, onLaying, onCompare, sizeNote }: Pro
       </div>
       <button className="link" onClick={onCompare}>Compare colour</button>
       {tab === 'Size' && (tile.sizesMm.length > 1
-        ? <SizeChoices sizes={tile.sizesMm} size={laying.size} onPick={(size) => onLaying({ size })} />
-        : <p className="choices">{sizeText(laying.size)} mm, the one size it is made in.</p>)}
+        ? <SizeChoices sizes={tile.sizesMm} size={laying.size} onPick={(size) => onLaying({ size })} anySize={tile.anySize} />
+        : <p className="choices">{sizeName(laying.size)}, the one size it is made in.</p>)}
       {tab === 'Size' && sizeNote && <p className="size-note" role="status">{sizeNote}</p>}
       {tab === 'Pattern' && (
         <div className="choices" role="group" aria-label="Pattern">

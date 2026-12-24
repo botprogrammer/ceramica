@@ -79,7 +79,7 @@ describe('half offset', () => {
   });
 
   it('never leaves a cut narrower than a quarter tile at a side wall, in any room and size', () => {
-    for (const width of [5.4, 6.6, 7.5, 10]) for (const long of [300, 600, 800, 1200, 1600]) {
+    for (const width of [5.4, 6.6, 7.5, 10]) for (const long of [50, 300, 600, 800, 1200, 1600, 3000]) {
       const t = tileGrid(statuario, { size: [long, 300], pattern: half }, { width, depth: 5 });
       for (const moved of [0, t.sizeX / 2]) {
         const c = cutsAcross(width, t.sizeX, t.originX + moved, -width / 2);

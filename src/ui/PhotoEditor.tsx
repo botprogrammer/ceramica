@@ -9,6 +9,7 @@ import { PhotoError, readPhoto } from './readPhoto';
 import { SizeChoices } from './SizeChoices';
 
 export const CUT_NOTE = 'Part of the design is cut to fit this size.';
+const ASK_SIZE = 'What size is this tile? Check the box or ask your dealer.';
 
 type Props = {
   /** The photo already on the floor, to adjust; null for a first one. */
@@ -25,7 +26,9 @@ export function PhotoEditor({ current, onLay, onClose }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const choose = useRef<HTMLButtonElement>(null);
   const [photo, setPhoto] = useState<TilePhoto | null>(current?.photo ?? null);
+  const [placed, setPlaced] = useState(!!current); // has a corner been moved yet?
   const [picked, setPicked] = useState<Size | null>(current?.size ?? null); // null: the size suggested by the corners
+  const [typing, setTyping] = useState(false); // a size of their own
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState<'open' | 'lay' | null>(null);
 
@@ -45,6 +48,7 @@ export function PhotoEditor({ current, onLay, onClose }: Props) {
     try {
       const canvas = await readPhoto(file);
       setPhoto({ canvas, corners: firstCorners(canvas.width, canvas.height) });
+      setPlaced(false);
       setPicked(null);
     } catch (e) {
       if (!(e instanceof PhotoError)) console.error(e);
@@ -87,23 +91,26 @@ export function PhotoEditor({ current, onLay, onClose }: Props) {
         <button className="close" onClick={onClose} aria-label="Back to the room">×</button>
       </header>
 
-      {photo && <CornerStage photo={photo} onCorners={(corners) => setPhoto({ ...photo, corners })} />}
+      {photo && <CornerStage photo={photo} onCorners={(corners) => { setPhoto({ ...photo, corners }); setPlaced(true); }} />}
 
       <div className="photo-controls">
         {photo && (
           <>
-            <SizeChoices sizes={commonSizes} size={size} onPick={setPicked} />
-            <p className="photo-note" role="status">{problem ?? (trimmed ? CUT_NOTE : 'Pick the size printed on the box, in mm.')}</p>
+            <p className="photo-note">{ASK_SIZE}</p>
+            <SizeChoices sizes={commonSizes} size={size} onPick={setPicked} anySize onTyping={setTyping} />
+            <p className="photo-note status" role="status">{problem ?? (trimmed && placed && !typing ? CUT_NOTE : '')}</p>
           </>
         )}
         {message && <p className="photo-problem" role="alert">{message}</p>}
-        <div className="photo-buttons">
-          <button ref={choose} className={photo ? 'second' : 'main'} disabled={!!busy} onClick={() => input.current?.click()}>
-            {busy === 'open' ? 'Opening…' : photo ? 'Another photo' : 'Choose a photo'}
-          </button>
-          {photo && <button className="main" disabled={!!busy || !!problem} onClick={lay}>{busy === 'lay' ? 'Straightening…' : 'Lay this tile'}</button>}
-        </div>
-        <p className="photo-tip">Take it straight from above, in even light, without flash.</p>
+        {!typing && ( // one step at a time: a size that is typed but not used yet must not be laid by mistake
+          <div className="photo-buttons">
+            <button ref={choose} className={photo ? 'second' : 'main'} disabled={!!busy} onClick={() => input.current?.click()}>
+              {busy === 'open' ? 'Opening…' : photo ? 'Another photo' : 'Choose a photo'}
+            </button>
+            {photo && <button className="main" disabled={!!busy || !!problem} onClick={lay}>{busy === 'lay' ? 'Straightening…' : 'Lay this tile'}</button>}
+          </div>
+        )}
+        <p className="photo-tip">Take it straight from above, in even light, without flash. The whole tile must be in the photo.</p>
         {!photo && <p className="photo-tip">The photo stays on this device. It is not sent or saved anywhere.</p>}
       </div>
       <input

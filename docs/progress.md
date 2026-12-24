@@ -10,7 +10,7 @@ Not merged into `main`: the full set (`npm run check`) and the frame rate still 
 - **Options** on the tile card opens Size, Pattern and Grout, one at a time, and closes again. "Compare colour" is in there now. On a phone the folded card is as tall as before (it ends at 24% of the screen); open, it ends at 35%.
 - **Pattern:** straight or half offset. The shader and `src/tiles/layout.ts` give the same tile for 120 spots in the room, for a long and a square tile, in both patterns (a browser test runs the real shader code and compares).
 - **Grout:** White, Ivory, Warm grey, Cement grey, Taupe and Charcoal. Taupe was added to the planned five because Travertine already had it.
-- **Size:** both sample tiles are made in one size, so they show it as text. A photo offers eight common sizes.
+- **Size:** both sample tiles are made in one size, so they show it as text. A photo offers eight common sizes, each with its size in feet, and "Other size" for any size from 50 to 3000 mm.
 - **Your own tile:** "+ Photo" on the card, choose a photo, drag four corners (with a magnifier, or the arrow keys), pick a size, lay it. Glossy, satin and matt. "+ Photo" again adjusts the same photo or takes another.
 
 ### The owner's four changes
@@ -18,6 +18,17 @@ Not merged into `main`: the full set (`npm run check`) and the frame rate still 
 2. The tile's long side is always the size's long side. Unit tests cover the four ways to hold the phone; a browser test covers a photo taken sideways and one stored sideways with a "turn me" note.
 3. Over 60 megapixels: "This photo is over 60 megapixels, too big to open here. Take it again in the normal camera mode, or send a smaller copy." The same advice is given over 30 MB.
 4. The tip sits under the "Choose a photo" button. That button is on the photo screen, one tap after "+ Photo", because a line of text on the folded card would have made it taller.
+
+### The owner's second round
+1. **"Other size":** length and width in mm, 50 to 3000, in either order. Anything else (empty, too small, too big, letters, "2 ft", 59.5) gets: "Type both sides in mm, as whole numbers from 50 to 3000. For example, 2 × 4 ft is 600 × 1200 mm." The button stays at the end of the size row on a phone while the sizes scroll past under it. It works the same in Options.
+2. **Feet** fit on every button, on a second line, so they show for all common sizes and not only the picked one. 800 mm sizes read "2.6 ft" and the 200 mm plank "8 in × 4 ft", because they are not whole feet.
+3. **The size line** is now "What size is this tile? Check the box or ask your dealer." It moved above the sizes and always shows; the "design is cut" note and corner messages have their own line below. That note no longer appears before a corner has been moved.
+4. **The tip** ends with "The whole tile must be in the photo."
+5. **Table in the joints:** 0.5% comes off every edge of an uploaded tile. A unit test with corners 0.3% too far out shows the table without the strip, and none with it.
+
+Colours are not corrected, as asked.
+
+One change nobody asked for: with sizes down to 50 mm, far joints broke into flickering dots. Now they blend into their average once a tile is only a few pixels wide (`src/engine/tileMaterial.ts`). The sample tiles look the same: every pixel of the Spacious room is equal to before (Glossy, Matt); in Grand, the largest room, under 300 of 245,000 pixels differ, by 1 to 5 of 255.
 
 ### Measured
 - First view, straight layout and today's grout: every pixel of the room is the same as in the approved 4B-1 build. Checked on the final build at phone width (Glossy, Matt, light mode), and after the first of the two commits also with Travertine and in high mode.
@@ -28,14 +39,26 @@ Not merged into `main`: the full set (`npm run check`) and the frame rate still 
 
 ### Weak points
 - **A photo's colour is the photo's light.** Yellow lamps give a yellowish floor, and one side brighter than the other shows as a repeating pattern. Nothing corrects this, on purpose.
-- Corners placed a little outside the tile bring a thin line of the table into the joints.
+- A strip of 0.5% is cut off every edge, so corners slightly outside the tile no longer show the table. Corners further out than that (3 mm at the long edges of a 600 × 1200 tile, 6 mm at the short ones) still do.
+- A size typed in cm is laid as mm if it is 50 or more: 60 × 120 becomes a tile of 6 × 12 cm. Below 50 the message explains it.
 - One photo is one face, so a strong vein repeats, although tiles are turned at random.
 - If the photo was cropped before, the size suggestion is less sure. The visitor can always pick another.
 - Reloading the page loses the photo: it is never saved.
-- The size row on a phone scrolls sideways; only the first three to four sizes show at once.
+- The size row on a phone scrolls sideways; two to three sizes show at once. "Other size" always shows.
+- After typing a size and then picking a common one, the typed size has to be typed again.
 
 ### Checked here (software graphics)
-Type check, lint and 142 unit tests pass. Browser tests on the final build, all passing:
+**Second round (only what changed).** Type check, lint and 164 unit tests pass. Browser tests, all passing:
+- "Another size can be typed": in the photo screen and in Options, with every kind of wrong entry, the keyboard, and sizes up to 3000 mm, on phone, tablet and laptop.
+- The whole way from photo to floor on phone and laptop; the photo screen's layout, also with the message showing, on phone (upright, small and sideways), tablet and laptop; sideways photos on phone; corners, keyboard and graphics memory on laptop.
+- Options: folding and card height on phone, tablet and laptop; the rest on phone.
+- The three shader tests on laptop, because the shader changed.
+
+Small changes to the size row's layout came after some of these runs. "Another size can be typed" ran again on the final build and passes on phone and tablet (LAPTOP: still running); the photo layout and the Options height ran again on phone one step before it (the last step only stopped "Other size" from covering a size on tablets, seen in a screenshot; the test now checks that nothing is covered outside phones).
+
+New screenshots in `shots/p4b2/` (`6-sizes`, `7-other-size-message`, `8-typed-size-floor`), phone, tablet and laptop. Numbers 1 to 5 are from the first round and show the old size row.
+
+**First round.** Type check, lint and 142 unit tests passed. Browser tests on that build, all passing:
 - **Photo:** the whole way from photo to floor, and the editor's layout, on phone, tablet and laptop. Sideways, huge, damaged, empty, tiny, HEIC and non-photo files on phone and laptop. Crossed corners, keyboard and memory on laptop.
 - **Options:** all on phone; folding and card height on tablet and laptop.
 - **The rest:** opening the room, credits, downloads only when picked, error messages, engine and memory on laptop; colour check (Statuario neutral, Travertine no colour cast) and layout, upright and sideways, on phone; button names on all three; walking and "every finish looks different" on phone and laptop.
@@ -49,7 +72,7 @@ Screenshots in `shots/p4b2/`, drawn in high mode: Options folded and open, the c
 The preview link holds this build.
 
 ### Not checked
-- Frame rate, real phones, and Safari: choosing from the camera and gallery, HEIC photos on an iPhone, dragging corners with a real finger.
+- Frame rate, real phones, and Safari: choosing from the camera and gallery, HEIC photos on an iPhone, dragging corners with a real finger, and typing a size with the phone's own keyboard on screen.
 - The full `npm run check`, which CLAUDE.md asks for before a merge.
 - `scripts/screenshots.mjs` was updated for the Options button but not run.
 

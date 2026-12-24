@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { commonSizes } from '../data/tileOptions';
 import type { Size } from '../data/types';
-import { closestSize, cornersProblem, cutFor, firstCorners, inPhoto, pictureSize, shapeOf, straighten, type Corners, type Pixels, type Point } from './straighten';
+import { closestSize, cornersProblem, cutFor, firstCorners, inPhoto, pictureSize, shapeOf, straighten, type Corners, type Cut, type Pixels, type Point } from './straighten';
 
 const PHOTO = { width: 2560, height: 1920 };
 
@@ -78,20 +78,20 @@ describe('cutFor', () => {
     },
   );
 
-  it('fits the corners exactly when the shape is within about 10%, with nothing trimmed', () => {
+  it('uses the whole tile but a 0.5% strip off every edge when the shape is within about 10%', () => {
     for (const w of [555, 600, 650]) {
-      expect(cutFor(photograph({ w, h: 1200 }, 0, 0), PHOTO, [1200, 600])).toMatchObject({ across: 1, up: 1, trimmed: false });
+      expect(cutFor(photograph({ w, h: 1200 }, 0, 0), PHOTO, [1200, 600])).toMatchObject({ across: 0.99, up: 0.99, trimmed: false });
     }
   });
 
   it('trims, evenly and never stretching, when the shape is clearly different', () => {
     const long = photograph({ w: 600, h: 1200 }, 0, 0), square = photograph({ w: 600, h: 600 }, 0, 0);
     const toSquare = cutFor(long, PHOTO, [600, 600]);
-    expect(toSquare).toMatchObject({ across: 1, trimmed: true });
-    expect(toSquare.up).toBeCloseTo(0.5);
+    expect(toSquare).toMatchObject({ across: 0.99, trimmed: true });
+    expect(toSquare.up / 0.99).toBeCloseTo(0.5);
     const toLong = cutFor(square, PHOTO, [1200, 600]);
-    expect(toLong).toMatchObject({ up: 1, trimmed: true });
-    expect(toLong.across).toBeCloseTo(0.5);
+    expect(toLong).toMatchObject({ up: 0.99, trimmed: true });
+    expect(toLong.across / 0.99).toBeCloseTo(0.5);
     expect(cutFor(photograph({ w: 700, h: 1200 }, 0, 0), PHOTO, [1200, 600]).trimmed).toBe(true);
   });
 });
@@ -165,6 +165,19 @@ describe('straighten', () => {
     const [redTop, greenLeft] = at(flat, 0.1, 0.1), [redBottom] = at(flat, 0.1, 0.9), [, greenRight] = at(flat, 0.9, 0.1);
     expect(redBottom - redTop).toBeGreaterThan(180);
     expect(greenLeft - greenRight).toBeGreaterThan(180);
+  });
+
+  it('leaves no line of table at the edges when the corners sit a little outside the tile', () => {
+    // A light tile, 600 × 1200 pixels, on a dark table. Every corner is 0.3% too far out.
+    const photo: Pixels = { data: new Uint8ClampedArray(1000 * 1600 * 4).fill(255), width: 1000, height: 1600 };
+    for (let y = 0; y < 1600; y++) for (let x = 0; x < 1000; x++) if (x < 200 || x >= 800 || y < 200 || y >= 1400) photo.data.set([40, 30, 20], (y * 1000 + x) * 4);
+    const [l, r, t, b] = [200 - 1.8, 800 + 1.8, 200 - 3.6, 1400 + 3.6];
+    const corners: Corners = [{ x: l, y: t }, { x: r, y: t }, { x: r, y: b }, { x: l, y: b }];
+    const darkest = (cut: Cut) => straighten(photo, cut, 600, 1200).data.reduce((least, v) => Math.min(least, v), 255);
+    const cut = cutFor(corners, photo, [1200, 600]);
+    expect(darkest({ ...cut, across: 1, up: 1 })).toBeLessThan(60); // without the strip the table shows
+    expect(darkest(cut)).toBe(255);
+    expect(cut.trimmed).toBe(false); // too little to mention
   });
 
   it('copies colours as they are', () => {

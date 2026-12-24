@@ -61,9 +61,11 @@ export type Tile = {
   /**
    * The sizes it is made in; the first one is how it opens. All have the shape of
    * the design, so it is never stretched. (A visitor's photo offers all common
-   * sizes: it is cut again for each, see engine/photoTile.ts.) Laid with the long side across the room (x).
+   * sizes and any typed one: it is cut again for each, see engine/photoTile.ts.) Laid with the long side across the room (x).
    */
   sizesMm: Size[];
+  /** Can the visitor also type a size of their own? Only for their own photo. */
+  anySize?: boolean;
   groutMm: number;
   /** The grout colour it opens with. */
   grout: GroutId;

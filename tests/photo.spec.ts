@@ -46,7 +46,7 @@ async function layTile(page: Page) {
   await expect(editor(page)).toHaveCount(0);
   await page.waitForFunction((b) => document.documentElement.dataset.tile !== b, before);
 }
-const size = (page: Page, name: string) => editor(page).getByRole('group', { name: 'Size' }).getByRole('button', { name: `${name} mm`, exact: true });
+const size = (page: Page, name: string) => editor(page).getByRole('group', { name: 'Size' }).getByRole('button', { name, exact: true });
 /** Colours along the length of the tile's button picture, from one end to the other. */
 const thumb = (page: Page) => page.getByRole('button', { name: 'Your photo' }).locator('img').evaluate(async (img: HTMLImageElement) => {
   await img.decode();
@@ -68,13 +68,15 @@ test('a photo becomes a tile on the floor, and never leaves the device', async (
   const folded = await cardHeight();
   await openEditor(page);
   await expect(page.getByRole('button', { name: 'Choose a photo' })).toBeFocused();
-  await expect(page.getByText('Take it straight from above, in even light, without flash.')).toBeVisible();
+  await expect(page.getByText('Take it straight from above, in even light, without flash. The whole tile must be in the photo.')).toBeVisible();
   const requests: string[] = [];
   page.on('request', (r) => { if (!/^(blob|data):/.test(r.url())) requests.push(r.url()); });
 
   await choose(page, file(await photo()));
+  await expect(page.getByText('What size is this tile? Check the box or ask your dealer.')).toBeVisible();
+  await expect(page.getByText('Part of the design is cut')).toHaveCount(0); // nothing to say before the corners are placed
   await dragCorners(page);
-  await expect(size(page, '600 × 1200')).toHaveAttribute('aria-pressed', 'true'); // suggested from the shape
+  await expect(size(page, '600 × 1200 mm (2 × 4 ft)')).toHaveAttribute('aria-pressed', 'true'); // suggested from the shape
   await expect(page.getByText('Part of the design is cut')).toHaveCount(0);
   await layTile(page);
 
@@ -89,9 +91,9 @@ test('a photo becomes a tile on the floor, and never leaves the device', async (
 
   // Another size cuts the same photo again and keeps the finish.
   await openOptions(page);
-  await lay(page, 'Size', '600 × 600 mm');
+  await lay(page, 'Size', '600 × 600 mm (2 × 2 ft)');
   await page.waitForSelector('html[data-size="600x600"][data-finish="matt"]', { state: 'attached' });
-  await expect(page.getByRole('button', { name: '600 × 600 mm' })).toBeFocused(); // the keyboard keeps its place
+  await expect(page.getByRole('button', { name: '600 × 600 mm (2 × 2 ft)' })).toBeFocused(); // the keyboard keeps its place
   await expect(page.getByText('Part of the design is cut to fit this size.')).toBeVisible();
   const square = await thumb(page);
   expect(square.shape).toBeCloseTo(1, 1);
@@ -115,6 +117,85 @@ test('a photo becomes a tile on the floor, and never leaves the device', async (
   expect(kept).toEqual([0, 0, 0]);
 });
 
+test('another size can be typed, for the photo and later in Options', async ({ page, viewport }) => {
+  const watch = await openRoom(page);
+  await openEditor(page);
+  await choose(page, file(await photo()));
+  await dragCorners(page);
+  const other = page.getByRole('button', { name: 'Other size' });
+  const [length, width, use, back] = [page.getByLabel('Length, mm'), page.getByLabel('Width, mm'), page.getByRole('button', { name: 'Use size' }), page.getByRole('button', { name: 'Back to the list of sizes' })];
+  const wrong = page.getByText('Type both sides in mm, as whole numbers from 50 to 3000. For example, 2 × 4 ft is 600 × 1200 mm.');
+  const inSight = async (what: ReturnType<typeof page.getByRole>) => {
+    const b = (await what.boundingBox())!;
+    expect(b.x).toBeGreaterThanOrEqual(0);
+    expect(b.x + b.width).toBeLessThanOrEqual(viewport!.width);
+    expect(await what.evaluate((el) => { // nothing on top of it
+      const r = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+    })).toBe(true);
+  };
+
+  await inSight(other); // although the row itself scrolls sideways on a phone
+  await other.click();
+  await expect(length).toBeFocused();
+  await expect(wrong).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Lay this tile' })).toHaveCount(0); // not with a half-typed size
+  for (const [l, w, first] of [['', '', length], ['49', '600', length], ['600', '3001', width], ['2 ft', '600', length], ['600', '59.5', width]] as const) {
+    await length.fill(l);
+    await width.fill(w);
+    await use.click();
+    await expect(wrong).toBeVisible();
+    await expect(first).toBeFocused();
+    await expect(first).toHaveAttribute('aria-invalid', 'true');
+  }
+  await page.keyboard.press('Escape'); // leaves the fields, not the photo
+  await expect(other).toBeFocused();
+  await expect(size(page, '600 × 1200 mm (2 × 4 ft)')).toHaveAttribute('aria-pressed', 'true');
+
+  // The short side first is fine too: the long side is worked out.
+  await other.click();
+  await length.fill('450');
+  await width.fill('900');
+  await page.keyboard.press('Enter');
+  await expect(size(page, '450 × 900 mm')).toHaveAttribute('aria-pressed', 'true');
+  await expect(size(page, '450 × 900 mm')).toBeFocused();
+  await inSight(size(page, '450 × 900 mm'));
+  const nothingCovered = async () => { // on phones, also sideways, the row scrolls under "Other size"; anywhere else every button must be free
+    if (viewport!.width <= 600 || viewport!.height <= 500) return;
+    for (const b of await page.getByRole('group', { name: 'Size', exact: true }).getByRole('button').all()) await inSight(b);
+  };
+  await nothingCovered();
+  await expect(page.getByText('Part of the design is cut')).toHaveCount(0); // the same shape as the photo's tile
+  await layTile(page);
+  await page.waitForSelector('html[data-tile^="photo-"][data-size="900x450"]', { state: 'attached' });
+
+  // Again in Options, up to the largest size.
+  await openOptions(page);
+  await page.getByRole('button', { name: 'Size', exact: true }).click();
+  await inSight(other);
+  await nothingCovered();
+  await other.click();
+  await expect(length).toHaveValue('900'); // the typed size, to change
+  await length.fill('3000');
+  await width.fill('4000');
+  await use.click();
+  await expect(wrong).toBeVisible();
+  await inSight(use);
+  await inSight(back);
+  await width.fill('3000');
+  await expect(wrong).toHaveCount(0);
+  await use.click();
+  await page.waitForSelector('html[data-size="3000x3000"]', { state: 'attached' });
+  await expect(page.getByText('Part of the design is cut to fit this size.')).toBeVisible();
+  await lay(page, 'Size', '300 × 300 mm (1 × 1 ft)');
+
+  // A catalogue tile is made in its own sizes only.
+  await pick(page, 'tile', 'Statuario Bianco');
+  await expect(page.getByText('the one size it is made in')).toBeVisible();
+  await expect(other).toHaveCount(0);
+  expect(watch.errors).toEqual([]);
+});
+
 test.describe('photos of every kind', () => {
   test.skip(({ viewport }) => viewport?.width === 820, 'phone and laptop only');
 
@@ -134,7 +215,7 @@ test.describe('photos of every kind', () => {
       // Corner 1 is always the top left one in the photo.
       const inOrder = corners.map((c) => [...c]).sort((a, b) => Math.atan2(a[1] - 0.5, a[0] - 0.5) - Math.atan2(b[1] - 0.5, b[0] - 0.5));
       await dragCorners(page, inOrder);
-      await expect(size(page, '600 × 1200')).toHaveAttribute('aria-pressed', 'true');
+      await expect(size(page, '600 × 1200 mm (2 × 4 ft)')).toHaveAttribute('aria-pressed', 'true');
       await layTile(page);
       const seen = await thumb(page);
       expect(seen.shape, name).toBeCloseTo(2, 1);
@@ -211,6 +292,14 @@ test('the editor fits the screen, also sideways', async ({ page, viewport }) => 
     expect(frame!.height).toBeGreaterThan(s.height * 0.4); // big enough to place corners on
     for (const name of ['Another photo', 'Lay this tile', 'Back to the room']) await inside(name, await page.getByRole('button', { name }).boundingBox());
     await inside('tip', await page.getByText('Take it straight from above').boundingBox());
+    // The same while a size is typed, with the message on show.
+    await page.getByRole('button', { name: 'Other size' }).click();
+    await page.getByRole('button', { name: 'Use size' }).click();
+    expect((await page.locator('.corner-photo').boundingBox())!.height).toBeGreaterThan(s.height * 0.35);
+    await inside('message', await page.getByRole('alert').boundingBox());
+    for (const name of ['Use size', 'Back to the list of sizes', 'Back to the room']) await inside(name, await page.getByRole('button', { name }).boundingBox());
+    await inside('tip', await page.getByText('Take it straight from above').boundingBox());
+    await page.getByRole('button', { name: 'Back to the list of sizes' }).click();
   }
 });
 
@@ -229,7 +318,7 @@ test.describe('memory', () => {
     const count = () => page.evaluate(() => window.ceramica?.gpuMemory?.());
     const before = await count();
     for (const c of ['#b0a898', '#8a8478', '#d8d2c4', '#605a50']) await layOne(c);
-    for (const s of ['600 × 600 mm', '300 × 300 mm', '600 × 1200 mm']) await lay(page, 'Size', s);
+    for (const s of ['600 × 600 mm (2 × 2 ft)', '300 × 300 mm (1 × 1 ft)', '600 × 1200 mm (2 × 4 ft)']) await lay(page, 'Size', s);
     await page.waitForTimeout(500);
     expect(await count()).toEqual(before);
   });
