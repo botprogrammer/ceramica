@@ -62,7 +62,7 @@ export function BounceLight({ room, floorTile, wallTile, gardenView, gardenLight
       scene.background = null;
       drawFloorMirror(scene, startView(room, camera as THREE.PerspectiveCamera));
       scene.background = gardenLight;
-      scene.backgroundIntensity = 1;
+      scene.backgroundIntensity = room.exposure;
       gl.shadowMap.needsUpdate = true;
       const at = new THREE.Vector3(0, 1.4, -room.depth * 0.0625);
       for (let i = 0; i < 2; i++) {

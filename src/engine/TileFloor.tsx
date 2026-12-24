@@ -19,7 +19,7 @@ export function TileFloor({ room, cover, atlas, relief, quality }: Props) {
   const floor = useRef<THREE.Mesh>(null);
   const uniforms = useMemo(() => newTileUniforms(), []);
   const material = useMemo(() => tileMaterial(uniforms, 'plane'), [uniforms]);
-  const mirror = useMemo(() => new PlanarReflection(0), []);
+  const mirror = useMemo(() => new PlanarReflection(new THREE.Vector3(), new THREE.Vector3(0, 1, 0), true), []);
   useEffect(() => () => material.dispose(), [material]);
   useEffect(() => () => mirror.dispose(), [mirror]);
 

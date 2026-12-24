@@ -4,8 +4,9 @@ import type { Room } from '../types';
 
 export const cosy: Room = {
   id: 'cosy',
+  place: 'living',
   name: 'Living room',
-  size: 'Cosy',
+  label: 'Cosy',
   width: 5.4,
   depth: 4.8,
   height: 3.0,
@@ -18,6 +19,9 @@ export const cosy: Room = {
 
   // The left wall, behind the console: no window, and in full view when the room opens.
   tileWalls: ['left'],
+  opensWith: { floor: { tile: 'statuario-bianco', finish: 'glossy' }, wall: null },
+  mouldings: true,
+  mirrors: [],
 
   furniture: [
     // Back wall, right of the window
@@ -55,6 +59,7 @@ export const cosy: Room = {
   // High sun from the front left of the window, so a patch of sunlight with
   // the window bars in it falls on the floor beside the armchair.
   sun: { direction: [0.42, -0.8, 0.42], target: [-0.4, 0, -1.6] },
+  exposure: 1,
   viewTurn: 126,
 
   // From the front-right corner, looking diagonally at the window corner: two

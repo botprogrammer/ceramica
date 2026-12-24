@@ -69,7 +69,7 @@ test.describe('every room', () => {
   test.skip(({ hasTouch }) => hasTouch, 'once is enough');
 
   for (const room of rooms) {
-    test(`${room.size}: both views start clear of the walls and furniture`, async ({ page }) => {
+    test(`${room.label}: both views start clear of the walls and furniture`, async ({ page }) => {
       await page.goto(`/?test&room=${room.id}`);
       await page.waitForSelector(`html[data-room="${room.id}"][data-ready="1"]`, { state: 'attached', timeout: 120_000 });
       const feet = await footprints(page);

@@ -49,6 +49,17 @@ def ring_at(outline, z, shrink=0.0, centre=None):
     return out
 
 
+def smooth(rows, steps=3):
+    """More rows between the given ones, along a smooth curve through them."""
+    out = []
+    for i in range(len(rows) - 1):
+        a, b, c, d = rows[max(i - 1, 0)], rows[i], rows[i + 1], rows[min(i + 2, len(rows) - 1)]
+        for s in range(steps):
+            t = s / steps
+            out.append([.5 * (2 * q + (r - p) * t + (2 * p - 5 * q + 4 * r - v) * t * t + (3 * q - p - 3 * r + v) * t ** 3) for p, q, r, v in zip(a, b, c, d)])
+    return out + [list(rows[-1])]
+
+
 def drawn_in(outline, z, part):
     """The outline drawn towards its middle: for flat tops, where moving the edge inwards would tangle."""
     cy = sum(p[1] for p in outline) / len(outline)
@@ -60,7 +71,7 @@ def toilet(k):
     rim = 0.385
     rows = []
     # From the foot of the bowl, tucked under at the wall, up to the rim.
-    for t, w, l, sq in [(0.0, .20, .24, .06), (.03, .235, .285, .07), (.10, .268, .345, .08), (.22, .298, .41, .09), (.38, .322, .462, .095), (.56, .340, .498, .10), (.75, .352, .518, .10), (.90, .358, .527, .10), (1.0, .360, .530, .10)]:
+    for t, w, l, sq in smooth([(0.0, .20, .24, .06), (.03, .235, .285, .07), (.10, .268, .345, .08), (.22, .298, .41, .09), (.38, .322, .462, .095), (.56, .340, .498, .10), (.75, .352, .518, .10), (.90, .358, .527, .10), (1.0, .360, .530, .10)]):
         z = 0.085 + (rim - 0.085) * t
         rows.append([(x, y, z) for x, y in d_outline(w, l, sq)])
     top = d_outline(.36, .53)
@@ -191,7 +202,7 @@ def shower(k):
 
 
 def shower_glass(k):
-    """A fixed glass panel, 1100 × 2100 × 8 mm, in brass channels, with a stay bar. The wall is at y = 0; the panel stands along -y."""
+    """A fixed glass panel, 1100 × 2100 × 8 mm, in brass channels. The wall is at y = 0; the panel stands along -y."""
     glass = material('clear_glass', '#f2fbf7', 0.02, alpha=.10)
     edge = material('glass_edge', '#9cc7b4', 0.1, alpha=.75)
     L, H, T = 1.10, 2.10, .004
@@ -203,8 +214,6 @@ def shower_glass(k):
     add('edge_top', [(-T, -L, H), (T, -L, H), (T, -.012, H), (-T, -.012, H)], [(0, 1, 2, 3)], edge, smooth=False)
     box('wall_channel', (-.009, -.022, 0), (.009, 0, H), k.brass, .0012)
     box('floor_channel', (-.009, -L, 0), (.009, -.02, .014), k.brass, .0012)
-    # The stay bar runs from the top of the glass across to the side wall (towards -x).
-    box('clamp', (-.016, -L + .06, H - .020), (.016, -L + .10, H + .024), k.brass, .003)
 
 
 def towel_rail(k):
@@ -312,7 +321,8 @@ def door(k):
     for i in range(n):
         a = -w / 2 + w * i / n
         wood_uv(box(f'board{i}', (a + .001, -.018, .008), (a + w / n - .001, -.002, h), k.teak, .0015), 'z', seed=i)
-    box('behind', (-w / 2, -.012, .006), (w / 2, -.001, h), k.dark, 0)
+    # Seen only through the fine grooves. Not black: from a distance, or in the mirror, thin black lines break into dots.
+    box('behind', (-w / 2, -.0145, .006), (w / 2, -.001, h), material('groove', '#4a2d19', .7), 0)
     x = w / 2 - .065
     lathe('rose', [(0, .008), (.024, .008), (.026, .006), (.026, 0)], k.brass, at=(x, -.018, 1.0), steps=40, axis='y')
     tube('lever', soft([(x, -.024, 1.0), (x, -.066, 1.0), (x - .125, -.066, 1.0)], .016), .0085, k.brass, 20)

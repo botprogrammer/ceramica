@@ -2,9 +2,12 @@
 // size, as a texture for the floor or the wall and small pictures for the buttons.
 import * as THREE from 'three';
 import { commonSizes } from '../data/tileOptions';
-import type { Size, Surface, Tile } from '../data/types';
+import type { Place, Size, Surface, Tile } from '../data/types';
 import { cutFor, pictureSize, straighten, type Corners } from '../tiles/straighten';
 import type { Assets } from './loadAssets';
+
+/** Where a cut of a photo is laid. Each place keeps its own, as each keeps its own tiles. */
+export type Slot = `${Place}-${Surface}`;
 
 /** The photo's working copy (upright), and the tile's corners in it. */
 export type TilePhoto = { canvas: HTMLCanvasElement; corners: Corners };
@@ -14,8 +17,8 @@ export const isPhoto = (tile: Tile) => tile.id.startsWith(PHOTO_ID);
 
 let made = 0;
 
-/** Cuts the photo for `size`. Returns the tile, and the assets with its pictures in them; an earlier cut for the same surface is dropped. */
-export function photoTile(photo: TilePhoto, size: Size, surface: Surface, assets: Assets): { tile: Tile; assets: Assets; trimmed: boolean } {
+/** Cuts the photo for `size`. Returns the tile, and the assets with its pictures in them; an earlier cut for the same slot is dropped. */
+export function photoTile(photo: TilePhoto, size: Size, slot: Slot, assets: Assets): { tile: Tile; assets: Assets; trimmed: boolean } {
   const { canvas, corners } = photo;
   const cut = cutFor(corners, canvas, size);
   const { width, height } = pictureSize(cut, size);
@@ -30,7 +33,7 @@ export function photoTile(photo: TilePhoto, size: Size, surface: Surface, assets
   texture.anisotropy = 8;
   texture.minFilter = THREE.LinearMipmapLinearFilter;
 
-  const mine = `${PHOTO_ID}${surface}-`;
+  const mine = `${PHOTO_ID}${slot}-`;
   const id = `${mine}${++made}`; // a new cut is a new tile
   const swatchUrl = smaller(picture, 512, false);
   const tile: Tile = {

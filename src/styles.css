@@ -70,6 +70,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--green); outline
   border: 0; background: transparent; color: #fff; font-size: 14px; font-weight: 560;
   padding: 0 14px; min-height: 36px; border-radius: 999px; cursor: pointer; transition: background 0.25s, color 0.25s;
 }
+.rooms .next-place { margin-left: 7px; } /* a thin line between the living room's sizes and the other rooms */
+.rooms .next-place::before { content: ''; position: absolute; width: 1px; height: 18px; margin: 1px 0 0 -18px; background: rgba(255, 255, 255, 0.4); }
 .rooms button:hover { background: rgba(255, 255, 255, 0.14); }
 .rooms button.on { background: var(--card); color: var(--ink); }
 
@@ -253,10 +255,10 @@ p.choices { color: var(--muted); padding-left: 10px; }
   .brand .word { font-size: 20px; }
   .brand .sub { font-size: 12px; }
   .rooms { top: calc(66px + var(--safe-t)); }
-  .rooms button { font-size: 13px; min-height: 32px; padding: 0 13px; }
+  .rooms button { font-size: 13px; min-height: 32px; padding: 0 12px; flex: none; }
   .card { top: calc(110px + var(--safe-t)); bottom: auto; animation-name: fade-x; }
   /* The room sizes on the left, floor or wall on the right, in one line above the card. */
-  .rooms { left: 12px; transform: none; }
+  .rooms { left: 12px; right: 144px; transform: none; overflow-x: auto; scrollbar-width: none; }
   .surfaces { left: auto; right: 0; transform: none; bottom: calc(100% + 6px); background: rgba(30, 22, 14, 0.32); }
   .surfaces button { font-size: 13px; min-height: 32px; padding: 0 13px; }
   .switching { top: calc(218px + var(--safe-t)); }

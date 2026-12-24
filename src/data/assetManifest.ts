@@ -9,6 +9,18 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 632450
   },
   {
+    "url": "assets/models/basin-tap.glb",
+    "bytes": 31080
+  },
+  {
+    "url": "assets/models/basin.glb",
+    "bytes": 53332
+  },
+  {
+    "url": "assets/models/bath-mat.glb",
+    "bytes": 203244
+  },
+  {
     "url": "assets/models/bistro-table.glb",
     "bytes": 170256
   },
@@ -49,8 +61,16 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 385964
   },
   {
+    "url": "assets/models/drain.glb",
+    "bytes": 4144
+  },
+  {
     "url": "assets/models/elephant.glb",
     "bytes": 144864
+  },
+  {
+    "url": "assets/models/folded-towels.glb",
+    "bytes": 258460
   },
   {
     "url": "assets/models/lounge-chair.glb",
@@ -59,6 +79,10 @@ export const ASSETS: { url: string; bytes: number }[] = [
   {
     "url": "assets/models/low-table.glb",
     "bytes": 142168
+  },
+  {
+    "url": "assets/models/mirror-frame.glb",
+    "bytes": 37312
   },
   {
     "url": "assets/models/picture-frame.glb",
@@ -73,12 +97,28 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 1316416
   },
   {
+    "url": "assets/models/shower-glass.glb",
+    "bytes": 6504
+  },
+  {
+    "url": "assets/models/shower-shelf.glb",
+    "bytes": 59784
+  },
+  {
+    "url": "assets/models/shower.glb",
+    "bytes": 224444
+  },
+  {
     "url": "assets/models/side-table.glb",
     "bytes": 178292
   },
   {
     "url": "assets/models/slim-vase.glb",
     "bytes": 281212
+  },
+  {
+    "url": "assets/models/soap-set.glb",
+    "bytes": 66628
   },
   {
     "url": "assets/models/sofa.glb",
@@ -89,12 +129,32 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 460096
   },
   {
+    "url": "assets/models/teak-door.glb",
+    "bytes": 89476
+  },
+  {
     "url": "assets/models/terracotta-plant.glb",
     "bytes": 576384
   },
   {
+    "url": "assets/models/toilet.glb",
+    "bytes": 115020
+  },
+  {
+    "url": "assets/models/towel-rail.glb",
+    "bytes": 255604
+  },
+  {
+    "url": "assets/models/vanity.glb",
+    "bytes": 134448
+  },
+  {
     "url": "assets/models/vase-flowers.glb",
     "bytes": 267004
+  },
+  {
+    "url": "assets/models/wall-lamp.glb",
+    "bytes": 63656
   },
   {
     "url": "assets/tiles/statuario-atlas.webp",
@@ -133,4 +193,4 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 2772
   }
 ];
-export const ASSET_BYTES = 11049963;
+export const ASSET_BYTES = 12653099;

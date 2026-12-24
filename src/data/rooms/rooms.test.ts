@@ -1,33 +1,37 @@
 // Checks every room's data, so a mistake in a new room file shows up here and
 // not as a broken scene.
 import { describe, expect, it } from 'vitest';
-import { checkOpenings } from '../../engine/walls';
+import { checkOpenings, wallFrame } from '../../engine/walls';
 import { findModel } from '../furniture';
+import { findTile } from '../tiles';
 import type { Room, Vec3 } from '../types';
 import { defaultRoom, findRoom, rooms } from './index';
 
 const inside = (room: Room, [x, , z]: Vec3, margin = 0) =>
   Math.abs(x) <= room.width / 2 - margin && Math.abs(z) <= room.depth / 2 - margin;
 
+const living = rooms.filter((r) => r.place === 'living');
+
 describe('rooms', () => {
   it('come in three sizes, smallest first, and open on Spacious', () => {
-    expect(rooms.map((r) => r.size)).toEqual(['Cosy', 'Spacious', 'Grand']);
-    expect(rooms.map((r) => r.width * r.depth)).toEqual([...rooms.map((r) => r.width * r.depth)].sort((a, b) => a - b));
-    expect(defaultRoom.size).toBe('Spacious');
+    expect(living.map((r) => r.label)).toEqual(['Cosy', 'Spacious', 'Grand']);
+    expect(living.map((r) => r.width * r.depth)).toEqual([...living.map((r) => r.width * r.depth)].sort((a, b) => a - b));
+    expect(rooms.slice(0, 3)).toEqual(living); // they come first in the row of buttons
+    expect(defaultRoom.label).toBe('Spacious');
     expect(new Set(rooms.map((r) => r.id)).size).toBe(rooms.length);
-    expect(findRoom('grand')?.size).toBe('Grand');
+    expect(findRoom('grand')?.label).toBe('Grand');
     expect(findRoom('nope')).toBeUndefined();
   });
 
   it('have the agreed sizes, with higher ceilings as they grow', () => {
-    expect(rooms.map((r) => [r.width, r.depth])).toEqual([[5.4, 4.8], [7.5, 6], [10, 7.5]]);
-    const heights = rooms.map((r) => r.height);
+    expect(living.map((r) => [r.width, r.depth])).toEqual([[5.4, 4.8], [7.5, 6], [10, 7.5]]);
+    const heights = living.map((r) => r.height);
     expect(heights).toEqual([...heights].sort((a, b) => a - b));
     expect(new Set(heights).size).toBe(3);
   });
 
   for (const room of rooms) {
-    describe(room.size, () => {
+    describe(room.label, () => {
       it('has openings that fit their walls', () => {
         expect(checkOpenings(room)).toEqual([]);
       });
@@ -57,6 +61,19 @@ describe('rooms', () => {
       it('has at least one wall to tile, each listed once', () => {
         expect(room.tileWalls.length).toBeGreaterThan(0);
         expect(new Set(room.tileWalls).size).toBe(room.tileWalls.length);
+      });
+
+      it('opens with tiles from the catalogue, in a finish they are made in', () => {
+        for (const start of [room.opensWith.floor, room.opensWith.wall]) if (start) expect(findTile(start.tile).finishes).toContain(start.finish);
+      });
+
+      it('has its mirrors on a wall, clear of windows, floor and ceiling', () => {
+        for (const m of room.mirrors) {
+          expect(m.height - m.radius).toBeGreaterThan(0.5);
+          expect(m.height + m.radius).toBeLessThan(room.height);
+          expect(Math.abs(m.along) + m.radius).toBeLessThan(wallFrame(room, m.wall).length / 2);
+          for (const o of room.openings.filter((x) => x.wall === m.wall)) expect(Math.abs(o.center - m.along)).toBeGreaterThan(o.width / 2 + m.radius);
+        }
       });
 
       it('has downlights on the ceiling inside the room', () => {

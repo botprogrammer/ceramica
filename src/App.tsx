@@ -5,13 +5,13 @@ import type * as THREE from 'three';
 import { defaultRoom, findRoom, rooms } from './data/rooms';
 import { finishes } from './data/finishes';
 import { findGrout, patterns } from './data/tileOptions';
-import { tiles } from './data/tiles';
-import type { Cover, Laying, Pattern, Room, Size, Surface, Tile } from './data/types';
+import { findTile, tiles } from './data/tiles';
+import type { Cover, Laying, Pattern, Place, Room, Size, Start, Surface, Tile } from './data/types';
 import { loadAssets, type Assets, type Choice, type Progress } from './engine/loadAssets';
 import { Viewer } from './engine/Viewer';
 import { pickFloorSpot } from './engine/floorSpot';
 import type { FurnitureLayout } from './engine/Furniture';
-import { isPhoto, photoTile, type TilePhoto } from './engine/photoTile';
+import { isPhoto, photoTile, type Slot, type TilePhoto } from './engine/photoTile';
 import { Loader } from './ui/Loader';
 import { TileCard } from './ui/TileCard';
 import { RoomPicker } from './ui/RoomPicker';
@@ -21,6 +21,9 @@ import { Compare, type CaptureRequest } from './ui/Compare';
 import { Credits } from './ui/Credits';
 import { CUT_NOTE, PhotoEditor } from './ui/PhotoEditor';
 import { Problem, problemFor, type ProblemKind } from './ui/Problem';
+
+/** "a grand living room", "a bathroom" */
+const describe = (room: Room) => (room.place === 'living' ? `a ${room.label.toLowerCase()} living room` : `a ${room.name.toLowerCase()}`);
 
 function hasWebGL2() {
   try {
@@ -40,7 +43,10 @@ function firstRoom(): Room {
 const asItOpens = (tile: Tile, pattern: Pattern, size = tile.sizesMm[0]): Cover => ({
   tile, finish: tile.finishes[0], laying: { size, pattern, grout: findGrout(tile.grout) },
 });
-const firstChoice = (): Choice => ({ room: firstRoom(), floor: asItOpens(tiles[0], patterns[0]), wall: null });
+const start = ({ tile, finish }: Start): Cover => ({ ...asItOpens(findTile(tile), patterns[0]), finish });
+/** A room with the tiles it opens with. */
+const opening = (room: Room): Choice => ({ room, floor: start(room.opensWith.floor), wall: room.opensWith.wall && start(room.opensWith.wall) });
+const firstChoice = (): Choice => opening(firstRoom());
 
 /** The visitor's own tile as cut for the floor or the wall. */
 type OwnTile = { photo: TilePhoto; tile: Tile; size: Size; trimmed: boolean };
@@ -64,7 +70,9 @@ export function App() {
   const [open, setOpen] = useState<'options' | 'compare' | null>(null);
   // The visitor's own tile, once laid, and whether its editor is open. The floor and the wall
   // each have their own cut, so the same photo can be laid in two sizes.
-  const [own, setOwn] = useState<Partial<Record<Surface, OwnTile>>>({});
+  const [own, setOwn] = useState<Partial<Record<Slot, OwnTile>>>({});
+  // The tiles of the kinds of room the visitor has left, for when they come back.
+  const [kept, setKept] = useState<Partial<Record<Place, Choice>>>({});
   const [editing, setEditing] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [credits, setCredits] = useState(onCreditsPage);
@@ -128,14 +136,19 @@ export function App() {
   // What the card is about now: the cover of the floor or the wall (null: a painted wall).
   const cover = wanted[surface];
   const setCover = (change: (c: Cover | null) => Cover | null) => setWanted((w) => ({ ...w, [surface]: change(w[surface]) }));
-  const cut = own[surface];
-  const anyCut = cut ?? own.floor ?? own.wall; // a photo laid on one surface is offered on the other too
+  const slot: Slot = `${wanted.room.place}-${surface}`;
+  const cut = own[slot];
+  const anyCut = cut ?? Object.values(own).at(-1); // a photo laid somewhere is offered everywhere
   /** Cuts the visitor's photo for a size and lays it. Already there: its finish, pattern and grout stay. */
   const layPhoto = (photo: TilePhoto, size: Size) => {
     if (!loaded.current) return;
-    const { tile, assets: a, trimmed } = photoTile(photo, size, surface, loaded.current);
+    const { tile, assets: a, trimmed } = photoTile(photo, size, slot, loaded.current);
     loaded.current = a;
-    setOwn((o) => ({ ...o, [surface]: { photo, tile, size, trimmed } }));
+    setOwn((o) => {
+      const others = { ...o };
+      delete others[slot]; // so the newest comes last
+      return { ...others, [slot]: { photo, tile, size, trimmed } };
+    });
     setCover((c) => (c && isPhoto(c.tile) ? { ...c, tile, laying: { ...c.laying, size } } : asItOpens(tile, c?.laying.pattern ?? patterns[0], size)));
     setEditing(false);
   };
@@ -143,6 +156,13 @@ export function App() {
     if (t === cover?.tile) return;
     if (anyCut && t === anyCut.tile && t !== cut?.tile) layPhoto(anyCut.photo, anyCut.size);
     else setCover((c) => asItOpens(t, c?.laying.pattern ?? patterns[0], t === cut?.tile ? cut.size : undefined));
+  };
+  /** Another size of the same kind of room keeps the tiles on show; another kind has its own. */
+  const pickRoom = (next: Room) => {
+    if (next.place === wanted.room.place) return setWanted((w) => ({ ...w, room: next }));
+    setKept((k) => ({ ...k, [wanted.room.place]: wanted }));
+    setWanted({ ...(kept[next.place] ?? opening(next)), room: next });
+    setOpen(null);
   };
   const changeLaying = (part: Partial<Laying>) => {
     if (part.size && cut && cover?.tile === cut.tile) layPhoto(cut.photo, part.size);
@@ -160,7 +180,7 @@ export function App() {
   const downloading = ready && wanted !== shown && progress.loaded < progress.total;
   return (
     <>
-      <main className="stage" aria-label={`3D view of a ${room.size.toLowerCase()} living room with ${floor.tile.name} tiles on the floor${wall ? ` and ${wall.tile.name} tiles on the wall` : ''}. Drag or use the arrow keys to look around; tap the floor to walk there.`}>
+      <main className="stage" aria-label={`3D view of ${describe(room)} with ${floor.tile.name} tiles on the floor${wall ? ` and ${wall.tile.name} tiles on the wall` : ''}. Drag or use the arrow keys to look around; tap the floor to walk there.`}>
         {assets && (
           <Viewer room={room} floor={floor} wall={wall} facing={surface} assets={assets} paused={editing} onReady={onReady} onFrame={onFrame} onContextLost={onContextLost} />
         )}
@@ -174,7 +194,7 @@ export function App() {
 
         {ready && (
           <>
-            <RoomPicker rooms={rooms} current={wanted.room} onPick={(r) => setWanted((w) => ({ ...w, room: r }))} />
+            <RoomPicker rooms={rooms} current={wanted.room} onPick={pickRoom} />
             <Hint />
             <TileCard
               surface={surface}

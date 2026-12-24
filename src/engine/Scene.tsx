@@ -16,6 +16,7 @@ import { Furniture, type FurnitureLayout } from './Furniture';
 import { Marks } from './Marks';
 import { TileFloor } from './TileFloor';
 import { TiledWalls } from './TiledWalls';
+import { WallMirror } from './WallMirror';
 import { wallToFace } from './walls';
 import { Lights } from './Lights';
 import { BounceLight } from './BounceLight';
@@ -94,6 +95,7 @@ export function Scene({ room, floor, wall, facing, assets, quality, pixelRatio, 
       <RoomShell room={room} m={m} />
       <Openings room={room} m={m} />
       <Furniture placements={room.furniture} models={assets.models} onLayout={onLayout} />
+      {room.mirrors.map((mirror, i) => <WallMirror key={`${room.id}-${i}`} room={room} mirror={mirror} quality={quality} />)}
       <Marks marks={marks} />
       <TileFloor room={room} cover={floor} quality={quality} {...onFloor} />
       {wall && onWall && <TiledWalls room={room} cover={wall} floor={floor} quality={quality} {...onWall} />}

@@ -71,6 +71,15 @@ export function wallToFace(room: Room, wall: Wall): { x: number; z: number } {
   return wallToRoom(f, (widest.a0 + widest.a1) / 2, 0);
 }
 
+/** The ceiling as flat pieces (x0..x1, z0..z1) round its skylight, reaching over the walls by `over`. */
+export function ceilingPieces(room: Room, over: number): { x0: number; x1: number; z0: number; z1: number }[] {
+  const all = { x0: -room.width / 2 - over, x1: room.width / 2 + over, z0: -room.depth / 2 - over, z1: room.depth / 2 + over };
+  const s = room.skylight;
+  if (!s) return [all];
+  const hole = { x0: s.x - s.width / 2, x1: s.x + s.width / 2, z0: s.z - s.depth / 2, z1: s.z + s.depth / 2 };
+  return [{ ...all, x1: hole.x0 }, { ...all, x0: hole.x1 }, { ...hole, z0: all.z0, z1: hole.z0 }, { ...hole, z0: hole.z1, z1: all.z1 }];
+}
+
 /** Stretches of floor line along a wall that get skirting (everywhere except across doors). */
 export function skirtingRuns(length: number, openings: Opening[]): [number, number][] {
   const doors = openings.filter((o) => o.sill < 0.1).map((o) => [o.center - o.width / 2, o.center + o.width / 2]).sort((p, q) => p[0] - q[0]);

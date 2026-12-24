@@ -32,3 +32,9 @@ export const tiles: Tile[] = [
     note: 'sample tile',
   },
 ];
+
+export function findTile(id: string): Tile {
+  const t = tiles.find((x) => x.id === id);
+  if (!t) throw new Error(`Unknown tile "${id}" (add it to src/data/tiles.ts)`);
+  return t;
+}

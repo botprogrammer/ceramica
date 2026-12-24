@@ -55,6 +55,23 @@ export const models: Model[] = [
   { id: 'brass-jug', file: 'assets/models/brass-jug.glb', label: 'Brass jug' },
   { id: 'slim-vase', file: 'assets/models/slim-vase.glb', label: 'Marble vase' },
   { id: 'low-table', file: 'assets/models/low-table.glb', label: 'Low table' },
+
+  // The bathroom: our own models (scripts/own-models)
+  { id: 'toilet', file: 'assets/models/toilet.glb', label: 'Toilet' },
+  { id: 'vanity', file: 'assets/models/vanity.glb', label: 'Vanity' },
+  { id: 'basin', file: 'assets/models/basin.glb', label: 'Basin' },
+  { id: 'basin-tap', file: 'assets/models/basin-tap.glb', label: 'Tap' },
+  { id: 'mirror-frame', file: 'assets/models/mirror-frame.glb', label: 'Mirror' },
+  { id: 'wall-lamp', file: 'assets/models/wall-lamp.glb', label: 'Wall lamp' },
+  { id: 'shower', file: 'assets/models/shower.glb', label: 'Shower' },
+  { id: 'shower-glass', file: 'assets/models/shower-glass.glb', label: 'Shower glass' },
+  { id: 'shower-shelf', file: 'assets/models/shower-shelf.glb', label: 'Shower shelf' },
+  { id: 'drain', file: 'assets/models/drain.glb', label: 'Drain' },
+  { id: 'towel-rail', file: 'assets/models/towel-rail.glb', label: 'Towel' },
+  { id: 'folded-towels', file: 'assets/models/folded-towels.glb', label: 'Towels' },
+  { id: 'soap-set', file: 'assets/models/soap-set.glb', label: 'Soap' },
+  { id: 'teak-door', file: 'assets/models/teak-door.glb', label: 'Door' },
+  { id: 'bath-mat', file: 'assets/models/bath-mat.glb', label: 'Bath mat' },
 ];
 
 export function findModel(id: string): Model {

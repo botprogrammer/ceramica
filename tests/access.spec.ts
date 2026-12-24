@@ -18,7 +18,7 @@ test.describe('keyboard', () => {
   test('Tab reaches the finish switch and Enter changes it, with a visible focus ring', async ({ page }) => {
     await openRoom(page);
     const matt = page.getByRole('button', { name: 'Matt', exact: true });
-    for (let i = 0; i < 10 && !(await matt.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab');
+    for (let i = 0; i < 20 && !(await matt.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab');
     await expect(matt).toBeFocused();
     const outline = await matt.evaluate((el) => getComputedStyle(el).outlineStyle);
     expect(outline).not.toBe('none');

@@ -13,9 +13,16 @@ RectAreaLightUniformsLib.init();
 
 const SKY_LIGHT = 7.0; // brightness of the sky seen through an opening
 
+function skylight({ x, z, width, depth }: NonNullable<Room['skylight']>, room: Room) {
+  const light = new THREE.RectAreaLight('#f4f6fb', SKY_LIGHT * room.exposure, width, depth);
+  light.position.set(x, room.height - 0.01, z);
+  light.lookAt(x, 0, z);
+  return light;
+}
+
 export function Lights({ room }: { room: Room }) {
   const sun = useMemo(() => {
-    const light = new THREE.DirectionalLight('#fff4e2', 7.5);
+    const light = new THREE.DirectionalLight('#fff4e2', 7.5 * room.exposure);
     const dir = new THREE.Vector3(...room.sun.direction).normalize();
     light.target.position.set(...room.sun.target);
     light.position.copy(light.target.position).addScaledVector(dir, -12);
@@ -31,15 +38,15 @@ export function Lights({ room }: { room: Room }) {
     return light;
   }, [room]);
 
-  const sky = useMemo(() => room.openings.map((o) => {
+  const sky = useMemo(() => [...room.openings.map((o) => {
     const f = wallFrame(room, o.wall);
-    const light = new THREE.RectAreaLight('#f4f6fb', SKY_LIGHT, o.width, o.head - o.sill);
+    const light = new THREE.RectAreaLight('#f4f6fb', SKY_LIGHT * room.exposure, o.width, o.head - o.sill);
     const at = wallToRoom(f, o.center, -0.02);
     const inward = wallToRoom(f, o.center, 1);
     light.position.set(at.x, (o.sill + o.head) / 2, at.z);
     light.lookAt(inward.x, (o.sill + o.head) / 2, inward.z);
     return light;
-  }), [room]);
+  }), ...(room.skylight ? [skylight(room.skylight, room)] : [])], [room]);
 
   useEffect(() => () => {
     sun.dispose();

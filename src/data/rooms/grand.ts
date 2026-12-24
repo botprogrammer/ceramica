@@ -6,8 +6,9 @@ import type { Room } from '../types';
 
 export const grand: Room = {
   id: 'grand',
+  place: 'living',
   name: 'Living room',
-  size: 'Grand',
+  label: 'Grand',
   width: 10,
   depth: 7.5,
   height: 3.6,
@@ -23,6 +24,9 @@ export const grand: Room = {
   // The sofa wall. It has an opening, but it is the only long wall in view when the
   // room opens; the walls without one are beside or behind the visitor.
   tileWalls: ['back'],
+  opensWith: { floor: { tile: 'statuario-bianco', finish: 'glossy' }, wall: null },
+  mouldings: true,
+  mirrors: [],
 
   furniture: [
     // Back wall, right of the garden doors
@@ -73,6 +77,7 @@ export const grand: Room = {
 
   // The same high sun: long patches of light through the doors and the window.
   sun: { direction: [0.42, -0.8, 0.42], target: [-2.4, 0, -2.2] },
+  exposure: 1,
   viewTurn: 126,
 
   // From the front-right, across the open floor towards the garden doors.

@@ -148,22 +148,42 @@ export type Placement = {
   on?: string;
 };
 
+/** What kind of room it is. Each kind keeps the tiles the visitor picked for it. */
+export type Place = 'living' | 'bathroom';
+
+/** A round mirror hanging on a wall. Its brass ring is a model (mirror-frame); this is the glass in it. */
+export type RoundMirror = { wall: Wall; /** Along the wall from its middle, as for openings. */ along: number; /** Height of its middle. */ height: number; radius: number };
+
+/** What a surface wears when the room is first opened. */
+export type Start = { tile: string; finish: Finish };
+
 export type Room = {
   id: string;
+  place: Place;
+  /** "Living room", "Bathroom". */
   name: string;
-  /** The size as the visitor picks it: "Cosy", "Spacious", "Grand". */
-  size: string;
+  /** What the button that picks it says: "Cosy", "Spacious", "Grand", "Bathroom". */
+  label: string;
   width: number; // x
   depth: number; // z
   height: number;
   wallThickness: number;
   openings: Opening[];
-  /** The walls that get the visitor's wall tile. They are painted until one is picked. */
+  /** The walls that get the visitor's wall tile. */
   tileWalls: Wall[];
+  /** The tiles it opens with; `wall: null` is a painted wall. */
+  opensWith: { floor: Start; wall: Start | null };
+  /** Wood skirting and a cornice. A room tiled from floor to ceiling has neither. */
+  mouldings: boolean;
+  /** A window in the ceiling, for rooms with little wall to spare: its middle and its size. */
+  skylight?: { x: number; z: number; width: number; depth: number };
+  mirrors: RoundMirror[];
   furniture: Placement[];
   /** Recessed ceiling lights, [x, z]. */
   downlights: [number, number][];
   colors: { wall: string; ceiling: string; wood: string; brass: string; trim: string; sheer: string };
+  /** How far the camera's exposure is opened up: 1 in a room with big windows, more in a darker one. */
+  exposure: number;
   sun: {
     /** Direction the sunlight travels. */
     direction: Vec3;
