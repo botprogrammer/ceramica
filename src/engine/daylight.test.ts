@@ -1,13 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { findRoom, rooms } from '../data/rooms';
-import { lightFor } from './daylight';
+import { lightFor, tilesLightness } from './daylight';
 
 describe('the light in a room', () => {
   it('is the same for every floor, unless the room asks for more', () => {
     for (const room of rooms) {
-      expect(lightFor(room, 0)).toEqual({ exposure: room.exposure, sun: 1, fill: 0, bounce: 0.45, evening: 1.2, view: 14 });
+      expect(lightFor(room, 0)).toEqual({ exposure: room.exposure, sun: 1, fill: 0, bounce: 0.45, evening: 1.2, lamps: 1, view: 14 });
       expect(lightFor(room, 1)).toEqual(lightFor(room, 0));
     }
+  });
+
+  it('counts tiled walls by their area, and painted ones not at all', () => {
+    const bath = findRoom('bathroom-cosy-dark-luxury')!, living = findRoom('living-grand-dark-luxury')!;
+    expect(tilesLightness(bath, 0, null)).toBe(0);
+    expect(tilesLightness(bath, 0.3, 0.3)).toBeCloseTo(0.3);
+    expect(tilesLightness(bath, 0, 1)).toBeGreaterThan(0.6); // small floor, four walls
+    expect(tilesLightness(living, 0, 1)).toBeLessThan(0.25); // large floor, one wall with glass in it
   });
 
   it('in a dark room is opened up for a black floor and closed down for a white one', () => {

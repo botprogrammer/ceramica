@@ -1,7 +1,7 @@
 // Dark Luxury, spacious kitchen: 4.0 × 3.8 m, 2.7 m high. Tall walnut units and a long
 // counter along the back wall; a small marble table by the tall glass on the right.
 import type { Room } from '../../types';
-import { darkPalette, sideLight, slimWindows } from './palette';
+import { darkPalette, slimWindows, tiledLight } from './palette';
 
 const COUNTER = 0.9;
 
@@ -57,7 +57,7 @@ export const kitchenSpaciousDarkLuxury: Room = {
 
   sun: { direction: [-0.66, -0.7, -0.08], target: [0.8, 0, 0.2] },
   exposure: 2,
-  daylight: sideLight,
+  daylight: tiledLight,
   viewTurn: 40,
 
   // From the front left: the whole counter, the open floor, and the table in the light

@@ -86,7 +86,7 @@ export const ASSETS: { url: string; bytes: number }[] = [
   },
   {
     "url": "assets/models/dark-bar-cabinet.glb",
-    "bytes": 352848
+    "bytes": 352904
   },
   {
     "url": "assets/models/dark-barrel-chair.glb",
@@ -97,16 +97,20 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 49924
   },
   {
+    "url": "assets/models/dark-bath-tray.glb",
+    "bytes": 149740
+  },
+  {
     "url": "assets/models/dark-bathtub.glb",
-    "bytes": 616204
+    "bytes": 616256
   },
   {
     "url": "assets/models/dark-bed-king.glb",
-    "bytes": 817192
+    "bytes": 828604
   },
   {
     "url": "assets/models/dark-bed-queen.glb",
-    "bytes": 713856
+    "bytes": 724980
   },
   {
     "url": "assets/models/dark-bench.glb",
@@ -178,7 +182,7 @@ export const ASSETS: { url: string; bytes: number }[] = [
   },
   {
     "url": "assets/models/dark-glassware.glb",
-    "bytes": 163932
+    "bytes": 163988
   },
   {
     "url": "assets/models/dark-goblets.glb",
@@ -235,6 +239,10 @@ export const ASSETS: { url: string; bytes: number }[] = [
   {
     "url": "assets/models/dark-shelf.glb",
     "bytes": 64152
+  },
+  {
+    "url": "assets/models/dark-shower-glass.glb",
+    "bytes": 6508
   },
   {
     "url": "assets/models/dark-side-table.glb",
@@ -593,4 +601,4 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 2772
   }
 ];
-export const ASSET_BYTES = 34901189;
+export const ASSET_BYTES = 35080137;

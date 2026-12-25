@@ -2,7 +2,7 @@
 // wall, under a ribbed gold hood, with the oven in a tall walnut unit at its end; tall
 // glass on the left, and nothing in the way on the floor.
 import type { Room } from '../../types';
-import { darkPalette, sideLight, slimWindows } from './palette';
+import { darkPalette, slimWindows, tiledLight } from './palette';
 
 const COUNTER = 0.9;
 
@@ -49,13 +49,13 @@ export const kitchenCosyDarkLuxury: Room = {
 
   sun: { direction: [0.66, -0.7, -0.12], target: [-0.4, 0, 0.1] },
   exposure: 2,
-  daylight: sideLight,
+  daylight: tiledLight,
   viewTurn: 40,
 
   // From the front right, across the open floor
   camera: {
     eye: [1.1, 1.55, 1.2],
-    lookAt: [-0.42, 0.62, -1.15],
+    lookAt: [-0.42, 0.5, -1.0],
     portrait: { eye: [0.95, 1.5, 1.2], lookAt: [-0.2, 0.6, -1.4] },
   },
 };

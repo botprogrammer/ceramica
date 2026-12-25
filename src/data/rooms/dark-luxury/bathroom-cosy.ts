@@ -1,7 +1,7 @@
 // Dark Luxury, cosy bathroom: 2.2 × 2.7 m, 2.6 m high. The shower takes the whole back of
 // the room behind glass, under a window; the vanity and its lit mirror hang on the walnut.
 import type { Room } from '../../types';
-import { darkPalette, sideLight, slimWindows } from './palette';
+import { darkPalette, slimWindows, tiledLight } from './palette';
 
 export const bathroomCosyDarkLuxury: Room = {
   id: 'bathroom-cosy-dark-luxury',
@@ -20,7 +20,8 @@ export const bathroomCosyDarkLuxury: Room = {
 
   // On the right only in the shower; the rest of that wall is walnut.
   tileWalls: [{ wall: 'back' }, { wall: 'left' }, { wall: 'right', to: -0.35 }, { wall: 'front' }],
-  opensWith: { floor: { tile: 'nero-oro', finish: 'glossy' }, wall: { tile: 'nero-oro', finish: 'glossy' } },
+  // White marble on the walls: a room this small would be a black box in black ones.
+  opensWith: { floor: { tile: 'nero-oro', finish: 'glossy' }, wall: { tile: 'statuario-bianco', finish: 'glossy' } },
   mouldings: false,
   skylight: { x: 0.05, z: -0.1, width: 0.95, depth: 0.85 },
   mirrors: [{ wall: 'right', along: 0.22, height: 1.55, radius: 0.45, out: 0.067 }],
@@ -30,7 +31,7 @@ export const bathroomCosyDarkLuxury: Room = {
     { id: 'shower', model: 'shower', at: [-0.55, 0, -1.34] },
     { id: 'shower-shelf', model: 'shower-shelf', at: [-1.09, 1.12, -0.85], turn: 90, scale: 0.8 },
     { id: 'drain', model: 'drain', at: [-0.4, 0.001, -1.22] },
-    { id: 'shower-glass', model: 'shower-glass', at: [-1.09, 0, -0.38], turn: 90 },
+    { id: 'shower-glass', model: 'dark-shower-glass', at: [-1.09, 0, -0.38], turn: 90 },
     // Right wall
     { id: 'walnut', model: 'dark-wall-bathroom-cosy', at: [1.1, 0, 0.5], turn: -90 },
     { id: 'vanity', model: 'dark-vanity-small', at: [1.055, 0, 0.22], turn: -90 },
@@ -50,13 +51,13 @@ export const bathroomCosyDarkLuxury: Room = {
 
   sun: { direction: [-0.14, -0.86, 0.36], target: [0, 0, -0.3] },
   exposure: 2,
-  daylight: sideLight,
+  daylight: tiledLight,
   viewTurn: 126,
 
   // From the front left corner
   camera: {
-    eye: [-0.72, 1.5, 1.0],
-    lookAt: [0.36, 0.72, -0.85],
+    eye: [-0.74, 1.55, 1.02],
+    lookAt: [0.3, 0.66, -0.75],
     portrait: { eye: [-0.72, 1.5, 1.02], lookAt: [0.42, 0.6, -0.55] },
   },
 };

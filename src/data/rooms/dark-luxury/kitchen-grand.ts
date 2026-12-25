@@ -2,7 +2,7 @@
 // half of it tall units; a counter along the back wall, and an island of black marble
 // with three velvet stools under three gold-ringed globes. Tall glass on two sides.
 import type { Room } from '../../types';
-import { darkPalette, daylight, slimWindows } from './palette';
+import { darkPalette, slimWindows, tiledLight } from './palette';
 
 const COUNTER = 0.9;
 
@@ -65,7 +65,7 @@ export const kitchenGrandDarkLuxury: Room = {
 
   sun: { direction: [0.66, -0.7, 0.1], target: [-1.2, 0, 0.3] },
   exposure: 2,
-  daylight,
+  daylight: tiledLight,
   viewTurn: 126,
 
   // From the front left, across the open floor to the island and the walnut

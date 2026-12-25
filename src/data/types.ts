@@ -199,6 +199,8 @@ export type RoomLight = {
   /** How much light the room's surfaces send back, by day and in the evening. */
   bounce: number;
   evening: number;
+  /** The ceiling lights, on top of the exposure. */
+  lamps: number;
   /** How bright the garden looks through the glass. */
   view: number;
 };
@@ -237,7 +239,7 @@ export type Room = {
   /** How far the camera's exposure is opened up: 1 in a room with big windows, more in a darker one. */
   exposure: number;
   /**
-   * For dark rooms: their light with a black floor and with a white one, instead of `exposure` (see
+   * For dark rooms: their light with black tiles and with white ones, instead of `exposure` (see
    * engine/daylight.ts). A shiny tile then shows the windows only as their mirror image, without a
    * white glare on top, so a black floor stays black.
    */

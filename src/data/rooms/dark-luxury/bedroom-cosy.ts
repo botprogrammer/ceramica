@@ -34,11 +34,10 @@ export const bedroomCosyDarkLuxury: Room = {
     { id: 'nightstand-front', model: 'dark-nightstand', at: [1.69, 0, 0.48], turn: -90 },
     { id: 'lamp-front', model: 'dark-table-lamp', at: [1.5, 0.52, 0.48], turn: -90, on: 'nightstand-front' },
     { id: 'art', model: 'dark-art', at: [0.85, 1.6, -2.085], scale: 0.8 },
-    // Left wall, beside the visitor
-    { id: 'planter', model: 'dark-planter', at: [-1.5, 0, 0.35] },
-    { id: 'tree', model: 'dark-tree', at: [-1.5, 0.33, 0.35], turn: 40, on: 'planter' },
     // Behind the visitor
-    { id: 'door', model: 'dark-door', at: [0.5, 0, 2.095], turn: 180 },
+    { id: 'planter', model: 'dark-planter', at: [1.45, 0, 1.75] },
+    { id: 'tree', model: 'dark-tree', at: [1.45, 0.33, 1.75], turn: 40, on: 'planter' },
+    { id: 'door', model: 'dark-door', at: [0.3, 0, 2.095], turn: 180 },
   ],
 
   downlights: [[-0.9, -1.0], [0.95, -1.0], [-0.9, 1.0], [0.95, 1.0]],

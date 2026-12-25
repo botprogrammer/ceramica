@@ -1,22 +1,31 @@
-// How a room is lit for the floor that lies in it. Most rooms have one setting. A dark room
-// (`daylight` in its data) has two: opened up for a black floor, which gives no light back,
-// and closed down for a white one, which would otherwise burn out. A tile in between gets
-// the light in between, as a photographer would set the camera.
+// How a room is lit for the tiles in it. Most rooms have one setting. A dark room (`daylight`
+// in its data) has two: opened up for black tiles, which give no light back, and closed down
+// for white ones, which would otherwise burn out. Tiles in between get the light in between,
+// as a photographer would set the camera. White walls count for as much as they are large.
 import type * as THREE from 'three';
 import type { Room, RoomLight } from '../data/types';
+import { tiledPieces } from './walls';
 
 /** Every room without a `daylight` of its own. Bounce is kept low, so light visibly falls off away from the window. */
-const USUAL: Omit<RoomLight, 'exposure'> = { sun: 1, fill: 0, bounce: 0.45, evening: 1.2, view: 14 };
+const USUAL: Omit<RoomLight, 'exposure'> = { sun: 1, fill: 0, bounce: 0.45, evening: 1.2, lamps: 1, view: 14 };
 
-const BLACK = 0.18, WHITE = 0.78; // lightness of a floor that counts as black, and as white
+const BLACK = 0.18, WHITE = 0.7; // lightness of tiles that count as black, and as white
 
-/** The light for a floor of this lightness (0 = black, 1 = white). */
+/** How light the room's tiles are together (0 = black, 1 = white): the floor, and the walls if they wear any, by their area. */
+export function tilesLightness(room: Room, floor: number, wall: number | null): number {
+  if (wall === null) return floor;
+  const ground = room.width * room.depth;
+  const walls = room.tileWalls.flatMap((area) => tiledPieces(room, area)).reduce((sum, p) => sum + (p.a1 - p.a0) * (p.y1 - p.y0), 0);
+  return (floor * ground + wall * walls) / (ground + walls);
+}
+
+/** The light for tiles of this lightness. */
 export function lightFor(room: Room, lightness: number): RoomLight {
   if (!room.daylight) return { ...USUAL, exposure: room.exposure };
   const { onBlack: a, onWhite: b } = room.daylight;
   const t = Math.min(1, Math.max(0, (lightness - BLACK) / (WHITE - BLACK)));
   const mix = (key: keyof RoomLight) => a[key] + (b[key] - a[key]) * t;
-  return { exposure: mix('exposure'), sun: mix('sun'), fill: mix('fill'), bounce: mix('bounce'), evening: mix('evening'), view: mix('view') };
+  return { exposure: mix('exposure'), sun: mix('sun'), fill: mix('fill'), bounce: mix('bounce'), evening: mix('evening'), lamps: mix('lamps'), view: mix('view') };
 }
 
 const measured = new WeakMap<object, number>();

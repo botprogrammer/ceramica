@@ -22,7 +22,7 @@ import { wallToFace } from './walls';
 import { Lights } from './Lights';
 import { LampLight } from './LampLight';
 import { BounceLight } from './BounceLight';
-import { lightFor, lightnessOf } from './daylight';
+import { lightFor, lightnessOf, tilesLightness } from './daylight';
 import { Effects } from './Effects';
 
 export type FrameListener = (gl: THREE.WebGLRenderer, camera: THREE.Camera, layout: FurnitureLayout) => void;
@@ -70,7 +70,11 @@ export function Scene({ room, floor, wall, facing, time, assets, quality, pixelR
     return { atlas, relief: assets.reliefs.get(tile.id) ?? null };
   };
   const onFloor = pictures(floor), onWall = wall && pictures(wall);
-  const light = useMemo(() => lightFor(room, lightnessOf(onFloor.atlas)), [room, onFloor.atlas]);
+  const wallAtlas = onWall && onWall.atlas;
+  const light = useMemo(
+    () => lightFor(room, tilesLightness(room, lightnessOf(onFloor.atlas), wallAtlas && lightnessOf(wallAtlas))),
+    [room, onFloor.atlas, wallAtlas],
+  );
   useFreeWhenHidden([onFloor, onWall].flatMap((p) => [p?.atlas, p?.relief?.heights, p?.relief?.roughness]));
 
   useEffect(() => {
@@ -96,7 +100,7 @@ export function Scene({ room, floor, wall, facing, time, assets, quality, pixelR
       {/* A new room starts from its own view: keyed so the camera state starts afresh. */}
       <CameraRig key={room.id} room={room} footprints={layout.footprints} steer={steer} marks={marks} />
       <Gestures room={room} solids={layout.solids} steer={steer} marks={marks} />
-      {time === 'day' ? <Lights room={room} light={light} /> : <LampLight room={room} exposure={light.exposure} m={m} models={assets.models} quality={quality} />}
+      {time === 'day' ? <Lights room={room} light={light} /> : <LampLight room={room} exposure={light.exposure * light.lamps} m={m} models={assets.models} quality={quality} />}
       <RoomShell room={room} m={m} />
       <Openings room={room} m={m} />
       {room.panelled && <Panelling room={room} walls={room.panelled} tiled={!!wall} material={m.wall} />}

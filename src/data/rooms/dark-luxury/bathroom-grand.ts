@@ -2,7 +2,7 @@
 // tall window between velvet drapes, under a chandelier; the whole right wall is walnut,
 // with two lit mirrors over a long vanity, and the shower has the corner to itself.
 import type { Room } from '../../types';
-import { darkPalette, daylight, slimWindows } from './palette';
+import { darkPalette, slimWindows, tiledLight } from './palette';
 
 export const bathroomGrandDarkLuxury: Room = {
   id: 'bathroom-grand-dark-luxury',
@@ -34,12 +34,12 @@ export const bathroomGrandDarkLuxury: Room = {
     { id: 'tub-filler', model: 'dark-tub-filler', at: [0.0, 0, -1.72] },
     { id: 'chandelier', model: 'dark-chandelier', at: [0.35, 2.9, -1.2], scale: 0.85 },
     { id: 'side-table', model: 'dark-side-table', at: [-0.82, 0, -0.95] },
-    { id: 'towels', model: 'folded-towels', at: [-0.82, 0.512, -0.95], turn: 20, scale: 0.8, on: 'side-table' },
+    { id: 'goblets', model: 'dark-goblets', at: [-0.82, 0.512, -0.95], turn: 20, scale: 0.6, on: 'side-table' },
     // Shower, back left
     { id: 'shower', model: 'shower', at: [-1.9, 0, -2.19] },
     { id: 'shower-shelf', model: 'shower-shelf', at: [-2.39, 1.12, -1.7], turn: 90 },
     { id: 'drain', model: 'drain', at: [-1.9, 0.001, -2.06] },
-    { id: 'shower-glass', model: 'shower-glass', at: [-1.36, 0, -2.19] },
+    { id: 'shower-glass', model: 'dark-shower-glass', at: [-1.36, 0, -2.19] },
     // Right wall: walnut, the long vanity, and two lit mirrors between two lamps
     { id: 'walnut', model: 'dark-wall-bathroom-grand', at: [2.4, 0, 0], turn: -90 },
     { id: 'vanity', model: 'dark-vanity-double', at: [2.355, 0, -0.1], turn: -90 },
@@ -47,7 +47,7 @@ export const bathroomGrandDarkLuxury: Room = {
     { id: 'tap-1', model: 'basin-tap', at: [2.32, 0.78, -0.62], turn: -90, on: 'vanity' },
     { id: 'basin-2', model: 'dark-basin', at: [2.09, 0.78, 0.42], turn: -90, on: 'vanity' },
     { id: 'tap-2', model: 'basin-tap', at: [2.32, 0.78, 0.42], turn: -90, on: 'vanity' },
-    { id: 'soap', model: 'soap-set', at: [2.12, 0.78, -0.1], turn: -90, on: 'vanity' },
+    { id: 'soap', model: 'dark-bath-tray', at: [2.14, 0.78, -0.1], turn: -90, on: 'vanity' },
     { id: 'mirror-frame-1', model: 'dark-mirror-frame', at: [2.355, 1.6, -0.62], turn: -90 },
     { id: 'mirror-frame-2', model: 'dark-mirror-frame', at: [2.355, 1.6, 0.42], turn: -90 },
     { id: 'sconce-back', model: 'dark-sconce', at: [2.36, 1.6, -1.27], turn: -90 },
@@ -67,7 +67,7 @@ export const bathroomGrandDarkLuxury: Room = {
 
   sun: { direction: [0.24, -0.74, 0.56], target: [0.3, 0, -0.6] },
   exposure: 2,
-  daylight,
+  daylight: tiledLight,
   viewTurn: 126,
 
   // From the front left, across the open floor to the bath and the mirrors

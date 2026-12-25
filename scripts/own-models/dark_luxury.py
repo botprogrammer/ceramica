@@ -525,7 +525,7 @@ def bar_cabinet(k):
     with two glass shelves inside, and ribbed doors below."""
     materials(k)
     glass = material('shelf_glass', '#dfe9e6', .05, alpha=.22)
-    crystal = material('crystal', '#ffffff', .03, alpha=.26)
+    crystal = material('crystal', '#4d4b48', .03, alpha=.20)
     drink = material('whisky', '#a85a14', .08, alpha=.80)
     glow = material('bar_glow', '#ffe9c8', .5, emit='#ffcf8e', emit_strength=2.5)
     back = material('antique_bronze', '#7d6241', .30, metal=1)
@@ -647,11 +647,11 @@ def bed(k, w, width):
     floor = box('hit_floor', (-3, -4, -.1), (3, 1, .012), k.black, 0)
     for ob in (mattress, ground, floor):
         collide(ob, .012)
-    duvet = sheet('duvet', -w / 2 - .155, w / 2 + .155, foot - .115, y0 - .56, top + .05, .028, taupe, wave=.012, seed=13, corner=.20)
+    duvet = sheet('duvet', -w / 2 - .200, w / 2 + .200, foot - .165, y0 - .56, top + .05, .028, taupe, wave=.012, seed=13, corner=.23)
     simulate(duvet, 60, mass=.45, stiff=45, bend=2.2, shrink=-.02, distance=.012, self_distance=.008)
     thicken(duvet, .026, 0)
     collide(duvet, .006)
-    cuff = sheet('cuff', -w / 2 - .150, w / 2 + .150, y0 - .92, y0 - .54, top + .13, .026, ivory, wave=.006, seed=15)
+    cuff = sheet('cuff', -w / 2 - .195, w / 2 + .195, y0 - .92, y0 - .54, top + .13, .026, ivory, wave=.006, seed=15)
     simulate(cuff, 55, mass=.35, stiff=35, bend=.9, shrink=-.02, distance=.006)
     thicken(cuff, .011, 0)
     throw = sheet('throw', -w / 2 - .27, w / 2 + .27, -.34, .34, 0, .024, k.night, uv=.30, wave=.020, seed=18)
@@ -889,7 +889,7 @@ def lit_shelf(k, W):
 def glassware(k):
     """Wine glasses, tumblers and a stack of black plates with a gold edge, 560 mm in a row."""
     materials(k)
-    crystal = material('crystal', '#ffffff', .03, alpha=.26)
+    crystal = material('crystal', '#4d4b48', .03, alpha=.20)
     for i in range(3):
         x = -.23 + .085 * i
         lathe('wine', [(0, 0), (.034, 0), (.034, .002), (.004, .006), (.0035, .085), (.016, .095), (.036, .125), (.038, .150), (.032, .195), (.0305, .195), (.0355, .150), (.034, .127), (.014, .099), (0, .095)], crystal, (x, -.115 - .02 * (i % 2), 0), 28)
@@ -1034,11 +1034,40 @@ def bathtub(k):
     amber = material('amber_glass', '#7a3d12', .08, coat=.5)
     lathe('candle', [(0, 0), (.036, 0), (.039, .003), (.039, .090), (.0365, .090), (.0365, .062), (0, .062)], amber, (.27, .20, H + .020), 44)
     lathe('wax', [(0, .064), (.036, .064)], material('wax', '#f3e9d4', .6), (.27, .20, H + .020), 32)
-    crystal = material('crystal', '#ffffff', .03, alpha=.26)
+    crystal = material('crystal', '#4d4b48', .03, alpha=.20)
     lathe('coupe', [(0, 0), (.032, 0), (.032, .002), (.004, .007), (.0035, .080), (.020, .092), (.046, .125), (.048, .132), (.0465, .132), (.043, .125), (.018, .096), (0, .092)], crystal, (.27, .02, H + .020), 28)
     towel = material('towel', '#f1ebdf', .95, maps=(None, f'{k.tex}/terry-n.png', None), bump=.8)
     for i in range(3):
         flat_uv(box('towel', (.185 + .003 * i, -.34 + .004 * i, H + .021 + .026 * i), (.355 - .003 * i, -.12 - .004 * i, H + .046 + .026 * i), towel, .011, 4), .10)
+
+
+def shower_glass(k):
+    """A fixed panel of smoked glass, 1100 x 2100 mm, in gold channels. The wall is at y = 0; the panel stands along -y.
+    (Clear glass has a pale colour of its own, which turned milky against black tiles.)"""
+    materials(k)
+    glass = material('smoked_pane', '#191713', .03, alpha=.16)
+    edge = material('pane_edge', '#6d5a3c', .15, alpha=.8)
+    L, H, T = 1.10, 2.10, .004
+    for x in (-T, T):
+        v = [(x, -.012, .012), (x, -L, .012), (x, -L, H), (x, -.012, H)]
+        add('pane', v, [(0, 1, 2, 3) if x < 0 else (3, 2, 1, 0)], glass, smooth=False)
+    add('edge_front', [(-T, -L, .012), (T, -L, .012), (T, -L, H), (-T, -L, H)], [(0, 1, 2, 3)], edge, smooth=False)
+    add('edge_top', [(-T, -L, H), (T, -L, H), (T, -.012, H), (-T, -.012, H)], [(0, 1, 2, 3)], edge, smooth=False)
+    box('wall_channel', (-.009, -.022, 0), (.009, 0, H), k.gold, .0012)
+    box('floor_channel', (-.009, -L, 0), (.009, -.02, .014), k.gold, .0012)
+
+
+def bath_tray(k):
+    """A gold tray with a black soap bottle, a candle in black glass and a small box."""
+    materials(k)
+    loft('tray', [[(x * s, y * s, z) for x, y in [(.150 * math.copysign(abs(math.cos(a)) ** .35, math.cos(a)), .070 * math.copysign(abs(math.sin(a)) ** .5, math.sin(a))) for a in [TAU * i / 72 for i in range(72)]]] for z, s in ((0, .97), (.002, 1), (.012, 1), (.012, .965), (.005, .955))], k.gold, sharp=50)
+    lathe('bottle', [(0, .005), (.030, .005), (.032, .008), (.032, .120), (.028, .130), (.012, .136), (.012, .146), (0, .146)], k.black, (-.085, 0, 0), 48)
+    lathe('collar', [(0, .144), (.014, .144), (.014, .158), (.005, .160), (.005, .182), (0, .182)], k.gold, (-.085, 0, 0), 32)
+    tube('spout', [(-.085, 0, .180), (-.085, -.012, .184), (-.085, -.046, .180)], .0045, k.gold, 12)
+    lathe('candle', [(0, .005), (.034, .005), (.037, .008), (.037, .080), (.034, .080), (.034, .060), (0, .060)], k.black, (.004, .004, 0), 48)
+    lathe('wax', [(0, .062), (.034, .062)], material('wax', '#f3e9d4', .6), (.004, .004, 0), 32)
+    lathe('pot', [(0, .005), (.028, .005), (.030, .008), (.030, .038), (0, .038)], k.ivory, (.092, 0, 0), 44)
+    lathe('lid', [(0, .060), (.006, .058), (.007, .048), (.029, .046), (.031, .043), (.031, .037), (0, .037)], k.gold, (.092, 0, 0), 44)
 
 
 def tub_filler(k):
@@ -1071,7 +1100,7 @@ MODELS = {
     'dark-hood': kitchen_hood, 'dark-shelf': lambda k: lit_shelf(k, .70), 'dark-shelf-long': lambda k: lit_shelf(k, 1.0), 'dark-glassware': glassware,
     'dark-island': island, 'dark-stool': counter_stool, 'dark-dining-table': dining_table,
     'dark-basin': basin, 'dark-vanity-small': lambda k: vanity(k, .85, 1), 'dark-vanity': lambda k: vanity(k, 1.20, 2), 'dark-vanity-double': lambda k: vanity(k, 2.0, 2),
-    'dark-mirror-frame': mirror_frame, 'dark-bathtub': bathtub, 'dark-tub-filler': tub_filler,
+    'dark-mirror-frame': mirror_frame, 'dark-bathtub': bathtub, 'dark-tub-filler': tub_filler, 'dark-shower-glass': shower_glass, 'dark-bath-tray': bath_tray,
     'dark-wall-bathroom-cosy': lambda k: feature_wall(k, 1.70, 2.66, (.0, 1.70), 9), 'dark-wall-bathroom-spacious': lambda k: feature_wall(k, 2.55, 2.76, (.42, 2.13), 10), 'dark-wall-bathroom-grand': lambda k: feature_wall(k, 4.4, 2.96, (.75, 3.65), 11),
     'dark-drape-280': lambda k: drape(k, 2.8, seed=10), 'dark-drape-260': lambda k: drape(k, 2.6, seed=8), 'dark-drape-285': lambda k: drape(k, 2.85, seed=9),
     'dark-drape-270': lambda k: drape(k, 2.7, seed=6), 'dark-drape-320': lambda k: drape(k, 3.2, seed=7),

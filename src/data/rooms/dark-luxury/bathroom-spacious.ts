@@ -1,7 +1,7 @@
 // Dark Luxury, spacious bathroom: 3.2 × 3.6 m, 2.7 m high. A ribbed white bath stands free
 // under tall glass, the shower has the back left corner, and the vanity hangs on the walnut.
 import type { Room } from '../../types';
-import { darkPalette, daylight, slimWindows } from './palette';
+import { darkPalette, slimWindows, tiledLight } from './palette';
 
 export const bathroomSpaciousDarkLuxury: Room = {
   id: 'bathroom-spacious-dark-luxury',
@@ -33,13 +33,13 @@ export const bathroomSpaciousDarkLuxury: Room = {
     { id: 'shower', model: 'shower', at: [-1.1, 0, -1.79] },
     { id: 'shower-shelf', model: 'shower-shelf', at: [-1.59, 1.12, -1.35], turn: 90 },
     { id: 'drain', model: 'drain', at: [-1.1, 0.001, -1.66] },
-    { id: 'shower-glass', model: 'shower-glass', at: [-0.5, 0, -1.79] },
+    { id: 'shower-glass', model: 'dark-shower-glass', at: [-0.5, 0, -1.79] },
     // Left wall: walnut, the vanity and its lit mirror between two lamps
     { id: 'walnut', model: 'dark-wall-bathroom-spacious', at: [-1.6, 0, 0.525], turn: 90 },
     { id: 'vanity', model: 'dark-vanity', at: [-1.555, 0, 0.15], turn: 90 },
     { id: 'basin', model: 'dark-basin', at: [-1.29, 0.78, 0.15], turn: 90, on: 'vanity' },
     { id: 'tap', model: 'basin-tap', at: [-1.52, 0.78, 0.15], turn: 90, on: 'vanity' },
-    { id: 'soap', model: 'soap-set', at: [-1.32, 0.78, 0.58], turn: 90, on: 'vanity' },
+    { id: 'soap', model: 'dark-bath-tray', at: [-1.36, 0.78, 0.55], turn: 90, on: 'vanity' },
     { id: 'mirror-frame', model: 'dark-mirror-frame', at: [-1.555, 1.55, 0.15], turn: 90 },
     { id: 'sconce-back', model: 'dark-sconce', at: [-1.56, 1.55, -0.5], turn: 90 },
     { id: 'sconce-front', model: 'dark-sconce', at: [-1.56, 1.55, 0.8], turn: 90 },
@@ -56,7 +56,7 @@ export const bathroomSpaciousDarkLuxury: Room = {
 
   sun: { direction: [-0.3, -0.76, 0.5], target: [0.1, 0, -0.5] },
   exposure: 2,
-  daylight,
+  daylight: tiledLight,
   viewTurn: 126,
 
   // From the front right, across the open floor to the bath and the vanity
