@@ -74,7 +74,7 @@ for (const m of POLY_HAVEN) {
 }
 
 /* ------------------------------------------------- the big plant in our own pot */
-// Pachira Aquatica comes as four plants in a row: the tallest one is kept and moved to the middle.
+// Pachira Aquatica comes as four plants in a row: the tallest one (d) is kept and moved to the middle.
 if (wanted('coastal-pachira')) {
   const dir = path.join(SRC, 'polyhaven', 'pachira_aquatica_01');
   const { gltf } = (await (await fetch('https://api.polyhaven.com/files/pachira_aquatica_01')).json()).gltf['1k'];
@@ -82,11 +82,11 @@ if (wanted('coastal-pachira')) {
   await get(gltf.url, main);
   for (const [rel, v] of Object.entries(gltf.include ?? {})) await get(v.url, path.join(dir, rel));
   const doc = await io.read(main);
-  const nodes = doc.getRoot().listNodes().filter((n) => n.getMesh());
-  const height = (n) => Math.max(...n.getMesh().listPrimitives().map((p) => p.getAttribute('POSITION').getMax([])[1]));
-  const tallest = nodes.reduce((a, b) => (height(b) > height(a) ? b : a));
-  for (const n of nodes) if (n !== tallest) n.dispose();
-  tallest.setTranslation([0, 0, 0]);
+  for (const n of doc.getRoot().listNodes()) {
+    if (!n.getMesh()) continue;
+    if (n.getName().endsWith('_d')) n.setTranslation([0, 0, 0]); // its bark and its leaves
+    else n.dispose();
+  }
   await pack('coastal-pachira', doc, { tex: 512, keep: 0.45, error: 0.006 });
 }
 

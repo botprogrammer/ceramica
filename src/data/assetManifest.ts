@@ -134,7 +134,7 @@ export const ASSETS: { url: string; bytes: number }[] = [
   },
   {
     "url": "assets/models/coastal-pachira.glb",
-    "bytes": 282180
+    "bytes": 410196
   },
   {
     "url": "assets/models/coastal-pendant-large.glb",
@@ -445,4 +445,4 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 2772
   }
 ];
-export const ASSET_BYTES = 30439411;
+export const ASSET_BYTES = 30567427;
