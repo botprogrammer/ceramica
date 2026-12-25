@@ -21,7 +21,7 @@ export const livingGrandJapandi: Room = {
   ],
 
   tileWalls: [{ wall: 'left' }],
-  opensWith: { floor: { tile: 'rovere-oak', finish: 'matt' }, wall: null },
+  opensWith: { floor: { tile: 'rovere-oak', finish: 'matt', pattern: 'half' }, wall: null },
   mouldings: 'skirting',
   plaster: true,
   mirrors: [],

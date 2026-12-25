@@ -21,7 +21,7 @@ export const livingSpaciousJapandi: Room = {
   ],
 
   tileWalls: [{ wall: 'back' }],
-  opensWith: { floor: { tile: 'rovere-oak', finish: 'matt' }, wall: null },
+  opensWith: { floor: { tile: 'rovere-oak', finish: 'matt', pattern: 'half' }, wall: null },
   mouldings: 'skirting',
   plaster: true,
   mirrors: [],
@@ -59,7 +59,7 @@ export const livingSpaciousJapandi: Room = {
   colors: palette,
 
   sun: { direction: [0.3, -0.72, 0.66], target: [0.8, 0, -1.4], strength: 0.75 },
-  exposure: 0.86,
+  exposure: 0.8,
   bounce: 2, // the paper screens spread the daylight
   viewTurn: 126,
 

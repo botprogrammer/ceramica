@@ -146,7 +146,7 @@ export const ASSETS: { url: string; bytes: number }[] = [
   },
   {
     "url": "assets/models/japandi-globes.glb",
-    "bytes": 251136
+    "bytes": 251736
   },
   {
     "url": "assets/models/japandi-lantern.glb",
@@ -425,4 +425,4 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 2772
   }
 ];
-export const ASSET_BYTES = 24227799;
+export const ASSET_BYTES = 24228399;

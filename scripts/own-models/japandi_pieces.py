@@ -128,7 +128,7 @@ def hang(k, x, y, drop, r, seed):
     before = set(k_objects())
     globe(k, r, -drop, seed)
     top = -drop + r * .88 * math.sin(math.radians(76))
-    tube('cord', [(0, 0, -.02), (0, 0, top)], .0034, k.cord, 8)
+    tube('cord', [(0, 0, -.02), (0, 0, top)], .0046, k.cord, 8)
     for a in (0, math.pi / 2):  # the wire cross the globe hangs by
         c = r * math.cos(math.radians(76))
         tube('cross', [(-c * math.cos(a), -c * math.sin(a), top), (c * math.cos(a), c * math.sin(a), top)], .0016, k.cord, 6)

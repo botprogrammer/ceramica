@@ -188,7 +188,7 @@ export type TiledWall = {
 };
 
 /** What a surface wears when the room is first opened. */
-export type Start = { tile: string; finish: Finish };
+export type Start = { tile: string; finish: Finish; /** How it is laid; 'straight' if missing. */ pattern?: Pattern['id'] };
 
 export type Room = {
   id: string; // `${place}-${size}`, e.g. "bedroom-grand"; other designs add theirs: "bedroom-grand-japandi"

@@ -22,7 +22,7 @@ export const livingCosyJapandi: Room = {
 
   // The garden wall. The slat wall never gets tiles.
   tileWalls: [{ wall: 'back' }],
-  opensWith: { floor: { tile: 'rovere-oak', finish: 'matt' }, wall: null },
+  opensWith: { floor: { tile: 'rovere-oak', finish: 'matt', pattern: 'half' }, wall: null },
   mouldings: 'skirting',
   plaster: true,
   mirrors: [],

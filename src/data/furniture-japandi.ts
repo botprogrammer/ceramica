@@ -8,7 +8,7 @@ const file = (id: string) => `assets/models/${id}.glb`;
 const SCREEN: MaterialChange[] = [{ match: 'washi_paper', daylight: 0.6 }];
 /** The paper of the lamps, off by day: only a little light comes through it. */
 const SHADE: MaterialChange[] = [{ match: 'washi_paper', daylight: 0.22 }];
-const lamp = (at: Lamp['at'], glow: number, power: number): Lamp => ({ glass: 'washi_paper', glow, at, color: '#ffd9ac', power });
+const lamp = (at: Lamp['at'], glow: number, power: number): Lamp => ({ glass: 'washi_paper', glow, at, color: '#ffe2c2', power });
 
 /** Undyed wool and linen catch a little light at their edges. */
 const CLOTH: MaterialChange[] = [
@@ -26,9 +26,9 @@ export const japandiModels: Model[] = [
   { id: 'japandi-slats-32', file: file('japandi-slats-32'), label: 'Oak slats' },
   { id: 'japandi-slats-36', file: file('japandi-slats-36'), label: 'Oak slats' },
   // Lamps
-  { id: 'japandi-globe', file: file('japandi-globe'), label: 'Paper lamp', changes: SHADE, lamp: lamp([0, -1.12, 0], 3.2, 2.2) },
-  { id: 'japandi-globes', file: file('japandi-globes'), label: 'Paper lamps', changes: SHADE, lamp: lamp([0, -1.5, 0], 3.2, 4) },
-  { id: 'japandi-lantern', file: file('japandi-lantern'), label: 'Standing lantern', changes: SHADE, lamp: lamp([0, 0.75, 0], 3, 1.4) },
+  { id: 'japandi-globe', file: file('japandi-globe'), label: 'Paper lamp', changes: SHADE, lamp: lamp([0, -1.12, 0], 1.5, 2) },
+  { id: 'japandi-globes', file: file('japandi-globes'), label: 'Paper lamps', changes: SHADE, lamp: lamp([0, -1.5, 0], 1.5, 3) },
+  { id: 'japandi-lantern', file: file('japandi-lantern'), label: 'Standing lantern', changes: SHADE, lamp: lamp([0, 0.75, 0], 1.7, 1.2) },
   // Furniture
   { id: 'japandi-tea-table', file: file('japandi-tea-table'), label: 'Tea table' },
   { id: 'japandi-round-table', file: file('japandi-round-table'), label: 'Round tea table' },
