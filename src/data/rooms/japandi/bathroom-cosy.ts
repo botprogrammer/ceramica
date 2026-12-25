@@ -2,7 +2,7 @@
 // An oak washstand and a round mirror hang on the slat wall at the left. The shower is in
 // the back right corner behind glass, the toilet beside it under a small window.
 import type { Room } from '../../types';
-import { evening, palette } from './palette';
+import { light, palette } from './palette';
 import { slatWall } from './slatWall';
 
 const SLATS = 0.036; // how far the slats stand out from the wall; the mirror hangs on them
@@ -54,11 +54,9 @@ export const bathroomCosyJapandi: Room = {
 
   colors: palette,
 
-  sun: { direction: [-0.3, -0.86, -0.2], target: [-0.1, 0, -0.2], strength: 0.5 },
+  sun: { direction: [-0.3, -0.86, -0.2], target: [-0.1, 0, -0.2] },
   exposure: 1.4,
-  sky: 0.7, // part of the glass is behind paper
-  bounce: 2.2, // which spreads the daylight
-  evening,
+  light: { ...light, sun: 0.5, sky: 0.7 },
   viewTurn: 126,
 
   camera: {

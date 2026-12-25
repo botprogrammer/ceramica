@@ -7,17 +7,17 @@ import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { findModel } from '../data/furniture';
 import type { Room } from '../data/types';
+import type { RoomLight } from './daylight';
 import type { Quality } from './quality';
 import type { RoomMaterials } from './roomMaterials';
 
-const WARM = '#fff0df'; // warm white, a little whiter than a real bulb: in a lamplit room the eye gets used to it, and marble still looks white
 const POWER = 1.3; // candela of a ceiling light, for each square metre it has to light
 const HALF_ANGLE = 1.08; // radians
 const LENS = 14; // how bright a ceiling light looks when you look into it
 
-function spotlight(room: Room, [x, z]: [number, number]) {
+function spotlight(room: Room, color: string, brightness: number, [x, z]: [number, number]) {
   const area = (room.width * room.depth) / room.downlights.length;
-  const light = new THREE.SpotLight(room.evening?.light ?? WARM, POWER * area * room.exposure, 0, HALF_ANGLE, 1, 2);
+  const light = new THREE.SpotLight(color, POWER * area * brightness, 0, HALF_ANGLE, 1, 2);
   light.position.set(x, room.height - 0.02, z);
   light.target.position.set(x, 0, z);
   light.shadow.mapSize.set(1024, 1024);
@@ -29,10 +29,10 @@ function spotlight(room: Room, [x, z]: [number, number]) {
   return light;
 }
 
-type Props = { room: Room; m: RoomMaterials; models: Map<string, THREE.Object3D>; quality: Quality };
+type Props = { room: Room; light: RoomLight; m: RoomMaterials; models: Map<string, THREE.Object3D>; quality: Quality };
 
-export function LampLight({ room, m, models, quality }: Props) {
-  const spots = useMemo(() => room.downlights.map((at) => spotlight(room, at)), [room]);
+export function LampLight({ room, light: { exposure, lamps: strength, lampColor }, m, models, quality }: Props) {
+  const spots = useMemo(() => room.downlights.map((at) => spotlight(room, lampColor, exposure * strength, at)), [room, lampColor, exposure, strength]);
   const lamps = useMemo(() => room.furniture.flatMap((p) => {
     const { lamp } = findModel(p.model);
     if (!lamp) return [];

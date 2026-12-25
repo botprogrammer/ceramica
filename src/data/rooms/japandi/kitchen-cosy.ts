@@ -3,7 +3,7 @@
 // window with a paper screen, and the oven beside it. Oak slats cover the left wall, over
 // a bench. A garden door is on the right, beside the visitor.
 import type { Room } from '../../types';
-import { evening, palette } from './palette';
+import { light, palette } from './palette';
 import { slatWall } from './slatWall';
 
 const COUNTER = 0.9;
@@ -56,11 +56,9 @@ export const kitchenCosyJapandi: Room = {
 
   colors: palette,
 
-  sun: { direction: [-0.62, -0.74, -0.12], target: [0, 0, 0.1], strength: 0.42 },
+  sun: { direction: [-0.62, -0.74, -0.12], target: [0, 0, 0.1] },
   exposure: 1.0,
-  sky: 0.7, // part of the glass is behind paper
-  bounce: 2.2, // which spreads the daylight
-  evening,
+  light: { ...light, sun: 0.42, sky: 0.7 },
   viewTurn: 126,
 
   camera: {

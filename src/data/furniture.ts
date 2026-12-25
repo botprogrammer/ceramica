@@ -2,6 +2,7 @@
 // palette: cream, teak, brass and one deep green accent (the sofa).
 // Licences and authors are in credits.ts.
 import { japandiModels } from './furniture-japandi';
+import { darkLuxuryModels } from './furniture-dark-luxury';
 import type { MaterialChange, Model } from './types';
 
 const GREEN = '#1d4535';
@@ -122,6 +123,9 @@ export const models: Model[] = [
   { id: 'oak-sofa', file: 'assets/models/oak-sofa.glb', label: 'Sofa', changes: WOOL },
   { id: 'oak-sofa-corner', file: 'assets/models/oak-sofa-corner.glb', label: 'Corner sofa', changes: WOOL },
   ...japandiModels,
+
+  // Design 3, Dark Luxury
+  ...darkLuxuryModels,
 ];
 
 export function findModel(id: string): Model {

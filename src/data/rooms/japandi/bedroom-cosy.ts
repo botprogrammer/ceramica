@@ -3,7 +3,7 @@
 // middle of the room. The garden door is in the back wall, half behind a paper screen.
 // The whole front of the floor is empty.
 import type { Room } from '../../types';
-import { evening, palette } from './palette';
+import { light, palette } from './palette';
 import { slatWall } from './slatWall';
 
 const size = { width: 3.6, depth: 4.2 };
@@ -51,11 +51,9 @@ export const bedroomCosyJapandi: Room = {
 
   colors: palette,
 
-  sun: { direction: [-0.34, -0.72, 0.62], target: [0.2, 0, -0.8], strength: 0.42 },
+  sun: { direction: [-0.34, -0.72, 0.62], target: [0.2, 0, -0.8] },
   exposure: 1.2,
-  sky: 0.7, // part of the glass is behind paper
-  bounce: 2.2, // which spreads the daylight
-  evening,
+  light: { ...light, sun: 0.42, sky: 0.7 },
   viewTurn: 126,
 
   camera: {

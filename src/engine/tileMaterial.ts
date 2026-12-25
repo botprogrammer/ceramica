@@ -118,6 +118,8 @@ export type TileUniforms = {
   uReflMatrix: { value: THREE.Matrix4 };
   uReflOn: { value: number };
   uReflLod: { value: number };
+  /** 1 = a window shines on the tile only as its mirror image, 0 = also as a glare of its own. */
+  uMirrorOnly: { value: number };
   // The picture of the room, for walls
   uRoom: { value: THREE.CubeTexture | null };
   uRoomFrom: { value: THREE.Vector3 };
@@ -187,6 +189,7 @@ export function newTileUniforms(): TileUniforms {
     uReflMatrix: { value: new THREE.Matrix4() },
     uReflOn: { value: 0 },
     uReflLod: { value: 6 },
+    uMirrorOnly: { value: 0 },
     uRoom: { value: null },
     uRoomFrom: { value: new THREE.Vector3() },
     uRoomMin: { value: new THREE.Vector3() },
@@ -252,7 +255,7 @@ export function tileMaterial(uniforms: TileUniforms, mirror: MirrorKind) {
   const material = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 1, metalness: 0, ior: 1.6, specularIntensity: 1 });
   material.name = 'tile';
   material.userData.tile = { uniforms, mirror } satisfies TileInScene;
-  material.customProgramCacheKey = () => `tile-v6-${mirror}`;
+  material.customProgramCacheKey = () => `tile-v7-${mirror}`;
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
 
@@ -306,6 +309,7 @@ export function tileMaterial(uniforms: TileUniforms, mirror: MirrorKind) {
         uniform int uShadowReads;
         uniform float uReflOn;
         uniform float uReflLod;
+        uniform float uMirrorOnly;
         float tGrout;  // 1 in the joint, 0 on the tile face
         vec2 tSlope;   // tiny surface slope (edge bevel + lippage), to the right and down
         vec2 tRelief;  // slope of the raised surface (carving, textured), the same way
@@ -427,7 +431,7 @@ export function tileMaterial(uniforms: TileUniforms, mirror: MirrorKind) {
           'RE_Direct_RectArea( rectAreaLight,',
           /* glsl */ `rectAreaLight.color *= windowLight(normalize((vec4(rectAreaLight.position - geometryPosition, 0.0) * viewMatrix).xyz));
           RE_Direct_RectArea( rectAreaLight,`,
-        ),
+        ).replace('RectAreaLight rectAreaLight;', 'RectAreaLight rectAreaLight;\nvec3 withoutWindows = reflectedLight.directSpecular;'),
       )
       .replace(
         '#include <lights_fragment_maps>',
@@ -440,6 +444,9 @@ export function tileMaterial(uniforms: TileUniforms, mirror: MirrorKind) {
           // Too rough to mirror anything: back to the room's soft light.
           float w = uReflOn * (1.0 - tGrout) * (1.0 - smoothstep(mix(0.12, 0.4, uSoft), mix(0.4, 0.6, uSoft), material.roughness));
           radiance = mix(radiance, refl, w);
+          #if NUM_RECT_AREA_LIGHTS > 0
+            reflectedLight.directSpecular = mix(reflectedLight.directSpecular, withoutWindows, max(w, tGrout * uReflOn) * uMirrorOnly);
+          #endif
         }
         #endif`,
       );

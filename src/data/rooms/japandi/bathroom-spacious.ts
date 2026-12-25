@@ -2,7 +2,7 @@
 // A deep oak soaking tub under a window with a paper screen, the shower beside it behind
 // glass, and an oak washstand with a round mirror on the slat wall at the right.
 import type { Room } from '../../types';
-import { evening, palette } from './palette';
+import { light, palette } from './palette';
 import { slatWall } from './slatWall';
 
 const SLATS = 0.036; // how far the slats stand out from the wall; the mirror hangs on them
@@ -63,11 +63,9 @@ export const bathroomSpaciousJapandi: Room = {
 
   colors: palette,
 
-  sun: { direction: [-0.3, -0.86, -0.12], target: [0, 0, -0.3], strength: 0.5 },
+  sun: { direction: [-0.3, -0.86, -0.12], target: [0, 0, -0.3] },
   exposure: 1.2,
-  sky: 0.7, // part of the glass is behind paper
-  bounce: 2.2, // which spreads the daylight
-  evening,
+  light: { ...light, sun: 0.5, sky: 0.7 },
   viewTurn: 126,
 
   camera: {

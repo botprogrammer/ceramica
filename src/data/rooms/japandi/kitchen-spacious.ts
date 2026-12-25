@@ -3,7 +3,7 @@
 // window and the hob under an oak hood. A breakfast bar stands against the slat wall on the
 // right, so the middle of the floor stays free. Garden door on the left, beside the visitor.
 import type { Room } from '../../types';
-import { evening, palette } from './palette';
+import { light, palette } from './palette';
 import { slatWall } from './slatWall';
 
 const COUNTER = 0.9;
@@ -59,11 +59,9 @@ export const kitchenSpaciousJapandi: Room = {
 
   colors: palette,
 
-  sun: { direction: [0.62, -0.74, -0.12], target: [-0.4, 0, 0], strength: 0.42 },
+  sun: { direction: [0.62, -0.74, -0.12], target: [-0.4, 0, 0] },
   exposure: 1.02,
-  sky: 0.7, // part of the glass is behind paper
-  bounce: 2.2, // which spreads the daylight
-  evening,
+  light: { ...light, sun: 0.42, sky: 0.7 },
   viewTurn: 126,
 
   camera: {

@@ -27,6 +27,8 @@ export function TileFloor({ room, cover, atlas, relief, quality }: Props) {
   useLayoutEffect(() => layTile(uniforms, tile, tileGrid(tile, laying, room), laying.grout, atlas), [uniforms, tile, laying, room, atlas]);
   useLayoutEffect(() => layRelief(uniforms, tile, laying.size, relief), [uniforms, tile, laying, relief]);
 
+  useLayoutEffect(() => { uniforms.uMirrorOnly.value = room.daylight ? 1 : 0; }, [uniforms, room]);
+
   const look = useFinish(uniforms, cover, quality);
   const drawMirror: DrawMirror = (from) => {
     if (look.current.mirror <= 0.001 || !floor.current) return;

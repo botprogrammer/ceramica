@@ -3,7 +3,7 @@
 // wide row of garden doors in the back wall with a place to have tea in front of them.
 // A long low cabinet on the left; wardrobes behind the visitor.
 import type { Room } from '../../types';
-import { evening, palette } from './palette';
+import { light, palette } from './palette';
 import { slatWall } from './slatWall';
 
 const size = { width: 6.6, depth: 5.6 };
@@ -65,11 +65,9 @@ export const bedroomGrandJapandi: Room = {
 
   colors: palette,
 
-  sun: { direction: [0.3, -0.72, 0.64], target: [-0.6, 0, -1.0], strength: 0.42 },
+  sun: { direction: [0.3, -0.72, 0.64], target: [-0.6, 0, -1.0] },
   exposure: 1.25,
-  sky: 0.7, // part of the glass is behind paper
-  bounce: 2.2, // which spreads the daylight
-  evening,
+  light: { ...light, sun: 0.42, sky: 0.7 },
   viewTurn: 126,
 
   camera: {

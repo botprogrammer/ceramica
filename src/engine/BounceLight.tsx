@@ -13,12 +13,11 @@ import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { anglesBetween, lookDirection } from '../controls/view';
 import type { Room, Tile, Time } from '../data/types';
+import type { RoomLight } from './daylight';
 import { withoutReflections } from './RoomReflection';
 import type { DrawMirror } from './TileFloor';
 
-const BOUNCE = 0.45; // kept low, so light visibly falls off away from the window
-const VIEW_BRIGHTNESS = 14; // the garden photo seen through the glass
-const DUSK = { bounce: 1.2, view: 0.8, tint: '#4467b4' }; // the same in the evening, and the colour of the garden then
+const DUSK = { view: 0.8, tint: '#4467b4' }; // how bright the garden is in the evening, and its colour then
 
 /** The garden photo after sunset: dark and blue. Half its size is plenty for that. */
 function atDusk(day: THREE.Texture) {
@@ -58,7 +57,7 @@ function drawFloorMirror(scene: THREE.Scene, from: THREE.PerspectiveCamera) {
 }
 
 type Props = {
-  room: Room; time: Time; floorTile: Tile; wallTile: Tile | null; gardenView: THREE.Texture; gardenLight: THREE.Texture;
+  room: Room; light: RoomLight; time: Time; floorTile: Tile; wallTile: Tile | null; gardenView: THREE.Texture; gardenLight: THREE.Texture;
   /** All furniture stands in the room. */
   built: boolean;
   onLit: () => void;
@@ -66,8 +65,9 @@ type Props = {
 
 const SIZE = 128; // pixels along each side of the photograph
 
-export function BounceLight({ room, time, floorTile, wallTile, gardenView, gardenLight, built, onLit }: Props) {
+export function BounceLight({ room, light, time, floorTile, wallTile, gardenView, gardenLight, built, onLit }: Props) {
   const { gl, scene, camera } = useThree();
+  const { exposure, bounce, evening: dimBounce, view: garden } = light;
   const env = useRef<THREE.WebGLRenderTarget | null>(null);
   // No light at all, as a photograph like the others. Every material reads the same kind of
   // picture before and after the room is lit, so its shader is built once and not twice.
@@ -107,7 +107,7 @@ export function BounceLight({ room, time, floorTile, wallTile, gardenView, garde
       scene.background = null;
       drawFloorMirror(scene, startView(room, camera as THREE.PerspectiveCamera));
       scene.background = evening ? null : gardenLight; // after sunset all light comes from the lamps
-      scene.backgroundIntensity = room.exposure;
+      scene.backgroundIntensity = exposure;
       gl.shadowMap.needsUpdate = true;
       const at = new THREE.Vector3(0, 1.4, -room.depth * 0.0625);
       for (let i = 0; i < 2; i++) {
@@ -119,8 +119,8 @@ export function BounceLight({ room, time, floorTile, wallTile, gardenView, garde
         });
       }
       scene.background = view;
-      scene.backgroundIntensity = evening ? DUSK.view : VIEW_BRIGHTNESS;
-      scene.environmentIntensity = evening ? (room.evening?.bounce ?? DUSK.bounce) : BOUNCE * (room.bounce ?? 1);
+      scene.backgroundIntensity = evening ? DUSK.view : garden;
+      scene.environmentIntensity = evening ? dimBounce : bounce;
     };
 
     // Wait two frames so materials are compiled and shadow maps exist.
@@ -134,7 +134,7 @@ export function BounceLight({ room, time, floorTile, wallTile, gardenView, garde
       pmrem.dispose();
     };
     // eslint-disable-next-line react/exhaustive-effect-dependencies -- the tiles aren't read here, but a new one means new light to capture
-  }, [gl, scene, camera, room, time, floorTile, wallTile, gardenView, gardenLight, built, onLit]);
+  }, [gl, scene, camera, room, exposure, bounce, dimBounce, garden, time, floorTile, wallTile, gardenView, gardenLight, built, onLit]);
 
   return null;
 }

@@ -2,7 +2,7 @@
 // A low bed in front of the slat wall at the back, a little to the left.
 // The garden is on the right, with a round tea table and a cushion in the sun.
 import type { Room } from '../../types';
-import { evening, palette } from './palette';
+import { light, palette } from './palette';
 import { slatWall } from './slatWall';
 
 const size = { width: 4.8, depth: 4.6 };
@@ -52,11 +52,9 @@ export const bedroomSpaciousJapandi: Room = {
 
   colors: palette,
 
-  sun: { direction: [-0.62, -0.72, 0.3], target: [0.8, 0, 0], strength: 0.42 },
+  sun: { direction: [-0.62, -0.72, 0.3], target: [0.8, 0, 0] },
   exposure: 1.15,
-  sky: 0.7, // part of the glass is behind paper
-  bounce: 2.2, // which spreads the daylight
-  evening,
+  light: { ...light, sun: 0.42, sky: 0.7 },
   viewTurn: 36,
 
   camera: {

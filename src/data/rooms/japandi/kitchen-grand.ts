@@ -3,7 +3,7 @@
 // island with three stools stands beside them, under two paper lamps. The slat wall is at the
 // back, behind a long low cabinet. Wide garden doors on the right throw light over the floor.
 import type { Room } from '../../types';
-import { evening, palette } from './palette';
+import { light, palette } from './palette';
 import { slatWall } from './slatWall';
 
 const COUNTER = 0.9;
@@ -67,11 +67,9 @@ export const kitchenGrandJapandi: Room = {
 
   colors: palette,
 
-  sun: { direction: [-0.62, -0.74, -0.14], target: [0.9, 0, 0], strength: 0.42 },
+  sun: { direction: [-0.62, -0.74, -0.14], target: [0.9, 0, 0] },
   exposure: 1.12,
-  sky: 0.7, // part of the glass is behind paper
-  bounce: 2.2, // which spreads the daylight
-  evening,
+  light: { ...light, sun: 0.42, sky: 0.7 },
   viewTurn: 216,
 
   camera: {

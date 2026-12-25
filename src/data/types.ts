@@ -190,6 +190,38 @@ export type Design = 'warm-modern' | 'japandi' | 'dark-luxury' | 'coastal' | 'in
 /** What a surface wears when the room is first opened. */
 export type Start = { tile: string; finish: Finish; /** How it is laid; 'straight' if missing. */ pattern?: Pattern['id'] };
 
+/** What a room changes in its light. Everything is optional: missing = as in every room. */
+export type LightChanges = {
+  /** Times the usual: the sun, the sky's soft light through the openings, and the light that bounces round the room by day. */
+  sun?: number;
+  sky?: number;
+  bounce?: number;
+  sunColor?: string;
+  /** A faint white light from everywhere, by day. Light bounced off brick is orange; this lifts a room without tinting its tiles. */
+  fill?: number;
+  /** In the evening: the ceiling lights, times the usual, their colour, and the light that bounces round the room. */
+  lamps?: number;
+  lampColor?: string;
+  eveningBounce?: number;
+};
+
+/** The light for one kind of tile in a dark room (see `daylight`). */
+export type TileLight = {
+  /** Sun, sky and lamps. */
+  exposure: number;
+  /** On top of that, for the sun alone. */
+  sun: number;
+  /** A faint light from everywhere. */
+  fill: number;
+  /** How much light the room's surfaces send back, by day and in the evening. */
+  bounce: number;
+  evening: number;
+  /** The ceiling lights, on top of the exposure. */
+  lamps: number;
+  /** How bright the garden looks through the glass. */
+  view: number;
+};
+
 export type Room = {
   id: string; // `${place}-${size}`, e.g. "bedroom-grand"; other designs add theirs: "bedroom-grand-japandi"
   place: Place;
@@ -209,6 +241,13 @@ export type Room = {
   mouldings: boolean | 'skirting';
   /** Walls finished by hand: faintly cloudy instead of evenly painted. */
   cloudy?: boolean;
+  /** The painted walls that slim mouldings divide into panels. (A wall that wears tiles loses them.) */
+  panelled?: Wall[];
+  /**
+   * Slim window frames, `frame` metres wide, and no sheer curtains: heavy drapes are furniture.
+   * The curtain rod runs `rod` metres past the opening at both ends.
+   */
+  slimWindows?: { frame: number; rod: number };
   /** A window in the ceiling, for rooms with little wall to spare: its middle and its size. */
   skylight?: { x: number; z: number; width: number; depth: number };
   mirrors: RoundMirror[];
@@ -218,19 +257,18 @@ export type Room = {
   colors: { wall: string; ceiling: string; wood: string; brass: string; trim: string; sheer: string };
   /** How far the camera's exposure is opened up: 1 in a room with big windows, more in a darker one. */
   exposure: number;
-  /** How strongly light bounces about by day: 1 if missing, more for pale walls and light spread by paper. */
-  bounce?: number;
-  /** How much of the sky's soft light comes in through the openings: 1 if missing, less behind paper screens. */
-  sky?: number;
-  /** After sunset: the colour of the ceiling lights and how strongly the light bounces about. Missing = as everywhere. */
-  evening?: { light: string; bounce: number };
+  light?: LightChanges;
+  /**
+   * For dark rooms: their light with black tiles and with white ones, instead of `exposure` (see
+   * engine/daylight.ts). A shiny tile then shows the windows only as their mirror image, without a
+   * white glare on top, so a black floor stays black.
+   */
+  daylight?: { onBlack: TileLight; onWhite: TileLight };
   sun: {
     /** Direction the sunlight travels. */
     direction: Vec3;
     /** Point the sun's shadow map is centred on (usually the sunlit patch). */
     target: Vec3;
-    /** Its brightness beside the sky's: 1 if missing, less for a softer sun in a bright room. */
-    strength?: number;
   };
   /** The outdoor view, turned (degrees) so the best part shows through the window. */
   viewTurn: number;

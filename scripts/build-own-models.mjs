@@ -17,7 +17,9 @@ const OUT = path.resolve('public/assets/models');
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 
 // Soft cloth is modelled finely, then thinned where the eye can't tell.
-const SIMPLIFY = { 'towel-rail': 0.35, 'folded-towels': 0.4, 'bath-mat': 0.25, 'bed-king': 0.45, 'bed-queen': 0.45, 'oak-sofa': 0.25, 'oak-sofa-corner': 0.25 };
+const SIMPLIFY = { 'towel-rail': 0.35, 'folded-towels': 0.4, 'bath-mat': 0.25, 'bed-king': 0.45, 'bed-queen': 0.45, 'oak-sofa': 0.25, 'oak-sofa-corner': 0.25,
+  'dark-sofa': 0.55, 'dark-sofa-small': 0.6, 'dark-barrel-chair': 0.6, 'dark-drape-290': 0.3, 'dark-drape-310': 0.3, 'dark-drape-350': 0.3,
+  'dark-drape-270': 0.3, 'dark-drape-320': 0.3, 'dark-bed-queen': 0.45, 'dark-bed-king': 0.45, 'dark-bench': 0.6, 'dark-stool': 0.6, 'dark-drape-260': 0.3, 'dark-drape-280': 0.3, 'dark-drape-285': 0.3 };
 
 Object.assign(SIMPLIFY, { 'japandi-cushion': 0.4, 'japandi-cushion-clay': 0.4, 'japandi-globe': 0.6, 'japandi-globes': 0.4, 'japandi-ceramics': 0.45, 'japandi-moon-jar': 0.5, 'japandi-tea-set': 0.6 });
 

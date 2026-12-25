@@ -37,12 +37,19 @@ export const credits: Credit[] = [
   { what: 'Potted Plant 01', usedAs: 'Plant (Japandi)', author: 'Rico Cilliers, Poly Haven', licence: 'CC0 1.0', source: PH + 'potted_plant_01', changes: 'Terracotta pot recoloured stone grey. ' + WEBP },
   { what: 'Wicker Basket 02', usedAs: 'Basket (Japandi)', author: 'Kuutti Siitonen, Poly Haven', licence: 'CC0 1.0', source: PH + 'wicker_basket_02', changes: 'Made a little less orange. ' + WEBP },
   { what: 'Ceramic Vase 04', usedAs: 'Vase on the round table (Japandi)', author: 'James Ray Cock, Poly Haven', licence: 'CC0 1.0', source: PH + 'ceramic_vase_04', changes: WEBP },
+  { what: 'Marble 002', usedAs: 'Sample tile "Nero Oro" (six faces cut from one scan) and black marble table tops', author: 'Lennart Demes, ambientCG', licence: 'CC0 1.0', source: 'https://ambientcg.com/view?id=Marble002', changes: 'Pale veins recoloured gold and the black ground made darker and calmer; turned, cut into six 600 × 1200 mm faces and converted to WebP.' },
+  { what: 'Marble 014', usedAs: 'Ivory marble table tops (Dark Luxury)', author: 'Lennart Demes, ambientCG', licence: 'CC0 1.0', source: 'https://ambientcg.com/view?id=Marble014', changes: 'Resized and converted to WebP.' },
+  { what: 'Horse Head', usedAs: 'Bronze horse (Dark Luxury)', author: 'Tina, Poly Haven', licence: 'CC0 1.0', source: PH + 'horse_head', changes: WEBP },
+  { what: 'Brass Goblets', usedAs: 'Goblets (Dark Luxury)', author: 'Tina, Poly Haven', licence: 'CC0 1.0', source: PH + 'brass_goblets', changes: 'Shown smaller. ' + WEBP },
+  { what: 'Wine Bottles 01', usedAs: 'Wine in the bar cabinet (Dark Luxury)', author: 'Rico Cilliers, Jurita Burger, Poly Haven', licence: 'CC0 1.0', source: PH + 'wine_bottles_01', changes: WEBP },
+  { what: 'Pachira Aquatica 01', usedAs: 'Tree in a pot (Dark Luxury)', author: 'Rob Tuytel, Rico Cilliers, Poly Haven', licence: 'CC0 1.0', source: PH + 'pachira_aquatica_01', changes: 'One plant of the set, in a pot of our own. ' + WEBP },
+  { what: 'Chess Set', usedAs: 'Chess set (Dark Luxury)', author: 'Riley Queen, Poly Haven', licence: 'CC0 1.0', source: PH + 'chess_set', changes: 'Shown smaller. ' + WEBP },
   { what: 'Ninomaru Teien HDRI', usedAs: 'Garden outside the window and its light', author: 'Greg Zaal, Poly Haven', licence: 'CC0 1.0', source: PH + 'ninomaru_teien', changes: 'HDR halved to 512 × 256 for light; tonemapped image resized to 2048 px for the view.' },
 ];
 
 /** What we made ourselves, in `scripts/own-models`: no licence to follow, listed so that nothing on screen goes unexplained. */
 export const ours =
-  'The oak sofas, paper screens, slat walls, paper lamps, tea tables, low cabinet, floor cushions, beds, wardrobe, kitchens, washstands, baths, lanterns, stoneware, tea tray and branch of the Japandi rooms, the beds, wardrobe, bedside tables, table and hanging lamps, bench and stools, the bathroom and kitchen fittings (cabinets, island, basins, bath, taps, toilet, shower, mirror, wall lamp, hob, hood, ovens, shelves, towels, door and the small things on the counters), the teak, oak, cane, linen, wool, paper, glaze and towel textures on them, and the artwork in the picture frame were made for Ceramica.';
+  'The oak sofas, beds, wardrobe, bedside tables, table and hanging lamps, bench and stools, the bathroom and kitchen fittings (cabinets, island, basins, bath, taps, toilet, shower, mirror, wall lamp, hob, hood, ovens, shelves, towels, door and the small things on the counters), the teak, oak, cane, linen, wool and towel textures on them, and the artwork in the picture frame were made for Ceramica. So was everything in the Dark Luxury rooms that is not listed here by name: the velvet seats and beds, tables, cabinets, lamps, walnut walls, drapes and painting, the kitchen and bathroom fittings, and the walnut and velvet on them.';
 
 /** Code and fonts shipped in the app. Full licence texts: licences/third-party.txt in the build. */
 export const software: { name: string; licence: string; url: string }[] = [

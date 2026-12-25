@@ -36,6 +36,13 @@ Each was checked against its source's own licence file (the Khronos `LICENSE.md`
 | Potted Plant 01 (Poly Haven) | Plant, Japandi | Rico Cilliers | CC0 1.0 | Yes |
 | Wicker Basket 02 (Poly Haven) | Basket, Japandi | Kuutti Siitonen | CC0 1.0 | Yes |
 | Ceramic Vase 04 (Poly Haven) | Vase, Japandi | James Ray Cock | CC0 1.0 | Yes |
+| Marble 002 (ambientCG) | Sample tile Nero Oro, its veins recoloured gold; black marble table tops | Lennart Demes | CC0 1.0 | Yes |
+| Marble 014 (ambientCG) | Ivory marble table tops (Dark Luxury) | Lennart Demes | CC0 1.0 | Yes |
+| Horse Head (Poly Haven) | Bronze horse (Dark Luxury) | Tina | CC0 1.0 | Yes |
+| Brass Goblets (Poly Haven) | Goblets (Dark Luxury) | Tina | CC0 1.0 | Yes |
+| Wine Bottles 01 (Poly Haven) | Wine in the bar cabinet (Dark Luxury) | Rico Cilliers, Jurita Burger | CC0 1.0 | Yes |
+| Pachira Aquatica 01 (Poly Haven) | Tree in a pot (Dark Luxury) | Rob Tuytel, Rico Cilliers | CC0 1.0 | Yes |
+| Chess Set (Poly Haven) | Chess set (Dark Luxury) | Riley Queen | CC0 1.0 | Yes |
 | Ninomaru Teien HDRI (Poly Haven) | Garden view and its light | Greg Zaal | CC0 1.0 | Yes |
 | Artwork in the picture frame | Art | Made for Ceramica | Ours | Yes |
 | 6 bedroom models: two beds, bedside table, table lamp, wardrobe, bench; the bed linen is a cloth simulation | Bedroom | Made for Ceramica (`scripts/own-models/bedroom.py`, `cloth.py`) | Ours | Yes |
@@ -45,6 +52,7 @@ Each was checked against its source's own licence file (the Khronos `LICENSE.md`
 | 19 Japandi pieces: paper screen, three rails, three slat walls, paper lamp, cluster of paper lamps, standing lantern, tea table, round tea table, low cabinet, two floor cushions, moon jar, ceramics, tea tray, branch in a vase | Japandi rooms | Made for Ceramica (`scripts/own-models/japandi_pieces.py`) | Ours | Yes |
 | 36 more Japandi pieces: two beds, bedside table, small lantern, wardrobe, bench, low stool, three kitchen runs, oven and tall units, hob, hood, two islands, bar stool, bowls, boards, utensils, three washstands, basin, mirror frame, wall lamp, two baths, duckboard, towel ladder, towels, soap, shower shelf, door, window screen; and nine more slat walls and a longer screen rail | Japandi bedrooms, kitchens and bathrooms | Made for Ceramica (`scripts/own-models/japandi_rooms.py`, `japandi_pieces.py`) | Ours | Yes |
 | Paper and stoneware glaze textures | On the Japandi pieces | Made for Ceramica (`scripts/own-models/textures.py`, drawn from numbers) | Ours | Yes |
+| Dark Luxury models: two curved sofas, armchair, two beds, bench, bedside table, wardrobe, tables, sideboard, bar cabinet, lamps, chandelier, walnut walls, drapes, door, plant pot, painting; kitchen counters, tall units, island, stool, hood, shelves, glasses and plates; bath tub and tap, vanities, basin, lit mirror, shower glass, soap tray; walnut and velvet textures. Cushions, bedding and drapes are cloth simulations | Dark Luxury rooms | Made for Ceramica (`scripts/own-models/dark_luxury.py`) | Ours | Yes |
 | Teak and oak grain, cane weave, wool, linen and towel pile textures | On our own models | Made for Ceramica (`scripts/own-models/textures.py`, drawn from numbers) | Ours | Yes |
 
 Our own models are written as Python scripts and built with Blender's Python package, `bpy`. Blender is GPL, but what you make with it is yours, and no part of Blender ships with the app. They are generic designs: no brand, logo or copied product.

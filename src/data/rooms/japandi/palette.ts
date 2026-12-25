@@ -1,8 +1,11 @@
 // The quiet palette every Japandi room shares: warm off-white plaster and pale oak.
-import type { Room } from '../../types';
+import type { LightChanges, Room } from '../../types';
 
-/** Evening light in a room full of pale oak: nearly white lamps, or the oak turns the floor orange. */
-export const evening: Room['evening'] = { light: '#f3f1f0', bounce: 0.8 };
+/**
+ * Pale walls and paper spread the daylight. In the evening a room full of pale oak needs nearly white
+ * lamps, or the oak turns the floor orange.
+ */
+export const light: LightChanges = { bounce: 2.2, lampColor: '#f3f1f0', eveningBounce: 0.8 };
 
 export const palette: Room['colors'] = {
   wall: '#f6f1e8', // lime plaster

@@ -3,7 +3,7 @@
 // sofa in the middle faces it. A long low cabinet with ceramics runs along the slat wall
 // at the back, and beside it is a second place to sit: a round tea table with cushions.
 import type { Room } from '../../types';
-import { evening, palette } from './palette';
+import { light, palette } from './palette';
 
 export const livingGrandJapandi: Room = {
   id: 'living-grand-japandi',
@@ -68,11 +68,9 @@ export const livingGrandJapandi: Room = {
   colors: palette,
 
   // The garden is on the left here, so the sun comes from there too.
-  sun: { direction: [0.62, -0.72, 0.34], target: [-2.6, 0, 0], strength: 0.42 },
+  sun: { direction: [0.62, -0.72, 0.34], target: [-2.6, 0, 0] },
   exposure: 2.05,
-  sky: 0.55, // part of the glass is behind paper
-  bounce: 2.2, // which spreads the daylight
-  evening,
+  light: { ...light, sun: 0.42, sky: 0.55 },
   viewTurn: 216,
 
   // From the front-right, across the open floor to the garden and the slat wall.

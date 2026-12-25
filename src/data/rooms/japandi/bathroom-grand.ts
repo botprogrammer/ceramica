@@ -3,7 +3,7 @@
 // washstand on the slat wall at the back, under two round mirrors. The shower and the
 // toilet are on the left.
 import type { Room } from '../../types';
-import { evening, palette } from './palette';
+import { light, palette } from './palette';
 import { slatWall } from './slatWall';
 
 const SLATS = 0.036; // how far the slats stand out from the wall; the mirror hangs on them
@@ -69,11 +69,9 @@ export const bathroomGrandJapandi: Room = {
 
   colors: palette,
 
-  sun: { direction: [-0.55, -0.8, 0.12], target: [0.4, 0, 0], strength: 0.45 },
+  sun: { direction: [-0.55, -0.8, 0.12], target: [0.4, 0, 0] },
   exposure: 1.12,
-  sky: 0.7, // part of the glass is behind paper
-  bounce: 2.2, // which spreads the daylight
-  evening,
+  light: { ...light, sun: 0.45, sky: 0.7 },
   viewTurn: 36,
 
   camera: {

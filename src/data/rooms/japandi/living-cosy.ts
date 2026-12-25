@@ -3,7 +3,7 @@
 // against the slat wall on the right, with floor cushions round a low tea table.
 // The left half of the floor stays empty.
 import type { Room } from '../../types';
-import { evening, palette } from './palette';
+import { light, palette } from './palette';
 
 export const livingCosyJapandi: Room = {
   id: 'living-cosy-japandi',
@@ -57,11 +57,9 @@ export const livingCosyJapandi: Room = {
 
   // A lower sun than Warm Modern's, from behind the garden door, so the light runs
   // far over the open floor.
-  sun: { direction: [-0.42, -0.72, 0.62], target: [-0.2, 0, -1.2], strength: 0.42 },
+  sun: { direction: [-0.42, -0.72, 0.62], target: [-0.2, 0, -1.2] },
   exposure: 1.1,
-  sky: 0.55, // part of the glass is behind paper
-  bounce: 2.2, // which spreads the daylight
-  evening,
+  light: { ...light, sun: 0.42, sky: 0.55 },
   viewTurn: 126,
 
   // From the front-left corner, across the open floor to the garden and the slat wall.
