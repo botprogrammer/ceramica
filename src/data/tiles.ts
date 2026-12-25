@@ -31,6 +31,19 @@ export const tiles: Tile[] = [
     thumbUrl: 'assets/tiles/travertine-thumb.webp',
     note: 'sample tile',
   },
+  {
+    id: 'rovere-oak',
+    name: 'Rovere Oak',
+    sizesMm: [[1200, 200]],
+    groutMm: 2,
+    grout: 'taupe',
+    finishes: ['matt'],
+    // Ten planks cut from one scan of an oak floor, true to scale.
+    atlas: { url: 'assets/tiles/oak-atlas.webp', faces: 10, cols: 10, rows: 1 },
+    swatchUrl: 'assets/tiles/oak-face1-original.webp',
+    thumbUrl: 'assets/tiles/oak-thumb.webp',
+    note: 'sample tile',
+  },
 ];
 
 export function findTile(id: string): Tile {

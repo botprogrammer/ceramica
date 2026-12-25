@@ -15,7 +15,7 @@ const SRC = path.resolve('assets-src/ambientcg');
 const OUT = path.resolve('public/assets/tiles');
 fs.mkdirSync(OUT, { recursive: true });
 
-// Both sample tiles are 600 x 1200 mm; a face of 1024 x 2048 px is 0.59 mm per pixel.
+// The stone tiles are 600 x 1200 mm; a face of 1024 x 2048 px is 0.59 mm per pixel.
 const FACE_W = 1024, FACE_H = 2048;
 
 /** Packs faces (each a w x h image) side by side, `cols` to a row. */
@@ -26,8 +26,8 @@ function pack(faces, cols, w, h) {
 }
 
 /** One face, untouched, for the colour check, and tiny, for the button that picks the tile. */
-async function swatches(id, face) {
-  await sharp(face).resize(512, 1024).webp({ quality: 92 }).toFile(path.join(OUT, `${id}-face1-original.webp`));
+async function swatches(id, face, w = 512, h = 1024) {
+  await sharp(face).resize(w, h).webp({ quality: 92 }).toFile(path.join(OUT, `${id}-face1-original.webp`));
   await sharp(face).rotate(90).resize(192, 96).webp({ quality: 82 }).toFile(path.join(OUT, `${id}-thumb.webp`));
 }
 
@@ -70,6 +70,28 @@ const jobs = {
     // The scan is of a polished slab (roughness about 0.3), but a textured tile is rough
     // all over. So its pattern is kept and lifted to about 0.75; half size is plenty for it.
     await (await grey('Roughness')).resize(FACE_W, FACE_H / 2).linear(0.9, 120).webp({ quality: 70, effort: 6 }).toFile(path.join(OUT, 'travertine-roughness.webp'));
+  },
+
+  // "Rovere Oak": ten 200 x 1200 mm planks from one scan of an oak floor (ambientCG Wood083B).
+  // The scan is 16 boards high; a real board of this kind is about 200 mm wide, so it shows 3.2 m
+  // of floor. Each pick is a board (counted from the top) and where the plank starts on it, in
+  // thousandths of the scan's width: clear of the boards' ends and of the largest knots.
+  async 'oak'() {
+    const w = 336, h = 2016;
+    const scan = path.join(SRC, 'Wood083B_8K-JPG_Color.jpg');
+    const board = 8192 / 16, long = board * 6, edge = 3; // `edge` pixels off each side leave the joints out
+    const picks = [[2, 120], [5, 15], [1, 530], [6, 800], [12, 90], [2, 560], [15, 760], [5, 527], [6, 420], [12, 480]];
+    const faces = await Promise.all(picks.map(async ([row, at]) => {
+      // The scan repeats sideways, so a plank may run on over its right edge.
+      const left = Math.round((at / 1000) * 8192), first = Math.min(long, 8192 - left);
+      const cut = (x, width) => sharp(scan).extract({ left: x, top: row * board + edge, width, height: board - 2 * edge }).png().toBuffer();
+      const parts = [{ input: await cut(left, first), left: 0, top: 0 }];
+      if (first < long) parts.push({ input: await cut(0, long - first), left: first, top: 0 });
+      const plank = await sharp({ create: { width: long, height: board - 2 * edge, channels: 3, background: '#ffffff' } }).composite(parts).png().toBuffer();
+      return sharp(plank).rotate(90).resize(w, h, { fit: 'fill' }).png().toBuffer();
+    }));
+    await swatches('oak', faces[0], 256, 1536);
+    await pack(faces, 10, w, h).webp({ quality: 84, effort: 6 }).toFile(path.join(OUT, 'oak-atlas.webp'));
   },
 };
 

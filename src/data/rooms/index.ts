@@ -7,6 +7,7 @@ import { bathroomSpacious } from './bathroom-spacious';
 import { bedroomCosy } from './bedroom-cosy';
 import { bedroomGrand } from './bedroom-grand';
 import { bedroomSpacious } from './bedroom-spacious';
+import { japandiRooms } from './japandi';
 import { kitchenCosy } from './kitchen-cosy';
 import { kitchenGrand } from './kitchen-grand';
 import { kitchenSpacious } from './kitchen-spacious';
@@ -34,11 +35,14 @@ export const rooms: Room[] = [
   bathroomCosy, bathroomSpacious, bathroomGrand,
 ];
 
+/** The rooms of the other designs: only their address opens them until the design picker is there. */
+export const otherDesigns: Room[] = [...japandiRooms];
+
 /** The room that opens first. */
 export const defaultRoom = livingSpacious;
 
 /** By its id, e.g. "bedroom-grand" (also what ?room= in the address takes). */
-export const findRoom = (id: string): Room | undefined => rooms.find((r) => r.id === id);
+export const findRoom = (id: string): Room | undefined => [...rooms, ...otherDesigns].find((r) => r.id === id);
 
 export function roomOf(place: Place, size: RoomSize): Room {
   const room = findRoom(`${place}-${size}`);

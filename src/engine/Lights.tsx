@@ -24,7 +24,7 @@ function skylight({ x, z, width, depth }: NonNullable<Room['skylight']>, room: R
 
 export function Lights({ room }: { room: Room }) {
   const sun = useMemo(() => {
-    const light = new THREE.DirectionalLight('#fff4e2', 7.5 * room.exposure);
+    const light = new THREE.DirectionalLight('#fff4e2', 7.5 * room.exposure * (room.sun.strength ?? 1));
     const dir = new THREE.Vector3(...room.sun.direction).normalize();
     light.target.position.set(...room.sun.target);
     light.position.copy(light.target.position).addScaledVector(dir, -12);

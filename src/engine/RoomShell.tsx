@@ -47,7 +47,7 @@ export function RoomShell({ room, m }: { room: Room; m: RoomMaterials }) {
             {room.mouldings && skirtingRuns(f.length, openings).map(([a0, a1], i) => (
               <Block key={`s${i}`} min={[a0, 0, 0]} max={[a1, SKIRTING.height, SKIRTING.depth]} material={m.wood} castShadow={false} />
             ))}
-            {room.mouldings && CORNICE.map(([d, ch], i) => (
+            {room.mouldings === true && CORNICE.map(([d, ch], i) => (
               <Block key={`c${i}`} min={[-f.length / 2, h - ch, 0]} max={[f.length / 2, h, d]} material={m.trim} castShadow={false} />
             ))}
           </group>

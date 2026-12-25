@@ -104,6 +104,8 @@ export type MaterialChange = {
   opacity?: number;
   sheenColor?: string;
   sheenRoughness?: number;
+  /** It glows this much by day, like a paper screen with the sun behind it. In the evening it doesn't. */
+  daylight?: number;
   /** Texture slots to clear, e.g. a blotchy colour map that fights a new colour. */
   clear?: ('map' | 'metalnessMap' | 'roughnessMap')[];
 };
@@ -130,6 +132,9 @@ export type Lamp = {
 };
 
 /* ----------------------------------------------------------------- rooms */
+
+/** The five looks a room can have. */
+export type Design = 'warm-modern' | 'japandi' | 'dark-luxury' | 'coastal' | 'industrial';
 
 /** Daylight, or the lamps on after sunset. */
 export type Time = 'day' | 'evening';
@@ -186,9 +191,11 @@ export type TiledWall = {
 export type Start = { tile: string; finish: Finish };
 
 export type Room = {
-  id: string; // `${place}-${size}`, e.g. "bedroom-grand"
+  id: string; // `${place}-${size}`, e.g. "bedroom-grand"; other designs add theirs: "bedroom-grand-japandi"
   place: Place;
   size: RoomSize;
+  /** Missing = warm-modern. */
+  design?: Design;
   width: number; // x
   depth: number; // z
   height: number;
@@ -198,8 +205,10 @@ export type Room = {
   tileWalls: TiledWall[];
   /** The tiles it opens with; `wall: null` is a painted wall. */
   opensWith: { floor: Start; wall: Start | null };
-  /** Wood skirting and a cornice. A room tiled from floor to ceiling has neither. */
-  mouldings: boolean;
+  /** Wood skirting and a cornice, or the skirting alone. A room tiled from floor to ceiling has neither. */
+  mouldings: boolean | 'skirting';
+  /** Walls of hand-trowelled plaster: faintly cloudy instead of evenly painted. */
+  plaster?: boolean;
   /** A window in the ceiling, for rooms with little wall to spare: its middle and its size. */
   skylight?: { x: number; z: number; width: number; depth: number };
   mirrors: RoundMirror[];
@@ -209,11 +218,15 @@ export type Room = {
   colors: { wall: string; ceiling: string; wood: string; brass: string; trim: string; sheer: string };
   /** How far the camera's exposure is opened up: 1 in a room with big windows, more in a darker one. */
   exposure: number;
+  /** How strongly light bounces about by day: 1 if missing, more for pale walls and light spread by paper. */
+  bounce?: number;
   sun: {
     /** Direction the sunlight travels. */
     direction: Vec3;
     /** Point the sun's shadow map is centred on (usually the sunlit patch). */
     target: Vec3;
+    /** Its brightness beside the sky's: 1 if missing, less for a softer sun in a bright room. */
+    strength?: number;
   };
   /** The outdoor view, turned (degrees) so the best part shows through the window. */
   viewTurn: number;

@@ -11,6 +11,12 @@ function applyChange(m: AnyMaterial, c: MaterialChange) {
   if (c.roughness !== undefined) m.roughness = c.roughness;
   if (c.metalness !== undefined) m.metalness = c.metalness;
   if (c.opacity !== undefined) { m.opacity = c.opacity; m.transparent = true; }
+  if (c.daylight !== undefined) {
+    // Its own colours, lit from behind.
+    m.emissive = m.color.clone();
+    m.emissiveMap = m.map;
+    m.emissiveIntensity = c.daylight;
+  }
   if (c.sheenColor && 'sheen' in m) {
     m.sheen = 1; // velvet
     m.sheenColor = new THREE.Color(c.sheenColor);

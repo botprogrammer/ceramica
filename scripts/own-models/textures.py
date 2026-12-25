@@ -70,8 +70,8 @@ def teak():
 
 
 def oak():
-    """Light oak with a matt oil finish: pale, quiet, with fine darker pores."""
-    return wood(1024, 29, ((138, 105, 71), (194, 160, 119), (220, 192, 155)), 0.58, 0.85, 0.20, 0.55)
+    """Pale oak with a white oil finish: quiet, not golden, with fine darker pores."""
+    return wood(1024, 29, ((160, 134, 104), (209, 186, 154), (229, 211, 184)), 0.58, 0.85, 0.20, 0.55)
 
 
 def chunky(size=768, threads=36, seed=33, tint=(224, 212, 191), depth=1.0):
@@ -96,6 +96,42 @@ def chunky(size=768, threads=36, seed=33, tint=(224, 212, 191), depth=1.0):
     light = .99 + depth * (.20 * h - .20 + .008 * yarn + .030 * twist * h + .05 * fuzz + .03 * noise(s, (40, 40), rng) - .12 * fleck)
     rgb = np.array(tint, float) * light[..., None]
     return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)), normal_map(h + .10 * twist * h + .16 * fuzz, 1.1)
+
+
+def washi(size=512, seed=71):
+    """Handmade paper (0.5 m of it): cloudy pulp with long, pale fibres in it. Colour and normal map."""
+    rng = np.random.default_rng(seed)
+    s = (size, size)
+    pulp = .5 * noise(s, (6, 6), rng) + .3 * noise(s, (24, 24), rng) + .2 * noise(s, (160, 160), rng)
+    fibres = np.zeros(s)
+    for _ in range(420):
+        x, y, a = rng.random() * size, rng.random() * size, rng.random() * 2 * np.pi
+        turn, strong = (rng.random() - .5) * .05, .25 + .75 * rng.random()
+        for _ in range(int(30 + 70 * rng.random())):
+            fibres[int(y) % size, int(x) % size] = strong
+            x, y, a = x + np.cos(a), y + np.sin(a), a + turn
+    soft = (fibres + np.roll(fibres, 1, 0) + np.roll(fibres, 1, 1) + np.roll(fibres, (1, 1), (0, 1))) / 4
+    light = .965 + .022 * pulp + .05 * soft
+    rgb = np.array((247, 242, 230), float) * light[..., None]
+    return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)), normal_map(.6 * pulp + soft, .5)
+
+
+def stoneware(tint, speck, size=512, seed=81, specks=900):
+    """A matt glaze with iron specks (0.3 m of it), as a colour picture."""
+    rng = np.random.default_rng(seed)
+    s = (size, size)
+    cloud = .6 * noise(s, (4, 4), rng) + .4 * noise(s, (13, 13), rng)
+    mask = np.zeros(s)
+    ys, xs = np.mgrid[-4:5, -4:5]
+    for _ in range(specks):
+        r = .5 + 1.5 * rng.random() ** 4
+        spot = np.clip(r + .7 - np.hypot(xs, ys), 0, 1) * (.35 + .65 * rng.random())
+        cy, cx = rng.integers(size, size=2)
+        iy, ix = (cy + ys) % size, (cx + xs) % size
+        mask[iy, ix] = np.maximum(mask[iy, ix], spot)
+    base = np.array(tint, float) * (1 + .035 * cloud)[..., None]
+    rgb = base * (1 - mask[..., None]) + np.array(speck, float) * mask[..., None]
+    return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))
 
 
 def terry(size=512, seed=5):

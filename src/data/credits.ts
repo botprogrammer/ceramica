@@ -33,12 +33,16 @@ export const credits: Credit[] = [
   { what: 'Side Table 01', usedAs: 'Low table (Grand, bathroom)', author: 'James Ray Cock, Poly Haven', licence: 'CC0 1.0', source: PH + 'side_table_01', changes: WEBP },
   { what: 'Marble 019', usedAs: 'Sample tile (six faces cut from one scan)', author: 'Lennart Demes, ambientCG', licence: 'CC0 1.0', source: 'https://ambientcg.com/view?id=Marble019', changes: 'Cut into six 600 × 1200 mm faces and converted to WebP. Colour not changed. Raised veins for the carving finish traced from it.' },
   { what: 'Travertine 014', usedAs: 'Sample tile (two faces cut from one scan)', author: 'Lennart Demes, ambientCG', licence: 'CC0 1.0', source: 'https://ambientcg.com/view?id=Travertine014', changes: 'Cut into two 600 × 1200 mm faces and converted to WebP. Colour and heights not changed; made rougher.' },
+  { what: 'Wood 083 B', usedAs: 'Sample tile Rovere Oak (ten planks cut from one scan)', author: 'Lennart Demes, ambientCG', licence: 'CC0 1.0', source: 'https://ambientcg.com/view?id=Wood083B', changes: 'Cut into ten 200 × 1200 mm planks and converted to WebP. Colour not changed.' },
+  { what: 'Potted Plant 01', usedAs: 'Plant (Japandi)', author: 'Rico Cilliers, Poly Haven', licence: 'CC0 1.0', source: PH + 'potted_plant_01', changes: 'Terracotta pot recoloured stone grey. ' + WEBP },
+  { what: 'Wicker Basket 02', usedAs: 'Basket (Japandi)', author: 'Kuutti Siitonen, Poly Haven', licence: 'CC0 1.0', source: PH + 'wicker_basket_02', changes: 'Made a little less orange. ' + WEBP },
+  { what: 'Ceramic Vase 04', usedAs: 'Vase on the round table (Japandi)', author: 'James Ray Cock, Poly Haven', licence: 'CC0 1.0', source: PH + 'ceramic_vase_04', changes: WEBP },
   { what: 'Ninomaru Teien HDRI', usedAs: 'Garden outside the window and its light', author: 'Greg Zaal, Poly Haven', licence: 'CC0 1.0', source: PH + 'ninomaru_teien', changes: 'HDR halved to 512 × 256 for light; tonemapped image resized to 2048 px for the view.' },
 ];
 
 /** What we made ourselves, in `scripts/own-models`: no licence to follow, listed so that nothing on screen goes unexplained. */
 export const ours =
-  'The oak sofas, beds, wardrobe, bedside tables, table and hanging lamps, bench and stools, the bathroom and kitchen fittings (cabinets, island, basins, bath, taps, toilet, shower, mirror, wall lamp, hob, hood, ovens, shelves, towels, door and the small things on the counters), the teak, oak, cane, linen, wool and towel textures on them, and the artwork in the picture frame were made for Ceramica.';
+  'The oak sofas, paper screens, slat walls, paper lamps, tea tables, low cabinet, floor cushions, stoneware, tea tray and branch of the Japandi rooms, the beds, wardrobe, bedside tables, table and hanging lamps, bench and stools, the bathroom and kitchen fittings (cabinets, island, basins, bath, taps, toilet, shower, mirror, wall lamp, hob, hood, ovens, shelves, towels, door and the small things on the counters), the teak, oak, cane, linen, wool, paper, glaze and towel textures on them, and the artwork in the picture frame were made for Ceramica.';
 
 /** Code and fonts shipped in the app. Full licence texts: licences/third-party.txt in the build. */
 export const software: { name: string; licence: string; url: string }[] = [

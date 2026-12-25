@@ -117,6 +117,94 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 116420
   },
   {
+    "url": "assets/models/japandi-basket.glb",
+    "bytes": 439408
+  },
+  {
+    "url": "assets/models/japandi-branch.glb",
+    "bytes": 264540
+  },
+  {
+    "url": "assets/models/japandi-cabinet.glb",
+    "bytes": 122980
+  },
+  {
+    "url": "assets/models/japandi-ceramics.glb",
+    "bytes": 146724
+  },
+  {
+    "url": "assets/models/japandi-cushion-clay.glb",
+    "bytes": 102696
+  },
+  {
+    "url": "assets/models/japandi-cushion.glb",
+    "bytes": 130736
+  },
+  {
+    "url": "assets/models/japandi-globe.glb",
+    "bytes": 156936
+  },
+  {
+    "url": "assets/models/japandi-globes.glb",
+    "bytes": 251136
+  },
+  {
+    "url": "assets/models/japandi-lantern.glb",
+    "bytes": 72416
+  },
+  {
+    "url": "assets/models/japandi-moon-jar.glb",
+    "bytes": 82212
+  },
+  {
+    "url": "assets/models/japandi-plant.glb",
+    "bytes": 1148208
+  },
+  {
+    "url": "assets/models/japandi-round-table.glb",
+    "bytes": 47192
+  },
+  {
+    "url": "assets/models/japandi-screen.glb",
+    "bytes": 88136
+  },
+  {
+    "url": "assets/models/japandi-slats-30.glb",
+    "bytes": 71584
+  },
+  {
+    "url": "assets/models/japandi-slats-32.glb",
+    "bytes": 72024
+  },
+  {
+    "url": "assets/models/japandi-slats-36.glb",
+    "bytes": 72004
+  },
+  {
+    "url": "assets/models/japandi-tea-set.glb",
+    "bytes": 168776
+  },
+  {
+    "url": "assets/models/japandi-tea-table.glb",
+    "bytes": 106596
+  },
+  {
+    "url": "assets/models/japandi-track-28.glb",
+    "bytes": 13432
+  },
+  {
+    "url": "assets/models/japandi-track-37.glb",
+    "bytes": 13288
+  },
+  {
+    "url": "assets/models/japandi-track-46.glb",
+    "bytes": 14128
+  },
+  {
+    "url": "assets/models/japandi-vase.glb",
+    "bytes": 185140
+  },
+  {
     "url": "assets/models/kettle.glb",
     "bytes": 185888
   },
@@ -146,11 +234,11 @@ export const ASSETS: { url: string; bytes: number }[] = [
   },
   {
     "url": "assets/models/oak-sofa-corner.glb",
-    "bytes": 899128
+    "bytes": 896848
   },
   {
     "url": "assets/models/oak-sofa.glb",
-    "bytes": 630364
+    "bytes": 628084
   },
   {
     "url": "assets/models/pendant.glb",
@@ -289,6 +377,18 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 174244
   },
   {
+    "url": "assets/tiles/oak-atlas.webp",
+    "bytes": 588570
+  },
+  {
+    "url": "assets/tiles/oak-face1-original.webp",
+    "bytes": 70186
+  },
+  {
+    "url": "assets/tiles/oak-thumb.webp",
+    "bytes": 1968
+  },
+  {
     "url": "assets/tiles/statuario-atlas.webp",
     "bytes": 683274
   },
@@ -325,4 +425,4 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 2772
   }
 ];
-export const ASSET_BYTES = 19801343;
+export const ASSET_BYTES = 24227799;

@@ -102,7 +102,7 @@ export function BounceLight({ room, time, floorTile, wallTile, gardenView, garde
       }
       scene.background = view;
       scene.backgroundIntensity = evening ? DUSK.view : VIEW_BRIGHTNESS;
-      scene.environmentIntensity = evening ? DUSK.bounce : BOUNCE;
+      scene.environmentIntensity = evening ? DUSK.bounce : BOUNCE * (room.bounce ?? 1);
     };
 
     // Wait two frames so materials are compiled and shadow maps exist.
