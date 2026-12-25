@@ -2,6 +2,8 @@
 // the finger (or mouse), like a 360° photo. Real touch events, sent through
 // Chrome's DevTools protocol.
 import { expect, test, type Page } from '@playwright/test';
+import { isFree, roomBounds } from '../src/controls/collision';
+import { spacious } from '../src/data/rooms/spacious';
 import { change, openRoom, settle, view } from './helpers';
 
 type Expect = Partial<Record<'turnRight' | 'tiltUp' | 'forward' | 'right', '+' | '-' | '0'>>;
@@ -99,13 +101,39 @@ test.describe('mouse and keyboard', () => {
     check(await measure(page, () => hold('ArrowRight')), { turnRight: '+', forward: '0' });
   });
 
-  test('the camera stays out of the furniture', async ({ page }) => {
+  test('the camera walks anywhere, but stays out of the walls and furniture', async ({ page }) => {
     await openRoom(page);
-    // Walk hard towards the sofa and coffee table, far beyond the allowed area.
-    await page.evaluate(() => { for (let i = 0; i < 40; i++) window.ceramica?.move?.(0, -0.2); });
+    const walls = roomBounds(spacious);
+    const feet = await page.evaluate(() => window.ceramica?.footprints?.() ?? []);
+    expect(feet.length).toBeGreaterThan(5);
+    // Walk hard forward, past where the old walking area ended, into the room and on to the far side.
+    for (let i = 0; i < 60; i++) {
+      await page.evaluate(() => window.ceramica?.move?.(0, -0.15));
+      const v = await view(page);
+      expect(isFree(v, 0.29, walls, feet), `inside something at ${v.x.toFixed(2)}, ${v.z.toFixed(2)}`).toBe(true);
+    }
     await settle(page);
     const v = await view(page);
-    // The coffee table (centre x 1.15, z -0.78) must keep the viewer at least 0.3 m away.
-    expect(v.z).toBeGreaterThan(-0.78 + 0.3);
+    expect(Math.hypot(v.x - spacious.camera.eye[0], v.z - spacious.camera.eye[2])).toBeGreaterThan(3);
+    expect(isFree(v, 0.29, walls, feet)).toBe(true); // it rests 0.3 m away; the view's easing leaves a hair less
+  });
+
+  test('you can turn all the way round', async ({ page }) => {
+    await openRoom(page);
+    const heading = async () => {
+      const v = await view(page);
+      return Math.atan2(-v.dirX, -v.dirZ);
+    };
+    // Add up the turning in small steps. (Where the view ends up facing would depend on the frame rate.)
+    let last = await heading(), turned = 0;
+    await page.keyboard.down('ArrowLeft'); // 1 radian a second
+    for (let i = 0; i < 40 && turned <= Math.PI; i++) {
+      await page.waitForTimeout(200);
+      const now = await heading();
+      turned += Math.atan2(Math.sin(now - last), Math.cos(now - last)); // the short way between the two
+      last = now;
+    }
+    await page.keyboard.up('ArrowLeft');
+    expect(turned).toBeGreaterThan(Math.PI); // more than half a turn, with nothing stopping it
   });
 });

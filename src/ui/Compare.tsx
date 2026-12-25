@@ -1,15 +1,15 @@
 // The colour check: the untouched design image beside a live crop of the
 // rendered floor, with their average colours.
 import { useEffect, useRef, useState } from 'react';
-import type { Finish } from '../data/types';
-import { averageColour, hueDifference, NEUTRAL_C, type ColourStats } from './colour';
+import { averageColour, castBetween, hueDifference, NEUTRAL_C, type ColourStats } from './colour';
 
 export type Spot = { x: number; y: number; size: number }; // canvas pixels
 export type CaptureRequest = (canvas: HTMLCanvasElement, spot: Spot | null) => void;
 
 type Props = {
   originalUrl: string;
-  finish: Finish;
+  /** The finish's name, for the caption. */
+  finish: string;
   request: (cb: CaptureRequest) => void;
   onClose: () => void;
 };
@@ -93,6 +93,8 @@ export function Compare({ originalUrl, finish, request, onClose }: Props) {
           : orig && rend
             ? neutral(orig) && neutral(rend)
               ? 'Both read as neutral white-grey: no colour cast.'
+              : !neutral(orig) && castBetween(orig, rend) < NEUTRAL_C
+              ? 'The floor matches this tile’s own colour: no colour cast.'
               : `Hue difference ${dh.toFixed(0)}°, colourfulness ${(rend.C * 100).toFixed(1)} vs ${(orig.C * 100).toFixed(1)}.`
             : 'Measuring…'}{' '}
         Brightness follows the room’s light. The sample (dashed square) is a patch of floor in shade.

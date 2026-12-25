@@ -3,7 +3,7 @@
 //
 // Each wall has its own flat frame, as if you stood in the room facing it:
 // "along" runs left → right on the wall, from its middle; "out" points into the room.
-import type { Opening, Room, Wall } from '../data/types';
+import type { Opening, Room, TiledWall, Wall } from '../data/types';
 
 export type WallFrame = {
   wall: Wall;
@@ -61,6 +61,31 @@ export function wallPieces(a0: number, a1: number, height: number, openings: Ope
   }
   if (at < a1) pieces.push({ a0: at, a1, y0: 0, y1: height });
   return pieces;
+}
+
+/** The part of a wall that gets tiles, as solid pieces round its windows and doors. */
+export function tiledPieces(room: Room, { wall, above = 0, from, to }: TiledWall): Piece[] {
+  const half = wallFrame(room, wall).length / 2;
+  return wallPieces(from ?? -half, to ?? half, room.height, room.openings.filter((o) => o.wall === wall))
+    .filter((p) => p.y1 > above)
+    .map((p) => ({ ...p, y0: Math.max(p.y0, above) }));
+}
+
+/** The spot to look at to see a wall's tiles best: the middle of their widest piece without an opening. */
+export function wallToFace(room: Room, area: TiledWall): { x: number; z: number } {
+  const f = wallFrame(room, area.wall);
+  const full = tiledPieces(room, area).filter((p) => p.y0 === (area.above ?? 0) && p.y1 === room.height);
+  const widest = full.reduce((a, b) => (b.a1 - b.a0 > a.a1 - a.a0 ? b : a), { a0: 0, a1: 0, y0: 0, y1: 0 });
+  return wallToRoom(f, (widest.a0 + widest.a1) / 2, 0);
+}
+
+/** The ceiling as flat pieces (x0..x1, z0..z1) round its skylight, reaching over the walls by `over`. */
+export function ceilingPieces(room: Room, over: number): { x0: number; x1: number; z0: number; z1: number }[] {
+  const all = { x0: -room.width / 2 - over, x1: room.width / 2 + over, z0: -room.depth / 2 - over, z1: room.depth / 2 + over };
+  const s = room.skylight;
+  if (!s) return [all];
+  const hole = { x0: s.x - s.width / 2, x1: s.x + s.width / 2, z0: s.z - s.depth / 2, z1: s.z + s.depth / 2 };
+  return [{ ...all, x1: hole.x0 }, { ...all, x0: hole.x1 }, { ...hole, z0: all.z0, z1: hole.z0 }, { ...hole, z0: hole.z1, z1: all.z1 }];
 }
 
 /** Stretches of floor line along a wall that get skirting (everywhere except across doors). */

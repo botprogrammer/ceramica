@@ -1,7 +1,8 @@
 // Downloads what a room needs, with byte-accurate progress, then turns the bytes
-// into three.js objects without any further network requests. The tile and the
-// garden come with the first room; after that, only models not loaded yet are
-// downloaded. Everything loaded is kept for the whole visit.
+// into three.js objects without any further network requests. The garden comes
+// with the first room; after that, only what the visitor picks and isn't loaded
+// yet is downloaded: a room's models, a tile's picture, and a tile's relief once
+// a finish needs it. Everything loaded is kept for the whole visit.
 //
 // Hosts that block requests to other sites may also block fetch() of blob:
 // URLs, so images are decoded through <img> elements (blob: images are
@@ -11,9 +12,13 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { ASSETS } from '../data/assetManifest';
 import { findModel } from '../data/furniture';
-import { tiles } from '../data/tiles';
-import type { Room } from '../data/types';
+import { finishes } from '../data/finishes';
+import type { Cover, Room } from '../data/types';
 import { prepareModel } from './restyle';
+import type { ReliefMaps } from './tileMaterial';
+
+/** What the visitor wants to see. (How the tile is laid needs no download.) */
+export type Choice = { room: Room; floor: Cover; wall: Cover | null };
 
 export type Progress = { loaded: number; total: number; stage: 'download' | 'prepare' };
 
@@ -22,6 +27,8 @@ export type Assets = {
   models: Map<string, THREE.Object3D>;
   /** Tile design atlases, by Tile id. */
   atlases: Map<string, THREE.Texture>;
+  /** Raised surfaces, by Tile id: only those a picked finish needed. */
+  reliefs: Map<string, ReliefMaps>;
   /** Swatch images (blob: URLs) for the UI, by Tile id. */
   swatches: Map<string, string>;
   /** The garden outside: a sharp photo to look at, and an HDR to light the room. */
@@ -83,6 +90,17 @@ function imageFromBytes(buf: ArrayBuffer, type: string, what: string): Promise<H
   });
 }
 
+/** A tile picture as a texture. Colour pictures are sRGB; heights and roughness are plain grey numbers. */
+async function tilePicture(buf: ArrayBuffer, kind: 'colour' | 'grey', what: string): Promise<THREE.Texture> {
+  const t = new THREE.Texture(await imageFromBytes(buf, 'image/webp', what));
+  if (kind === 'colour') t.colorSpace = THREE.SRGBColorSpace;
+  else t.format = THREE.RedFormat; // one number per pixel: a quarter of the graphics memory
+  t.anisotropy = 8;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.needsUpdate = true;
+  return t;
+}
+
 function gltfLoader() {
   const loader = new GLTFLoader();
   // Use <img>-based texture loading (see the note at the top of this file).
@@ -99,13 +117,20 @@ const GARDEN_VIEW = 'assets/garden.webp';
 const GARDEN_LIGHT = 'assets/garden.hdr';
 
 /**
- * Loads what `room` needs. Pass what is already loaded (`have`) to download only
- * the models that are missing; the result contains everything, old and new.
+ * Loads what `choice` needs. Pass what is already loaded (`have`) to download
+ * only what is missing; the result contains everything, old and new.
  */
-export async function loadAssets(room: Room, onProgress: (p: Progress) => void, have: Assets | null = null): Promise<Assets> {
+export async function loadAssets({ room, floor, wall }: Choice, onProgress: (p: Progress) => void, have: Assets | null = null): Promise<Assets> {
   const newModels = [...new Set(room.furniture.map((p) => p.model))].filter((id) => !have?.models.has(id)).map(findModel);
+  const covers = wall ? [floor, wall] : [floor];
+  const newTiles = [...new Set(covers.map((c) => c.tile))].filter((t) => !have?.atlases.has(t.id));
+  const newReliefs = [...new Set(covers.filter((c) => finishes[c.finish].relief).map((c) => c.tile))]
+    .flatMap((t) => (t.relief && !have?.reliefs.has(t.id) ? [{ tile: t, relief: t.relief }] : []));
+
   const urls = newModels.map((m) => m.file);
-  if (!have) urls.push(...tiles.flatMap((t) => [t.atlas.url, t.swatchUrl]), GARDEN_VIEW, GARDEN_LIGHT);
+  for (const t of newTiles) urls.push(t.atlas.url, t.swatchUrl);
+  for (const { relief } of newReliefs) urls.push(relief.heightUrl, ...(relief.roughnessUrl ? [relief.roughnessUrl] : []));
+  if (!have) urls.push(GARDEN_VIEW, GARDEN_LIGHT);
   const total = urls.reduce((n, url) => {
     const size = SIZES.get(url);
     if (size === undefined) throw new LoadError('damaged', `${url} is missing from the asset list (run npm run assets)`);
@@ -146,19 +171,21 @@ export async function loadAssets(room: Room, onProgress: (p: Progress) => void, 
     }
   }));
 
-  if (have) return { ...have, models };
-
-  const atlases = new Map<string, THREE.Texture>();
-  const swatches = new Map<string, string>();
-  for (const t of tiles) {
-    const atlas = new THREE.Texture(await imageFromBytes(file(t.atlas.url), 'image/webp', t.name));
-    atlas.colorSpace = THREE.SRGBColorSpace;
-    atlas.anisotropy = 8;
-    atlas.minFilter = THREE.LinearMipmapLinearFilter;
-    atlas.needsUpdate = true;
-    atlases.set(t.id, atlas);
-    swatches.set(t.id, URL.createObjectURL(new Blob([file(t.swatchUrl)], { type: 'image/webp' })));
+  const atlases = new Map(have?.atlases);
+  const swatches = new Map(have?.swatches);
+  for (const tile of newTiles) {
+    atlases.set(tile.id, await tilePicture(file(tile.atlas.url), 'colour', tile.name));
+    swatches.set(tile.id, URL.createObjectURL(new Blob([file(tile.swatchUrl)], { type: 'image/webp' })));
   }
+  const reliefs = new Map(have?.reliefs);
+  for (const { tile, relief: { heightUrl, roughnessUrl } } of newReliefs) {
+    reliefs.set(tile.id, {
+      heights: await tilePicture(file(heightUrl), 'grey', `${tile.name} heights`),
+      roughness: roughnessUrl ? await tilePicture(file(roughnessUrl), 'grey', `${tile.name} roughness`) : null,
+    });
+  }
+
+  if (have) return { ...have, models, atlases, reliefs, swatches };
 
   const gardenView = new THREE.Texture(await imageFromBytes(file(GARDEN_VIEW), 'image/webp', 'The garden view'));
   gardenView.colorSpace = THREE.SRGBColorSpace;
@@ -181,5 +208,5 @@ export async function loadAssets(room: Room, onProgress: (p: Progress) => void, 
   gardenLight.flipY = true;
   gardenLight.needsUpdate = true;
 
-  return { models, atlases, swatches, gardenView, gardenLight };
+  return { models, atlases, reliefs, swatches, gardenView, gardenLight };
 }

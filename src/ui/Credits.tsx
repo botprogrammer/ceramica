@@ -1,7 +1,7 @@
 // The credits page: every model, texture, font and library, its licence and
 // what we changed. Opens at #credits.
 import { useEffect } from 'react';
-import { credits, software } from '../data/credits';
+import { credits, ours, software } from '../data/credits';
 
 export function Credits({ onClose }: { onClose: () => void }) {
   useEffect(() => {
@@ -34,8 +34,10 @@ export function Credits({ onClose }: { onClose: () => void }) {
         <p className="lic-links">
           Licences: <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> ·{' '}
           <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0 1.0</a>.
-          Logos and trademarks are not licensed. The artwork in the picture frame was made for Ceramica.
+          Logos and trademarks are not licensed.
         </p>
+        <h2>Made by us</h2>
+        <p className="lead">{ours}</p>
         <h2>Fonts and software</h2>
         <ul className="soft-list">
           {software.map((s) => (

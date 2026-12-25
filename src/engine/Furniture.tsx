@@ -5,11 +5,14 @@ import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import type { Placement } from '../data/types';
 import type { Footprint } from '../controls/collision';
+import type { Solid } from '../controls/pick';
 
 /** What the rest of the scene needs to know about the furniture. */
 export type FurnitureLayout = {
   /** Plan-view rectangles of pieces standing on the floor, for walking. */
   footprints: Footprint[];
+  /** Every piece as an upright box, to tell whether a tap is on the floor or on furniture. */
+  solids: Solid[];
   /** World boxes of every piece, for line-of-sight tests. */
   boxes: THREE.Box3[];
 };
@@ -28,8 +31,8 @@ function place(p: Placement, models: Map<string, THREE.Object3D>) {
   return object;
 }
 
-/** The piece's rectangle seen from above, measured in its own (unturned) frame. */
-function footprintOf(p: Placement, object: THREE.Object3D): Footprint {
+/** The piece as an upright box, measured in its own (unturned) frame. */
+function solidOf(p: Placement, object: THREE.Object3D): Solid {
   const unturned = object.clone();
   unturned.rotation.y = 0;
   unturned.position.set(0, 0, 0);
@@ -40,11 +43,15 @@ function footprintOf(p: Placement, object: THREE.Object3D): Footprint {
   const cx = (box.min.x + box.max.x) / 2, cz = (box.min.z + box.max.z) / 2;
   const c = Math.cos(turn), s = Math.sin(turn);
   return {
-    x: p.at[0] + c * cx + s * cz,
-    z: p.at[2] - s * cx + c * cz,
-    halfW: (box.max.x - box.min.x) / 2,
-    halfD: (box.max.z - box.min.z) / 2,
-    turn,
+    foot: {
+      x: p.at[0] + c * cx + s * cz,
+      z: p.at[2] - s * cx + c * cz,
+      halfW: (box.max.x - box.min.x) / 2,
+      halfD: (box.max.z - box.min.z) / 2,
+      turn,
+    },
+    bottom: p.at[1] + box.min.y,
+    top: p.at[1] + box.max.y,
   };
 }
 
@@ -58,8 +65,10 @@ export function Furniture({ placements, models, onLayout }: Props) {
   const items = useMemo(() => placements.map((p) => ({ p, object: place(p, models) })), [placements, models]);
 
   useEffect(() => {
+    const solids = items.map(({ p, object }) => solidOf(p, object));
     onLayout({
-      footprints: items.filter(({ p }) => p.at[1] < ON_FLOOR && !p.on).map(({ p, object }) => footprintOf(p, object)),
+      footprints: solids.filter((_, i) => items[i].p.at[1] < ON_FLOOR && !items[i].p.on).map((s) => s.foot),
+      solids,
       boxes: items.map(({ object }) => new THREE.Box3().setFromObject(object)),
     });
   }, [items, onLayout]);

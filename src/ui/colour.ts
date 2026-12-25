@@ -30,6 +30,17 @@ export function averageColour(rgba: ArrayLike<number>): ColourStats {
 /** Under this colourfulness a colour reads as neutral grey/white to the eye. */
 export const NEUTRAL_C = 0.012;
 
+/**
+ * How much tint one colour has that the other hasn't, whatever their brightness:
+ * the distance between them in OKLab's two colour directions. Under NEUTRAL_C
+ * the eye sees no cast, just as it sees such a grey as neutral.
+ */
+export function castBetween(a: ColourStats, b: ColourStats): number {
+  const at = (s: ColourStats) => [s.C * Math.cos((s.h * Math.PI) / 180), s.C * Math.sin((s.h * Math.PI) / 180)];
+  const [a1, b1] = at(a), [a2, b2] = at(b);
+  return Math.hypot(a1 - a2, b1 - b2);
+}
+
 /** Smallest angle between two hues, in degrees. */
 export function hueDifference(a: number, b: number): number {
   return Math.abs(((a - b + 540) % 360) - 180);

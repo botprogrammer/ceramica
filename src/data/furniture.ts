@@ -36,7 +36,7 @@ export const models: Model[] = [
   { id: 'side-table', file: 'assets/models/side-table.glb', label: 'Side table' },
   { id: 'brass-vase', file: 'assets/models/brass-vase.glb', label: 'Brass vase' },
   { id: 'brass-pot', file: 'assets/models/brass-pot.glb', label: 'Brass pot' },
-  { id: 'diya-lantern', file: 'assets/models/diya-lantern.glb', label: 'Lantern' },
+  { id: 'diya-lantern', file: 'assets/models/diya-lantern.glb', label: 'Lantern', lamp: { glass: 'flame', glow: 7, at: [0, 0.1, 0], color: '#ffae62', power: 0.9 } },
   { id: 'elephant', file: 'assets/models/elephant.glb', label: 'Elephant' },
   { id: 'ceramic-vase', file: 'assets/models/ceramic-vase.glb', label: 'Vase' },
 
@@ -55,6 +55,38 @@ export const models: Model[] = [
   { id: 'brass-jug', file: 'assets/models/brass-jug.glb', label: 'Brass jug' },
   { id: 'slim-vase', file: 'assets/models/slim-vase.glb', label: 'Marble vase' },
   { id: 'low-table', file: 'assets/models/low-table.glb', label: 'Low table' },
+
+  // The bathroom: our own models (scripts/own-models)
+  { id: 'toilet', file: 'assets/models/toilet.glb', label: 'Toilet' },
+  { id: 'vanity', file: 'assets/models/vanity.glb', label: 'Vanity' },
+  { id: 'basin', file: 'assets/models/basin.glb', label: 'Basin' },
+  { id: 'basin-tap', file: 'assets/models/basin-tap.glb', label: 'Tap' },
+  { id: 'mirror-frame', file: 'assets/models/mirror-frame.glb', label: 'Mirror' },
+  { id: 'wall-lamp', file: 'assets/models/wall-lamp.glb', label: 'Wall lamp', lamp: { glass: 'opal_glass', glow: 5, at: [0, 0.11, 0.09], color: '#ffd3a1', power: 1.4 } },
+  { id: 'shower', file: 'assets/models/shower.glb', label: 'Shower' },
+  { id: 'shower-glass', file: 'assets/models/shower-glass.glb', label: 'Shower glass' },
+  { id: 'shower-shelf', file: 'assets/models/shower-shelf.glb', label: 'Shower shelf' },
+  { id: 'drain', file: 'assets/models/drain.glb', label: 'Drain' },
+  { id: 'towel-rail', file: 'assets/models/towel-rail.glb', label: 'Towel' },
+  { id: 'folded-towels', file: 'assets/models/folded-towels.glb', label: 'Towels' },
+  { id: 'soap-set', file: 'assets/models/soap-set.glb', label: 'Soap' },
+  { id: 'teak-door', file: 'assets/models/teak-door.glb', label: 'Door' },
+  { id: 'bath-mat', file: 'assets/models/bath-mat.glb', label: 'Bath mat' },
+
+  // The kitchen: our own models too
+  { id: 'run-back', file: 'assets/models/run-back.glb', label: 'Cabinets' },
+  { id: 'run-sink', file: 'assets/models/run-sink.glb', label: 'Sink and cabinets' },
+  { id: 'kitchen-tap', file: 'assets/models/kitchen-tap.glb', label: 'Tap' },
+  { id: 'hob', file: 'assets/models/hob.glb', label: 'Hob' },
+  { id: 'hood', file: 'assets/models/hood.glb', label: 'Hood', lamp: { at: [0, -0.05, 0.27], color: '#ffdfbd', power: 0.7 } },
+  { id: 'kitchen-shelf', file: 'assets/models/kitchen-shelf.glb', label: 'Shelf' },
+  { id: 'tall-units', file: 'assets/models/tall-units.glb', label: 'Oven and fridge' },
+  { id: 'spice-jars', file: 'assets/models/spice-jars.glb', label: 'Spices' },
+  { id: 'crockery', file: 'assets/models/crockery.glb', label: 'Crockery' },
+  { id: 'chopping-boards', file: 'assets/models/chopping-boards.glb', label: 'Chopping boards' },
+  { id: 'utensils', file: 'assets/models/utensils.glb', label: 'Spoons' },
+  { id: 'fruit-bowl', file: 'assets/models/fruit-bowl.glb', label: 'Fruit' },
+  { id: 'kettle', file: 'assets/models/kettle.glb', label: 'Kettle' },
 ];
 
 export function findModel(id: string): Model {

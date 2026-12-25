@@ -1,10 +1,47 @@
 import { describe, expect, it } from 'vitest';
-import { checkOpenings, roomToWall, skirtingRuns, wallFrame, wallPieces, wallToRoom } from './walls';
+import { ceilingPieces, checkOpenings, roomToWall, skirtingRuns, tiledPieces, wallFrame, wallPieces, wallToFace, wallToRoom } from './walls';
+import { bathroom } from '../data/rooms/bathroom';
 import { cosy as livingRoom } from '../data/rooms/cosy';
+import { spacious } from '../data/rooms/spacious';
 import type { Opening } from '../data/types';
 
 const window1: Opening = { kind: 'window', wall: 'back', center: -1.15, width: 1.8, sill: 0.42, head: 2.62, panes: 3, curtains: true };
 const door: Opening = { kind: 'door', wall: 'back', center: 1.5, width: 0.9, sill: 0, head: 2.4, panes: 1, curtains: false };
+
+describe('wallToFace', () => {
+  it('is the middle of a wall without openings', () => {
+    expect(wallToFace(livingRoom, { wall: 'left' }).x).toBeCloseTo(-2.7);
+    expect(wallToFace(livingRoom, { wall: 'left' }).z).toBeCloseTo(0);
+  });
+  it('is the widest clear part of a wall with a window, not the window', () => {
+    // Spacious: the window ends at x = -0.05, the wall at 3.75.
+    expect(wallToFace(spacious, { wall: 'back' }).x).toBeCloseTo(1.85);
+    expect(wallToFace(spacious, { wall: 'back' }).z).toBeCloseTo(-3);
+  });
+});
+
+describe('tiledPieces', () => {
+  it('covers a whole wall round its window', () => {
+    const p = tiledPieces(spacious, { wall: 'back' });
+    expect(p).toHaveLength(4); // left, below, above, right
+    expect(Math.min(...p.map((q) => q.y0))).toBe(0);
+  });
+  it('starts above a counter and stops where it should', () => {
+    const p = tiledPieces(spacious, { wall: 'back', above: 0.9, from: -3.75, to: 1 });
+    expect(p).toHaveLength(3); // the strip under the window (sill at 0.42 m) is behind the counter
+    expect(Math.min(...p.map((q) => q.y0))).toBe(0.9);
+    expect(Math.max(...p.map((q) => q.a1))).toBe(1);
+  });
+});
+
+describe('ceilingPieces', () => {
+  const area = (list: ReturnType<typeof ceilingPieces>) => list.reduce((sum, p) => sum + (p.x1 - p.x0) * (p.z1 - p.z0), 0);
+  it('is one piece without a skylight, and leaves exactly the hole for one', () => {
+    expect(ceilingPieces(spacious, 0)).toHaveLength(1);
+    const s = bathroom.skylight!;
+    expect(area(ceilingPieces(bathroom, 0))).toBeCloseTo(bathroom.width * bathroom.depth - s.width * s.depth);
+  });
+});
 
 describe('wallFrame', () => {
   it('puts each wall on the room edge, facing in', () => {

@@ -15,6 +15,12 @@ export function anglesBetween(eye: [number, number, number], target: [number, nu
   return { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(dy, Math.hypot(dx, dz)) };
 }
 
+/** The shortest turn (radians) from one heading to another: never more than half way round. */
+export function turnBetween(from: number, to: number): number {
+  const full = Math.PI * 2;
+  return ((((to - from + Math.PI) % full) + full) % full) - Math.PI;
+}
+
 /** Unit vector the viewer looks along. */
 export function lookDirection({ yaw, pitch }: Angles): [number, number, number] {
   return [-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)];

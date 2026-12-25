@@ -8,3 +8,5 @@ public/licences
 test-results
 playwright-report
 shots/debug/
+
+__pycache__/

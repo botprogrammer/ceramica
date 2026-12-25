@@ -1,6 +1,7 @@
 // Shared steps for the end-to-end tests.
 import { expect, type Page } from '@playwright/test';
 import sharp from 'sharp';
+import { tiles } from '../src/data/tiles';
 
 export type Watch = { outside: string[]; errors: string[] };
 
@@ -85,4 +86,53 @@ export async function blockChange(a: Buffer, b: Buffer) {
   blocks.sort((p, q) => q - p);
   const top = blocks.slice(0, Math.max(1, Math.round(blocks.length / 10)));
   return { strong: top.reduce((s, v) => s + v, 0) / top.length, mean: blocks.reduce((s, v) => s + v, 0) / blocks.length };
+}
+
+/** Picks a tile or a finish on the tile card, and waits until it is on the floor (its pictures may have to download first). */
+export async function pick(page: Page, what: 'tile' | 'finish', name: string) {
+  await page.getByRole('group', { name: what === 'tile' ? 'Tile' : 'Finish' }).getByRole('button', { name, exact: true }).click();
+  const id = what === 'tile' ? tiles.find((t) => t.name === name)?.id : name.toLowerCase();
+  await page.waitForSelector(`html[data-${what}="${id}"]`, { state: 'attached', timeout: 60_000 });
+}
+
+/** Opens the folded options on the tile card. */
+export async function openOptions(page: Page) {
+  const button = page.getByRole('button', { name: 'Options', exact: true });
+  if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
+  await expect(page.getByRole('group', { name: 'Options' })).toBeVisible();
+}
+
+/** Picks a size, pattern or grout, and waits until it is on the floor. */
+export async function lay(page: Page, tab: 'Size' | 'Pattern' | 'Grout', name: string) {
+  await openOptions(page);
+  await page.getByRole('group', { name: 'Options' }).getByRole('button', { name: tab, exact: true }).click();
+  const choice = page.getByRole('group', { name: tab, exact: true }).getByRole('button', { name, exact: true });
+  await choice.click();
+  await expect(choice).toHaveAttribute('aria-pressed', 'true');
+}
+
+/** Opens the colour check, which is one of the options. */
+export async function openCompare(page: Page) {
+  await openOptions(page);
+  await page.getByRole('button', { name: 'Compare colour' }).click();
+}
+
+/** Opens a room from its address and runs the colour check there, on the floor it opens with. */
+export async function colourCheckIn(page: Page, room: string) {
+  await page.goto(`/?test&room=${room}`);
+  await page.waitForSelector(`html[data-room="${room}"][data-ready="1"]`, { state: 'attached', timeout: 120_000 });
+  await openCompare(page);
+  const panel = page.getByRole('complementary', { name: 'Colour comparison' });
+  await expect(panel.getByText(/#[0-9a-f]{6} · L \d+/)).toHaveCount(2);
+  await settle(page);
+  console.log(`${room}:`, (await panel.locator('.avg').allTextContents()).join(' against '));
+  await expect(panel.getByText(/Both read as neutral white-grey: no colour cast/)).toBeVisible();
+}
+
+type Pt = { x: number; y: number };
+
+/** A tap: a real touch on phones and tablets (`touch`), a click on the laptop. */
+export async function tapAt(page: Page, touch: boolean, p: Pt) {
+  if (touch) await page.touchscreen.tap(p.x, p.y);
+  else await page.mouse.click(p.x, p.y);
 }

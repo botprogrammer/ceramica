@@ -25,7 +25,9 @@ button { font: inherit; color: inherit; }
 button:focus-visible, a:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 
 .stage { position: fixed; inset: 0; touch-action: none; }
-.stage canvas { display: block; touch-action: none; }
+.stage canvas { display: block; touch-action: none; transition: opacity 0.3s; }
+.stage.dimmed { background: #17120d; } /* while day turns into evening, and back */
+.stage.dimmed canvas { opacity: 0; }
 
 /* Soft scrim so the white brand text reads over a white ceiling */
 .stage::after {
@@ -70,6 +72,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--green); outline
   border: 0; background: transparent; color: #fff; font-size: 14px; font-weight: 560;
   padding: 0 14px; min-height: 36px; border-radius: 999px; cursor: pointer; transition: background 0.25s, color 0.25s;
 }
+.rooms .next-place { margin-left: 7px; } /* a thin line between the living room's sizes and the other rooms */
+.rooms .next-place::before { content: ''; position: absolute; width: 1px; height: 18px; margin: 1px 0 0 -18px; background: rgba(255, 255, 255, 0.4); }
 .rooms button:hover { background: rgba(255, 255, 255, 0.14); }
 .rooms button.on { background: var(--card); color: var(--ink); }
 
@@ -82,33 +86,95 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--green); outline
 /* Tile card, bottom */
 .card {
   position: fixed; left: 50%; bottom: calc(16px + var(--safe-b)); transform: translateX(-50%);
-  width: min(420px, calc(100vw - 24px));
+  width: min(560px, calc(100vw - 24px)); /* room for three tile pictures, + Photo and the size on one line */
   background: var(--card); backdrop-filter: blur(14px) saturate(1.1); -webkit-backdrop-filter: blur(14px) saturate(1.1);
   border-radius: 18px; padding: 12px; box-shadow: 0 10px 40px rgba(40, 28, 15, 0.18);
   display: grid; gap: 10px;
   animation: rise 0.6s ease both;
 }
+/* Floor or wall: a switch on top of the card. */
+.surfaces {
+  position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+  display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(30, 22, 14, 0.42);
+}
+.surfaces button {
+  border: 0; background: transparent; color: #fff; font-size: 14px; font-weight: 560;
+  padding: 0 18px; min-height: 36px; border-radius: 999px; cursor: pointer; transition: background 0.25s, color 0.25s;
+}
+.surfaces button:hover { background: rgba(255, 255, 255, 0.14); }
+.surfaces button.on { background: #fbf8f2; color: var(--ink); }
 .tile-info { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; }
-.swatch { width: 64px; height: 32px; object-fit: cover; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--line), 0 1px 3px rgba(0,0,0,.12); }
+/* One small picture per tile. The button is a full finger wide; the picture sits in its middle. */
+.swatches { display: flex; gap: 4px; }
+.swatches button { border: 0; padding: 0 3px; min-height: 44px; background: none; cursor: pointer; display: grid; place-items: center; }
+.swatches img, .swatches i { display: block; width: 52px; height: 26px; object-fit: cover; border-radius: 4px; box-shadow: 0 0 0 1px var(--line), 0 1px 3px rgba(0,0,0,.12); }
+.swatches button.on img, .swatches button.on i { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--green); }
+.swatches .add-photo span {
+  display: grid; place-items: center; height: 26px; padding: 0 7px; border: 1px dashed var(--muted); border-radius: 5px;
+  font-size: 12px; font-weight: 560; color: var(--muted); white-space: nowrap;
+}
 .tile-name { font-weight: 620; font-size: 16px; line-height: 1.2; }
 .tile-meta { font-size: 13px; color: var(--muted); }
+.tile-name, .tile-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .link {
   background: none; border: 0; padding: 10px 6px; font-size: 13px; color: var(--green);
   text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 44px;
 }
 .link.on { font-weight: 600; }
 .seg {
-  display: grid; grid-template-columns: 1fr 1fr; background: rgba(42, 37, 31, 0.07);
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: rgba(42, 37, 31, 0.07);
   border-radius: 12px; padding: 4px; gap: 4px;
 }
+p.seg { display: grid; place-items: center; margin: 0; min-height: 52px; font-size: 14px; color: var(--muted); }
 .seg button {
   border: 0; background: transparent; min-height: 44px; border-radius: 9px; font-weight: 560;
   font-size: 15px; cursor: pointer; color: var(--muted); transition: background 0.25s, color 0.25s, box-shadow 0.25s;
 }
 .seg button.on { background: var(--green); color: #fff; box-shadow: 0 2px 8px rgba(29, 69, 53, 0.35); }
 
+/* Options: size, pattern and grout, one at a time, folded away until asked for. */
+.options { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 8px; border-top: 1px solid var(--line); padding-top: 6px; }
+.tabs { display: flex; gap: 2px; }
+.tabs button {
+  border: 0; background: none; min-height: 44px; padding: 0 10px; font-size: 14px; color: var(--muted); cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+.tabs button.on { color: var(--ink); font-weight: 600; border-bottom-color: var(--green); }
+.choices { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; min-height: 44px; font-size: 14px; }
+p.choices { color: var(--muted); padding-left: 10px; }
+.size-note { grid-column: 1 / -1; margin: 0; font-size: 13px; line-height: 1.3; color: var(--muted); }
+.choices button {
+  border: 1px solid var(--line); background: rgba(255, 255, 255, 0.5); border-radius: 10px; min-height: 44px; padding: 0 12px;
+  font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; flex: none;
+}
+.choices button.on { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); font-weight: 600; }
+.sizes button { line-height: 1.2; padding: 0 10px; font-size: 13px; }
+.options .sizes { gap: 4px; }
+.options .sizes button { padding: 0 6px; }
+.options .sizes .unit { display: none; } /* so all sizes fit on two lines: the card above says mm already */
+.sizes small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+.sizes .other { background: #fbf8f2; border: 1px dashed var(--green); color: var(--green); font-weight: 600; }
+/* Typing a size: the two fields take the place of the row. */
+.other-size { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.other-size p { flex: 1 0 100%; margin: 0; font-size: 13px; line-height: 1.35; text-align: left; text-wrap: pretty; color: #8f3f1f; }
+.other-size label { flex: 1 1 64px; max-width: 120px; font-size: 12px; line-height: 1.3; color: var(--muted); text-align: left; }
+.other-size input {
+  display: block; width: 100%; height: 44px; margin-top: 2px; padding: 0 10px; border: 1px solid var(--muted); border-radius: 10px;
+  background: #fff; color: var(--ink); font: inherit; font-size: 16px; font-variant-numeric: tabular-nums; /* under 16 px an iPhone zooms the page in */
+}
+.other-size input:focus { outline: 2px solid var(--green); outline-offset: 0; }
+.other-size input[aria-invalid='true'] { border-color: #a4502f; box-shadow: inset 0 0 0 1px #a4502f; }
+.other-size .use { min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--green); color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
+.other-size .close { width: 44px; height: 44px; flex: none; }
+.other-size ~ .size-note { display: none; } /* it is about the size before */
+.grouts button { border: 0; background: none; padding: 0; width: 44px; display: grid; place-items: center; }
+.grouts button.on { box-shadow: none; }
+.grouts i { width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line); }
+.grouts .on i { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--green); }
+.grouts span { padding-left: 4px; color: var(--muted); white-space: nowrap; }
+
 .hint {
-  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(150px + var(--safe-b));
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(204px + var(--safe-b));
   margin: 0; padding: 8px 14px; border-radius: 999px; font-size: 13px; color: #fff;
   background: rgba(30, 22, 14, 0.45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   white-space: nowrap; transition: opacity 0.6s; pointer-events: none;
@@ -191,11 +257,25 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--green); outline
   .brand .word { font-size: 20px; }
   .brand .sub { font-size: 12px; }
   .rooms { top: calc(66px + var(--safe-t)); }
-  .rooms button { font-size: 13px; min-height: 32px; padding: 0 13px; }
+  .rooms button { font-size: 13px; min-height: 32px; padding: 0 12px; flex: none; }
   .card { top: calc(110px + var(--safe-t)); bottom: auto; animation-name: fade-x; }
-  .switching { top: calc(176px + var(--safe-t)); }
-  .compare { top: calc(176px + var(--safe-t)); }
+  /* The room sizes on the left, floor or wall on the right, in one line above the card. */
+  .rooms { left: 12px; right: 144px; transform: none; overflow-x: auto; scrollbar-width: none; }
+  .surfaces { left: auto; right: 0; transform: none; bottom: calc(100% + 6px); background: rgba(30, 22, 14, 0.32); }
+  .surfaces button { font-size: 13px; min-height: 32px; padding: 0 13px; }
+  .switching { top: calc(218px + var(--safe-t)); }
+  .compare { top: calc(218px + var(--safe-t)); }
   .hint { bottom: calc(24px + var(--safe-b)); }
+}
+/* Tablets, small windows and phones held sideways: the rooms sit between the name on the
+   left and the corner buttons on the right (238 px), and scroll sideways if they don't fit. */
+@media (min-width: 601px) and (max-width: 1000px) {
+  .rooms {
+    --from: calc(148px + env(safe-area-inset-left, 0px));
+    left: var(--from); transform: none; max-width: calc(100vw - var(--from) - 238px - env(safe-area-inset-right, 0px));
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .rooms button { flex: none; }
 }
 /* Phones, sideways: a wide view with one slim row of controls along the top. */
 @media (max-height: 500px) and (orientation: landscape) {
@@ -204,7 +284,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--green); outline
   .brand .word { font-size: 18px; }
   .brand .sub { display: none; }
   .corner { top: 8px; }
-  .rooms { top: 8px; }
+  .rooms { top: 8px; --from: calc(104px + env(safe-area-inset-left, 0px)); }
   .rooms button { font-size: 13px; min-height: 32px; padding: 0 12px; }
   .card {
     top: 54px; bottom: auto; left: auto; right: calc(14px + env(safe-area-inset-right, 0px));
@@ -213,17 +293,109 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--green); outline
   .switching { top: 54px; }
   .compare { top: 112px; max-height: calc(100vh - 122px); overflow-y: auto; }
   .hint { bottom: calc(14px + var(--safe-b)); }
+  .surfaces { left: auto; right: calc(100% + 8px); transform: none; bottom: auto; top: 6px; }
+  .surfaces button { font-size: 13px; min-height: 32px; padding: 0 12px; }
 }
-/* The compact tile card used on phones: one row, the swatch, name, finish and colour check. */
+/* The compact tile card used on phones: the tiles, name and colour check, then the finishes. */
 @media (max-width: 600px) and (orientation: portrait), (max-height: 500px) and (orientation: landscape) {
-  .card { grid-template-columns: 1fr auto; align-items: center; gap: 8px; padding: 6px 6px 6px 8px; border-radius: 14px; }
-  .tile-info { gap: 8px; grid-template-columns: auto 1fr; }
-  .swatch { width: 36px; height: 18px; }
+  .card { gap: 4px; padding: 4px 6px 6px; border-radius: 14px; }
+  .tile-info { gap: 8px; grid-template-columns: minmax(0, auto) minmax(64px, 1fr) auto; }
+  .swatches { overflow-x: auto; scrollbar-width: none; } /* more tiles than fit scroll sideways */
+  .swatches button { min-height: 40px; flex: none; padding: 0 4px; }
+  .swatches { gap: 2px; }
+  .swatches img, .swatches i { width: 44px; height: 22px; }
+  .swatches .add-photo span { height: 22px; padding: 0 5px; font-size: 11px; }
   .tile-name { font-size: 14px; }
   .tile-meta { display: none; }
-  .tile-info .link { grid-column: 2; justify-self: start; padding: 0; min-height: 24px; font-size: 12px; }
+  .tile-info .link { min-height: 40px; padding: 0 6px; font-size: 12px; }
   .seg { padding: 3px; gap: 3px; border-radius: 10px; }
-  .seg button { min-height: 36px; font-size: 14px; padding: 0 12px; }
+  .seg button { min-height: 36px; font-size: 14px; padding: 0 8px; }
+  p.seg { min-height: 42px; font-size: 13px; }
+  .options { gap: 2px 6px; padding-top: 2px; }
+  .options .link { min-height: 40px; padding: 0 6px; font-size: 12px; }
+  .tabs button { min-height: 40px; font-size: 13px; }
+  .choices { flex-wrap: nowrap; overflow-x: auto; min-height: 48px; scrollbar-width: none; padding: 4px 0 4px 4px; margin: -4px 0 -4px -4px; } /* room for the focus ring */
+  .choices button { min-height: 40px; font-size: 13px; }
+  .sizes { scroll-padding-right: 90px; }
+  .options .sizes { gap: 6px; }
+  .options .sizes button { padding: 0 9px; }
+  .options .sizes .unit { display: inline; } /* here the card doesn't show the size */
+  .sizes .other { position: sticky; right: 0; box-shadow: -10px 0 10px -4px #fbf8f2; } /* the sizes scroll past under it */
+  .sizes .other:focus-visible { outline-offset: -4px; } /* it touches the end of the row */
+  .grouts button { width: 40px; }
+  .grouts i { width: 26px; height: 26px; }
+  .grouts, p.choices { font-size: 13px; }
+}
+/* Sideways, everything stays in one row. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .card { width: min(640px, calc(100vw - 150px)); /* floor or wall sits on its left */ grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
+  .options { grid-column: 1 / -1; grid-template-columns: auto 1fr auto; gap: 8px; }
+  .choices { grid-column: 2; grid-row: 1; }
+  .options .link { grid-column: 3; }
+  .size-note, .other-size { grid-row: 2; }
+}
+
+/* The visitor's own tile: photo with four corners on top, size and buttons below. */
+.photo {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0;
+  padding: calc(12px + var(--safe-t)) 16px calc(14px + var(--safe-b)); background: var(--cream); color: var(--ink);
+  flex-direction: column; justify-content: space-between; gap: 12px; overflow: hidden;
+}
+.photo[open] { display: flex; }
+.photo header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.photo h2 { font: 600 22px/1.15 'Fraunces', Georgia, serif; margin: 0; }
+.photo .close { width: 44px; height: 44px; flex: none; }
+.corner-stage { flex: 1; min-height: 0; position: relative; container-type: size; display: grid; place-items: center; margin: 6px; }
+.corner-photo { position: relative; }
+.corner-photo canvas, .corner-photo svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.corner-photo canvas { border-radius: 4px; }
+.corner-photo .outside { fill: rgba(30, 22, 14, 0.5); }
+.corner-photo .edge { fill: none; stroke: #fff; stroke-width: 2; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.6)); }
+.handle {
+  position: absolute; width: 48px; height: 48px; margin: -24px 0 0 -24px; padding: 0; border: 0; background: none;
+  touch-action: none; cursor: grab;
+}
+.handle::after {
+  content: ''; position: absolute; inset: 13px; border-radius: 50%; border: 2px solid #fff;
+  background: rgba(29, 69, 53, 0.45); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 1px 6px rgba(0, 0, 0, 0.4);
+}
+.handle:active { cursor: grabbing; }
+.handle:active::after { background: transparent; }
+.lens {
+  position: absolute; top: 8px; width: 116px; height: 116px; border-radius: 50%; border: 3px solid #fff; pointer-events: none;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.4);
+}
+.photo-controls { display: grid; gap: 8px; justify-items: center; text-align: center; }
+.photo-controls > * { max-width: 100%; }
+.photo:not(.has-photo) .photo-controls { margin: auto; max-width: 420px; }
+.photo .choices { grid-column: auto; grid-row: auto; justify-content: center; }
+.photo .sizes .other { background: var(--cream); }
+.photo .other-size { width: 100%; max-width: 420px; justify-content: center; }
+.photo-note, .photo-tip, .photo-problem { margin: 0; font-size: 14px; line-height: 1.4; }
+.photo-note, .photo-tip { text-wrap: balance; }
+.photo-note.status { min-height: 1.4em; } /* its place is kept, so the photo doesn't jump under a finger when a note appears */
+.photo-tip { color: var(--muted); }
+.photo-problem { background: #fff; border-left: 3px solid #a4502f; border-radius: 6px; padding: 10px 12px; text-align: left; }
+.photo-buttons { display: flex; gap: 10px; justify-content: center; }
+.photo-buttons button { min-height: 48px; padding: 0 22px; border-radius: 12px; font-weight: 600; cursor: pointer; border: 1px solid var(--green); }
+.photo-buttons .main { background: var(--green); color: #fff; }
+.photo-buttons .second { background: transparent; color: var(--green); }
+.photo-buttons button:disabled { opacity: 0.55; cursor: default; }
+@media (max-width: 600px) and (orientation: portrait) {
+  .photo h2 { font-size: 19px; }
+  .photo .choices { justify-content: flex-start; width: 100%; }
+  .photo-buttons { width: 100%; }
+  .photo-buttons button { flex: 1; padding: 0 10px; }
+}
+/* Sideways phones: the photo on the left, everything else beside it. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .photo.has-photo[open] { display: grid; grid-template: auto 1fr / 1fr 300px; gap: 4px 14px; padding-top: 8px; padding-bottom: 8px; }
+  .photo.has-photo header { grid-column: 2; }
+  .photo.has-photo h2 { font-size: 17px; }
+  .photo.has-photo .corner-stage { grid-column: 1; grid-row: 1 / 3; margin: 0 24px; }
+  .photo.has-photo .photo-controls { grid-column: 2; align-content: center; gap: 6px; }
+  .photo.has-photo .photo-buttons button { padding: 0 14px; font-size: 15px; }
+  .photo .choices { width: 100%; justify-content: flex-start; }
 }
 
 .sample-mark {

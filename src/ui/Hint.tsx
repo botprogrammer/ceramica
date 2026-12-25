@@ -1,4 +1,4 @@
-// A one-line hint on how to look around. It fades after 7 seconds or at the
+// A one-line hint on how to get around. It fades after 7 seconds or at the
 // first touch, click or key press.
 import { useEffect, useState } from 'react';
 
@@ -20,7 +20,7 @@ export function Hint() {
 
   return (
     <p className={`hint${shown ? '' : ' hide'}`} aria-hidden={!shown}>
-      {touchScreen ? 'Drag to look around · two fingers to move' : 'Drag or ← → to look around · ↑ ↓ or right-drag to move'}
+      {touchScreen ? 'Tap the floor to walk · drag to look around' : 'Click the floor to walk · drag to look around'}
     </p>
   );
 }

@@ -9,24 +9,86 @@ export type Vec3 = [number, number, number];
 
 /* ------------------------------------------------------------------ tiles */
 
-export type Finish = 'glossy' | 'matt';
+export type Finish = 'glossy' | 'satin' | 'matt' | 'carving' | 'textured';
+
+/** How a finish treats light. Plain numbers, so a change of finish can glide from one to the other. */
+export type FinishLook = {
+  /** The word on the button. */
+  name: string;
+  /** 0 = a perfect mirror, 1 = chalk. */
+  roughness: number;
+  /** How far the light and dark parts of the stone change the roughness. */
+  stoneVariation: number;
+  /** Roughness of the highest parts of the relief: carving's veins are polished. */
+  raisedRoughness: number;
+  /** 1 = reflects the real room, 0 = doesn't (saves drawing the mirror image). */
+  mirror: 0 | 1;
+  /** 1 = the mirror image is blurred into soft shapes, 0 = as sharp as the roughness allows. */
+  softness: 0 | 1;
+  /** 1 = the surface follows the tile's relief, 0 = flat. */
+  relief: 0 | 1;
+};
+
+/** A surface that isn't flat. Its pictures are laid out exactly like the tile's atlas. */
+export type Relief = {
+  /** Grey picture of the heights: black = lowest, white = highest. */
+  heightUrl: string;
+  /** Real height from black to white. Keep it true: about 1 mm or less. */
+  heightMm: number;
+  /** Grey picture of the roughness, for stones that come with one. */
+  roughnessUrl?: string;
+};
+
+/** Long side, short side, in mm. */
+export type Size = [number, number];
+
+export type GroutId = 'white' | 'ivory' | 'warm-grey' | 'cement-grey' | 'taupe' | 'charcoal';
+export type Grout = { id: GroutId; name: string; color: string };
+
+export type Pattern = {
+  id: 'straight' | 'half';
+  name: string;
+  /** How far every second row is moved along the tile's long side: 0.5 = half a tile. */
+  offset: number;
+};
+
+/** How the visitor wants the tile laid. */
+export type Laying = { size: Size; pattern: Pattern; grout: Grout };
+
+/** The two things a visitor can tile. "wall" is every wall the room lists in `tileWalls`. */
+export type Surface = 'floor' | 'wall';
+
+/** What covers a surface: a tile, its finish, and how it is laid. */
+export type Cover = { tile: Tile; finish: Finish; laying: Laying };
 
 export type Tile = {
   id: string;
   name: string;
-  /** As sold: long side, short side. Laid with the long side across the room (x). */
-  sizeMm: [number, number];
+  /**
+   * The sizes it is made in; the first one is how it opens. All have the shape of
+   * the design, so it is never stretched. (A visitor's photo offers all common
+   * sizes and any typed one: it is cut again for each, see engine/photoTile.ts.) Laid with the long side across: along the
+   * room's width (x) on the floor, level on a wall.
+   */
+  sizesMm: Size[];
+  /** Can the visitor also type a size of their own? Only for their own photo. */
+  anySize?: boolean;
   groutMm: number;
-  groutColor: string;
+  /** The grout colour it opens with. */
+  grout: GroutId;
   /** The finishes this design is made in. The first one is how it opens. */
   finishes: Finish[];
+  /** For the finishes that aren't flat (carving, textured). Downloaded only when one is picked. */
+  relief?: Relief;
   /**
    * The design faces, packed side by side in one image. Each face is upright
    * (portrait), and faces are read left to right, top to bottom.
    */
   atlas: { url: string; faces: number; cols: number; rows: number };
-  /** One face, untouched, for the swatch and the colour check. */
+  /** One face, untouched, for the colour check. */
   swatchUrl: string;
+  /** The same face, tiny, for the button that picks this tile. */
+  thumbUrl: string;
   note: string;
 };
 
@@ -53,9 +115,24 @@ export type Model = {
   /** What a person would call it ("Sofa"). */
   label: string;
   changes?: MaterialChange[];
+  /** It is a lamp, lit in the evening. */
+  lamp?: Lamp;
+};
+
+export type Lamp = {
+  /** Part of the name of the material that glows, and how brightly. */
+  glass?: string;
+  glow?: number;
+  /** Where its light comes from, in the model's own frame. */
+  at: Vec3;
+  color: string;
+  power: number; // candela
 };
 
 /* ----------------------------------------------------------------- rooms */
+
+/** Daylight, or the lamps on after sunset. */
+export type Time = 'day' | 'evening';
 
 export type Wall = 'back' | 'left' | 'right' | 'front';
 
@@ -86,20 +163,52 @@ export type Placement = {
   on?: string;
 };
 
+/** What kind of room it is. Each kind keeps the tiles the visitor picked for it. */
+export type Place = 'living' | 'bathroom' | 'kitchen';
+
+/** A round mirror hanging on a wall. Its brass ring is a model (mirror-frame); this is the glass in it. */
+export type RoundMirror = { wall: Wall; /** Along the wall from its middle, as for openings. */ along: number; /** Height of its middle. */ height: number; radius: number };
+
+/** A wall, or the part of it, that gets tiles. Without the other numbers it is the whole wall. */
+export type TiledWall = {
+  wall: Wall;
+  /** Tiles start at this height (above a kitchen counter) instead of at the floor. */
+  above?: number;
+  /** Where they start and end along the wall, measured from its middle as for openings. */
+  from?: number;
+  to?: number;
+};
+
+/** What a surface wears when the room is first opened. */
+export type Start = { tile: string; finish: Finish };
+
 export type Room = {
   id: string;
+  place: Place;
+  /** "Living room", "Bathroom". */
   name: string;
-  /** The size as the visitor picks it: "Cosy", "Spacious", "Grand". */
-  size: string;
+  /** What the button that picks it says: "Cosy", "Spacious", "Grand", "Bathroom". */
+  label: string;
   width: number; // x
   depth: number; // z
   height: number;
   wallThickness: number;
   openings: Opening[];
+  /** The walls that get the visitor's wall tile. */
+  tileWalls: TiledWall[];
+  /** The tiles it opens with; `wall: null` is a painted wall. */
+  opensWith: { floor: Start; wall: Start | null };
+  /** Wood skirting and a cornice. A room tiled from floor to ceiling has neither. */
+  mouldings: boolean;
+  /** A window in the ceiling, for rooms with little wall to spare: its middle and its size. */
+  skylight?: { x: number; z: number; width: number; depth: number };
+  mirrors: RoundMirror[];
   furniture: Placement[];
   /** Recessed ceiling lights, [x, z]. */
   downlights: [number, number][];
   colors: { wall: string; ceiling: string; wood: string; brass: string; trim: string; sheer: string };
+  /** How far the camera's exposure is opened up: 1 in a room with big windows, more in a darker one. */
+  exposure: number;
   sun: {
     /** Direction the sunlight travels. */
     direction: Vec3;
@@ -113,8 +222,6 @@ export type Room = {
     lookAt: Vec3;
     /** Upright phones see less across, so they start further back and look lower. */
     portrait: { eye: Vec3; lookAt: Vec3 };
-    /** Where you can stand, for now (walking everywhere comes in step 2). */
-    area: { x: [number, number]; z: [number, number] };
   };
 };
 

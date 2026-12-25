@@ -2,6 +2,256 @@
 
 The details behind each short report to the owner, newest part first.
 
+## Part 4C: evening light (branch `part-4c`, built overnight 25 Dec 2026, waiting for the owner's OK)
+
+Built in the same night after the kitchen, because it is the next step in the plan and there was time. `part-4c` holds everything built that night: wall tiles, bathroom, kitchen and evening light. Not merged into `main`.
+
+### What works
+- **The moon button**, top right, dims the view, turns the lamps on and shows the room again. The sun button brings daylight back, exactly as it was. Evening stays on in every room.
+- **Ceiling lights** become warm, soft spotlights with shadows: pools of light on the floor, brighter walls below them. On a glossy tile they leave bright streaks, on a matt one a soft patch, as the PRD asks.
+- **Lamps:** the bathroom's globes, the kitchen hood's light on the wall behind the hob, and the brass lantern beside the sofa.
+- **The garden** after sunset: the same photo, dark and blue.
+- The colour check is hidden in the evening, because it compares with daylight. Lamplight is a little warm on purpose, so the marble is not neutral then.
+
+### Fixed on the way
+- The dusk picture of the garden was freed while still on screen, and leaked two textures at every change. The new memory test caught it.
+
+### Weak points
+- **The living room needs a proper lamp.** Apart from the lantern, only ceiling lights shine. A floor lamp by the sofa would do a lot, but it would also change the approved daytime look, so that is the owner's choice.
+- Every ceiling light has its own shadow map: 6 in Spacious, 9 in Grand. **This is the most likely place for a phone to slow down, and the frame rate has not been measured.** In light mode only every third light has shadows.
+- The first change to evening builds new shaders, so it can take a moment on a phone. The dimming covers it.
+- The green cabinets get quite dark in the evening.
+
+### Checks (software graphics)
+This is the complete run for the whole night's work (wall tiles, bathroom, kitchen and evening), with software graphics, two browsers at a time and longer time limits than the project's own.
+- **Type check, lint and 197 unit tests** pass.
+- **Phone** (390 × 844, density 1): 42 passed, 1 failed. The failure is "every finish looks different": at density 1 Carving differs too little from Matt, as in earlier parts. At density 2, which the project uses, the same test passes. The limit was not changed.
+- **Laptop** (1440 × 900): 54 passed, none failed.
+- **Graphics memory** (in a 700 × 440 window, because these take too long at full size here): 5 of 5 passed. It stays flat over finishes, tiles, photos, all five rooms, painting and tiling the wall, and day and evening.
+- **Tablet** (820 × 1180): 34 passed, none failed.
+- **One thing changed after that run:** the pictures showed "Credits" lying over "Kitchen" on a tablet, which no test had caught. The top row now has its own place between the name and the corner buttons, and keeps the chosen room in sight when the screen turns. A new test measures it at eight screen sizes. After the fix only these were run again: rooms, button names, keyboard and evening on phone (9 passed), rooms and button names on tablet (5 passed), and rooms on laptop (3 passed).
+- **The approved living rooms are unharmed:** the first view of Cosy, Spacious and Grand by day is the same as in the approved 4B-2 build, every pixel of 504,000, in high mode (900 × 560). The same was true in light mode, checked on the kitchen build.
+- Going to evening and back gives the same daylight (difference under 0.02 of 255).
+- White marble by day, average of the colour check's patch: bathroom #e9eaed, kitchen #bfbebd (in shade), both neutral.
+
+**Not checked:** the frame rate, any real phone or tablet, Safari, and `npm run check` on the owner's laptop.
+
+Screenshots in `shots/p4c/`, drawn in high mode, on phone, tablet and laptop: the tiled wall in Spacious, and the living room, bathroom and kitchen by day and in the evening. `scripts/screenshots.mjs` was extended for the new rooms but not run, as it needs a graphics card.
+
+The preview link holds this build.
+
+## Part 6: kitchen (branch `part-6`, built overnight 25 Dec 2026, waiting for the owner's OK)
+
+Built in a chat session, not in Claude Code, while the owner slept; he waived the stops for his OK for the night. Not merged into `main`. `part-6` holds wall tiles, bathroom and kitchen.
+
+### What works
+- **The room:** 4.0 × 3.8 m, 2.7 m high. An L of deep green cabinets with a cream counter, a white sink under the window, a hob with a black and brass chimney hood, open teak shelves, teak tall units with the oven, garden doors and a teak door.
+- **Tiles** go from the counter (0.9 m) to the ceiling, behind the hob and round the sink's window. There are open shelves instead of wall cabinets, so that a lot of tile shows. It opens with Statuario matt on the floor and glossy on the wall.
+- **Its own tiles:** the living room, bathroom and kitchen each keep the tiles, finishes and options picked for them.
+- **13 more models of our own**, 1.5 MB together (`scripts/own-models/kitchen.py`). Reused from the living room: the terracotta plant, brass jug, brass pot, picture and flowers.
+
+### Fixed on the way
+- **The colour check found no clean floor in small rooms** on wide screens. It now tries smaller squares (16%, 10%, then 6% of the shorter side), and looks nearer to the visitor's feet too. The bathroom and the kitchen both read neutral on phone, tablet and laptop.
+
+### Weak points
+- The cabinet doors' frames are hard to see from across the room in light mode.
+- Seen from low down at the sink, the garden outside the window is burnt out.
+- The spices in the jars are plain colours, without grains.
+- The hood hides the tile's best spot, right above the hob, from a standing visitor.
+- On a phone held sideways, "Statuario Bianco" is cut to "Statuario …" on the card.
+
+### Checks (software graphics)
+- 197 unit tests, type check and lint pass. All 40 browser tests that ran on phone passed, and so did the 26 laptop tests that finished before the run was moved to the evening build.
+- The complete run is under Part 4C, whose branch holds this part too.
+
+## Part 5: bathroom (branch `part-5`, built overnight 25 Dec 2026, waiting for the owner's OK)
+
+### What works
+- **The room:** 3.2 × 3.6 m, 2.7 m high, tiled on the floor and on all four walls up to the ceiling. Joints are level all round and the cut row is under the ceiling. It opens with Statuario satin on the floor and glossy on the walls.
+- **Fittings, all 15 our own models** (`scripts/own-models/bathroom.py`): wall-hung toilet with its brass flush plate, fluted teak vanity with a stone top, basin and brass tap, round mirror, two globe lamps, walk-in shower behind glass with a rain head, shelf and drain, towel rail and towels, mat, soap set and door. 1.6 MB together. Poly Haven and ambientCG can't be reached from this workspace, so I didn't use ready-made ones.
+- **A real mirror.** Only the part of its image that shows on screen is drawn, and nothing while it is out of sight.
+- **A skylight** over the vanity, because a bathroom has little window. Its light is plain white, so the marble stays neutral: averaged over patches of wall, red and blue differ by less than 1 of 255.
+- **The room row** holds Cosy, Spacious, Grand, Bathroom and Kitchen. It scrolls sideways on a phone and keeps the chosen room in sight. The app still opens in Spacious.
+
+### Weak points
+- Four walls and a floor in one marble is a lot of marble. It shows the tile off, but a real designer would mix two. That needs the factory's tiles.
+- The mirror's image is as large as 85% of the screen, up to about 26 MB of graphics memory in high mode, although only its middle is used. The bathroom has far fewer models than Grand, but watch it on tablets.
+- Shiny walls mirror the room as seen from its middle, so the toilet and vanity are slightly out of place in them.
+- The own models are clean and simple. Close up they lack the small wear and detail of the scanned furniture.
+
+## Part 4B-3: tiles on the wall (branch `part-4b`, built overnight 25 Dec 2026, waiting for the owner's OK)
+
+Built in a chat session, not in Claude Code, while the owner slept; he waived the stop for his OK on the plan. Not merged into `main`.
+
+### What works
+- **Floor / Wall switch** above the tile card. Each has its own tile, finish, size, pattern and grout, and keeps them when you change rooms. The wall starts as paint, and Paint is the first picture on the wall's card.
+- **Which wall:** Cosy: the left wall, behind the console (no window, in full view). Spacious and Grand: the sofa wall at the back. It has a window or garden doors, but the walls without one are beside or behind the visitor when the room opens, so nobody would see the tile. The choice is one line in each room's data (`tileWalls`).
+- **Picking Wall turns the view to it** if it isn't in view, which matters most on an upright phone.
+- **Tiles are cut round windows**, sit 8 mm in front of the paint, and go behind pictures, furniture, skirting and cornice. Full tiles start at the floor; the cut row is under the ceiling. Joints are level all round, ready for the bathroom.
+- **Your own photo** works on the wall, in its own size: the same photo can be 600 × 1200 on the floor and 300 × 600 on the wall.
+- **Any number of walls** can be tiled: the shader now works in each surface's own frame.
+
+### Fixed on the way
+- **An old bug: the room got slightly darker after the first change of tile or room** (up to 17 of 255). The bounce light was measured with the last brightness still set, and with the floor's reflection as seen from wherever the visitor stood. Now the same room with the same tiles always gets the same light.
+
+### Weak points
+- The reflection in a shiny wall is one picture of the room taken from its middle. Windows, walls and floor are where they should be; furniture standing free in the room is a little out of place.
+- The colour check looks at the floor only, so it isn't offered for the wall.
+- Travertine on a whole wall is heavy, as on the floor: it is still the placeholder.
+
+### Checks (software graphics)
+- Type check, lint and 173 unit tests passed on the finished part.
+- All browser tests on phone (density 1) passed but one: "every finish looks different" (Carving against Matt 0.26, limit 0.3), the known limit of density 1. At density 2, which the project uses, it passed.
+- First view of the living room against the approved build, light mode: every pixel outside the card is the same.
+- The complete run on the final branch is under Part 6.
+
+## Part 4B-2: size, pattern, grout and photo upload (branch `part-4b`, approved by the owner)
+
+Not merged into `main`: the full set (`npm run check`) and the frame rate still have to be checked on the owner's laptop.
+
+### What works
+- **Options** on the tile card opens Size, Pattern and Grout, one at a time, and closes again. "Compare colour" is in there now. On a phone the folded card is as tall as before (it ends at 24% of the screen); open, it ends at 35%.
+- **Pattern:** straight or half offset. The shader and `src/tiles/layout.ts` give the same tile for 120 spots in the room, for a long and a square tile, in both patterns (a browser test runs the real shader code and compares).
+- **Grout:** White, Ivory, Warm grey, Cement grey, Taupe and Charcoal. Taupe was added to the planned five because Travertine already had it.
+- **Size:** both sample tiles are made in one size, so they show it as text. A photo offers eight common sizes, each with its size in feet, and "Other size" for any size from 50 to 3000 mm.
+- **Your own tile:** "+ Photo" on the card, choose a photo, drag four corners (with a magnifier, or the arrow keys), pick a size, lay it. Glossy, satin and matt. "+ Photo" again adjusts the same photo or takes another.
+
+### The owner's four changes
+1. The corners' shape only suggests the size. Within about 10% the corners fit the picked size exactly; only a clearly different shape is trimmed, with "Part of the design is cut to fit this size."
+2. The tile's long side is always the size's long side. Unit tests cover the four ways to hold the phone; a browser test covers a photo taken sideways and one stored sideways with a "turn me" note.
+3. Over 60 megapixels: "This photo is over 60 megapixels, too big to open here. Take it again in the normal camera mode, or send a smaller copy." The same advice is given over 30 MB.
+4. The tip sits under the "Choose a photo" button. That button is on the photo screen, one tap after "+ Photo", because a line of text on the folded card would have made it taller.
+
+### The owner's second round
+1. **"Other size":** length and width in mm, 50 to 3000, in either order. Anything else (empty, too small, too big, letters, "2 ft", 59.5) gets: "Type both sides in mm, as whole numbers from 50 to 3000. For example, 2 × 4 ft is 600 × 1200 mm." The button stays at the end of the size row on a phone while the sizes scroll past under it. It works the same in Options.
+2. **Feet** fit on every button, on a second line, so they show for all common sizes and not only the picked one. 800 mm sizes read "2.6 ft" and the 200 mm plank "8 in × 4 ft", because they are not whole feet.
+3. **The size line** is now "What size is this tile? Check the box or ask your dealer." It moved above the sizes and always shows; the "design is cut" note and corner messages have their own line below. That note no longer appears before a corner has been moved.
+4. **The tip** ends with "The whole tile must be in the photo."
+5. **Table in the joints:** 0.5% comes off every edge of an uploaded tile. A unit test with corners 0.3% too far out shows the table without the strip, and none with it.
+
+Colours are not corrected, as asked.
+
+One change nobody asked for: with sizes down to 50 mm, far joints broke into flickering dots. Now they blend into their average once a tile is only a few pixels wide (`src/engine/tileMaterial.ts`). The sample tiles look the same: every pixel of the Spacious room is equal to before (Glossy, Matt); in Grand, the largest room, under 300 of 245,000 pixels differ, by 1 to 5 of 255.
+
+### Measured
+- First view, straight layout and today's grout: every pixel of the room is the same as in the approved 4B-1 build. Checked on the final build at phone width (Glossy, Matt, light mode), and after the first of the two commits also with Travertine and in high mode.
+- On tablet and laptop the card is 520 pixels wide instead of 420, so three tile pictures, "+ Photo" and the size fit on one line. It is no taller, but hides a little more floor.
+- Shape estimate on made-up photos with corners a few pixels off: under 1% miss by more than 10% (3% for photos zoomed in twice). See `docs/decisions.md`.
+- Straightening takes 0.04 to 0.3 seconds here in Node, at most 1000 to 2048 pixels long. A phone will be slower.
+- An uploaded 600 × 1200 tile takes at most 11 MB of graphics memory, a square one at most 22 MB (Statuario: 64 MB). Graphics objects stay flat after five photos and three size changes.
+
+### Weak points
+- **A photo's colour is the photo's light.** Yellow lamps give a yellowish floor, and one side brighter than the other shows as a repeating pattern. Nothing corrects this, on purpose.
+- A strip of 0.5% is cut off every edge, so corners slightly outside the tile no longer show the table. Corners further out than that (3 mm at the long edges of a 600 × 1200 tile, 6 mm at the short ones) still do.
+- A size typed in cm is laid as mm if it is 50 or more: 60 × 120 becomes a tile of 6 × 12 cm. Below 50 the message explains it.
+- One photo is one face, so a strong vein repeats, although tiles are turned at random.
+- If the photo was cropped before, the size suggestion is less sure. The visitor can always pick another.
+- Reloading the page loses the photo: it is never saved.
+- The size row on a phone scrolls sideways; two to three sizes show at once. "Other size" always shows.
+- After typing a size and then picking a common one, the typed size has to be typed again.
+
+### Checked here (software graphics)
+**Second round (only what changed).** Type check, lint and 164 unit tests pass. Browser tests, all passing:
+- "Another size can be typed": in the photo screen and in Options, with every kind of wrong entry, the keyboard, and sizes up to 3000 mm, on phone, tablet and laptop.
+- The whole way from photo to floor on phone and laptop; the photo screen's layout, also with the message showing, on phone (upright, small and sideways), tablet and laptop; sideways photos on phone; corners, keyboard and graphics memory on laptop.
+- Options: folding and card height on phone, tablet and laptop; the rest on phone.
+- The three shader tests on laptop, because the shader changed.
+
+Small changes to the size row's layout came after some of these runs. "Another size can be typed" ran again on the final build and passes on all three screens; the photo layout and the Options height ran again on phone one step before it (the last step only stopped "Other size" from covering a size on tablets, seen in a screenshot; the test now checks that nothing is covered outside phones).
+
+New screenshots in `shots/p4b2/` (`6-sizes`, `7-other-size-message`, `8-typed-size-floor`), phone, tablet and laptop. Numbers 1 to 5 are from the first round and show the old size row.
+
+**First round.** Type check, lint and 142 unit tests passed. Browser tests on that build, all passing:
+- **Photo:** the whole way from photo to floor, and the editor's layout, on phone, tablet and laptop. Sideways, huge, damaged, empty, tiny, HEIC and non-photo files on phone and laptop. Crossed corners, keyboard and memory on laptop.
+- **Options:** all on phone; folding and card height on tablet and laptop.
+- **The rest:** opening the room, credits, downloads only when picked, error messages, engine and memory on laptop; colour check (Statuario neutral, Travertine no colour cast) and layout, upright and sideways, on phone; button names on all three; walking and "every finish looks different" on phone and laptop.
+
+One failure on the way: "every finish looks different" missed its limit for Carving against Matt (0.05, limit 0.3) in the small 700 × 440 window some laptop tests use here to save time. The approved 4B-1 build gives exactly the same number there. At the project's own sizes it passes (0.39 on laptop, 0.45 on phone). The test and its limit were not changed.
+
+Pattern and grout pictures on tablet and laptop were tested after the first commit, not again on the final build. Not run again in this part: touch gestures, switching rooms and the colour check on tablet and laptop.
+
+Screenshots in `shots/p4b2/`, drawn in high mode: Options folded and open, the corner editor, and an uploaded tile on the floor, on phone, tablet and laptop. The photo in them is made up: a marble tile drawn on a wooden table, seen at a slant.
+
+The preview link holds this build.
+
+### Not checked
+- Frame rate, real phones, and Safari: choosing from the camera and gallery, HEIC photos on an iPhone, dragging corners with a real finger, and typing a size with the phone's own keyboard on screen.
+- The full `npm run check`, which CLAUDE.md asks for before a merge.
+- `scripts/screenshots.mjs` was updated for the Options button but not run.
+
+## Part 4B-1: satin, carving and textured (branch `part-4b`, approved by the owner)
+
+Travertine is a placeholder until the factory's tiles arrive.
+
+Not merged into `main`: the full set (`npm run check`) and the frame rate still have to be checked on the owner's laptop.
+
+### What works
+- **Two tiles:** Statuario Bianco (glossy, satin, matt, carving) and Travertine 014 (textured only), both 600 × 1200 mm, switched with two small pictures in the tile card. Travertine (about 0.8 MB) and the carving relief (27 KB) are downloaded only when picked.
+- **Satin:** the room's mirror image, softly blurred.
+- **Carving:** matt, with the marble's dark veins raised 0.6 mm and polished.
+- **Textured:** Travertine's own colour, heights and roughness, with tiny shadows from the windows' light (3 reads per window, close by only, off in light mode).
+- Finishes are plain numbers in `src/data/finishes.ts`; the shader knows no finish or tile by name.
+
+### The carving veins (one round, as asked)
+- The veins are now long lines, 150 mm or more, that taper towards their ends. Short pieces and specks are gone.
+- On the last measured version of the trace, every raised line lay on marble 22 to 65 levels (of 255) darker than its surroundings. No line crosses more than 12 mm without a visible vein. Unit tests cover joined gaps, specks, clouds and real ends.
+- Two causes of "scratches" were fixed in the shader too: sparkling dots on thin polished edges, and short white marks far from the camera.
+
+### Fixed on the way
+- The colour check on phones measured a patch where the glossy floor mirrored the garden, so it did not read neutral. This was already so before this part. It now picks a patch without sun or window reflection.
+
+### Weak points to watch
+- **Travertine cannot read "neutral":** the stone itself is warm grey-brown. The panel compares it with its own colour instead and says "no colour cast".
+- **Travertine's roughness was raised** (from about 0.3 to 0.75): the scan is of a polished slab and mirrored the windows. Its colour and heights are untouched.
+- Its relief is very flat (small pits), so close up it reads as rough stone more than as deep texture.
+- Carving is subtle, and hardly differs from matt across the room. Right beside the windows the white marble is so bright that the raised veins disappear.
+- A few strong dark veins are still not raised, for example one short thick branch near a tile edge. The factory's relief files will replace this trace.
+
+### Checks
+On a machine without a graphics card, three browsers at a time, with longer time limits than the project's own and phones and tablets at density 1 unless said otherwise.
+- Type check, lint and 103 unit tests pass.
+- **Glossy and Matt against the version before this part:** normal view and looking down, 1000 × 640, in light mode and in high mode: the floor is identical, pixel for pixel. In high mode one single pixel, on a cushion's edge, differs in some runs and not in others.
+- **Colour check:** Statuario reads neutral and Travertine shows no colour cast, at phone, tablet and laptop size.
+- **Phone and tablet:** opening the room, credits, every finish, downloads only when picked, button names, room switching and tapping to walk all pass. Layout upright and sideways, error messages and touch gestures were tested at phone size only, and pass.
+- **Laptop:** the same as phone and tablet, plus relief turning with a turned tile, keyboard, walls and furniture, and error messages.
+- **Graphics memory** stays flat when changing finishes, tiles and rooms, tested in a 700 × 440 window. At full laptop size both memory tests ran out of time here (4 and 15 minutes) before they could compare.
+- The phone test "every finish looks different" failed once at density 1, where Carving fades more (0.28 against a limit of 0.3). At density 2, which the project itself uses, it passes (0.45). The limit was not changed.
+- **Not checked:** frame rate, real phones and tablets, and the full `npm run check`. The updated `scripts/screenshots.mjs` was not run, as it needs Chrome and a graphics card.
+- Screenshots in `shots/p4b1/`, drawn in high mode: every finish, normal and looking down (`-close`), on phone, tablet and laptop. `sidelight-*` show Carving, Matt and Textured in low light from the windows; `*-closeup` are the same pictures enlarged.
+
+## Later: moving furniture (postponed, 24 Dec 2026)
+The owner postponed it, so it is out of the app completely: no selecting, dragging, turning or reset, and no buttons or outline for them. Furniture stands where each room's data puts it. It is listed under "Later" in `PRD.md`; the last version with it is commit `db39d4f`.
+
+## Part 4A: walking (branch `part-4a`)
+
+Not merged into `main`: the full set (`npm run check`) still has to pass on the owner's laptop.
+The owner tried it on 24 Dec 2026: walking works on their phone and laptop.
+
+### What works
+- **Walk anywhere:** the old walking area is gone, and the visitor can turn all the way round.
+- **Tap or click the floor to walk there.** A green ring marks the spot and fades on arrival. The walk goes round furniture (`controls/path.ts`, a route over 10 cm squares), setting off and slowing down smoothly.
+- With a mouse, a faint ring shows where a click would walk to.
+- Also done: GitHub checks run only by hand, plus the new rules in CLAUDE.md.
+
+### Fixed while finishing
+- Tapping the floor while the view was still gliding made it jump.
+- With no way round, the straight walk could cut a corner. It now stops in front of what is in the way.
+
+### Checks
+Run on a machine with software graphics (about one frame a second), three browsers at a time, with longer time limits than the project's own.
+- Type check, lint and 80 unit tests pass.
+- Phone and tablet sizes: walking round the furniture, and a tap on furniture doing nothing.
+- Laptop size: the same, plus walking up to walls and furniture, turning all the way round, all three rooms' starting views, and switching rooms.
+- Graphics memory when switching rooms stays flat. At laptop size this test ran out of its 4 minutes before it could compare; it passed in a 700 × 440 window.
+- "You can turn all the way round" failed once here: it checked where the view ended up, which depends on the frame rate. It now measures the turning itself, and passes.
+- **Not run on this final version:** the full set (`npm run check`), as the owner asked for only the needed tests. Before furniture moving was taken out, touch and mouse gestures, keyboard access, the phone layout and the error messages all passed. The colour check, the finish switch and `engine.spec` memory test were not run for Part 4A's final version.
+- Screenshots in `shots/p4a/`: `*-1-glossy` and `*-3-walked` (phone, tablet, laptop) are new, drawn in light mode without a graphics card. The room looks the same as in `shots/p3`. The other phone and sideways pictures are from before furniture moving was taken out, so some hints still mention it.
+- The preview link is updated.
+
+### Weak points to watch
+- Each piece counts as a box, so a tap on the floor seen between a chair's legs or right beside a plant's leaves does nothing.
+- The frame rate was not measured for this version (this machine has no graphics card).
+
 ## Working rules (24 Dec 2026)
 - GitHub checks now run only by hand (Actions → CI → Run workflow).
 - While building: type check, unit tests and the browser tests for what changed. The full set runs once at the end of each part.

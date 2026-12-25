@@ -1,7 +1,7 @@
 // The main things a visitor does: open the room, switch the finish, check the
 // colour, read the credits.
 import { expect, test } from '@playwright/test';
-import { blockChange, openRoom, settle, viewShot, waitForQualityDecision } from './helpers';
+import { blockChange, openCompare, openRoom, pick, settle, viewShot, waitForQualityDecision } from './helpers';
 
 test('opens the room with no errors and no requests to other sites', async ({ page }) => {
   const watch = await openRoom(page);
@@ -11,39 +11,82 @@ test('opens the room with no errors and no requests to other sites', async ({ pa
   expect(watch.errors).toEqual([]);
 });
 
-test('switching to matt changes how the floor looks, and back', async ({ page }) => {
+test('every finish looks different, and glossy comes back unchanged', async ({ page }) => {
   await openRoom(page);
   await waitForQualityDecision(page);
-  const glossy = await viewShot(page);
+  // Look down a little, where the finish shows most.
+  const { width, height } = page.viewportSize()!;
+  await page.mouse.move(width / 2, height * 0.7);
+  await page.mouse.down();
+  await page.mouse.move(width / 2, height * 0.35, { steps: 4 });
+  await page.mouse.up();
 
-  await page.getByRole('button', { name: 'Matt', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Matt', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await settle(page);
-  const matt = await viewShot(page);
-
-  await page.getByRole('button', { name: 'Glossy', exact: true }).click();
+  const shots = new Map<string, Buffer>();
+  for (const name of ['Glossy', 'Satin', 'Matt', 'Carving']) {
+    await pick(page, 'finish', name);
+    await expect(page.getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await settle(page);
+    shots.set(name, await viewShot(page));
+  }
+  await pick(page, 'finish', 'Glossy');
   await settle(page);
   const again = await viewShot(page);
 
+  const differ = async (a: string, b: string) => (await blockChange(shots.get(a)!, shots.get(b)!)).strong;
+  const seen = {
+    glossyMatt: await differ('Glossy', 'Matt'),
+    glossySatin: await differ('Glossy', 'Satin'),
+    satinMatt: await differ('Satin', 'Matt'),
+    carvingMatt: await differ('Carving', 'Matt'),
+    back: (await blockChange(shots.get('Glossy')!, again)).strong,
+  };
+  console.log('finish changes:', JSON.stringify(seen));
   // The reflections must really change part of the picture (wherever they fall at this screen size)...
-  const toMatt = await blockChange(glossy, matt);
+  expect(seen.glossyMatt).toBeGreaterThan(8); // switching back reads 0.0: anything above noise is real
+  expect(seen.glossySatin).toBeGreaterThan(3);
+  expect(seen.satinMatt).toBeGreaterThan(3);
+  expect(seen.carvingMatt).toBeGreaterThan(0.3); // thin veins: small, but not nothing
   // ...and switching back must bring the same picture back.
-  const back = await blockChange(glossy, again);
-  const quality = await page.evaluate(() => document.documentElement.dataset.quality);
-  console.log(`finish change (${quality} quality): to matt ${toMatt.strong.toFixed(1)}, back ${back.strong.toFixed(1)}`);
-  expect(toMatt.strong).toBeGreaterThan(8); // switching back reads 0.0: anything above noise is real
-  expect(back.strong).toBeLessThan(3);
+  expect(seen.back).toBeLessThan(0.3);
 });
 
-test('the colour check shows both colours as neutral, and closes with Escape', async ({ page }) => {
-  await openRoom(page);
-  await page.getByRole('button', { name: 'Compare colour' }).click();
-  const panel = page.getByRole('complementary', { name: 'Colour comparison' });
-  await expect(panel).toBeVisible();
-  await expect(panel.getByText(/Both read as neutral|Hue difference|No shaded/)).toBeVisible();
-  await expect(panel.getByText(/#[0-9a-f]{6} · L \d+/).first()).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(panel).toBeHidden();
+for (const { name, says } of [
+  { name: 'Statuario Bianco', says: /Both read as neutral white-grey: no colour cast/ },
+  { name: 'Travertine', says: /matches this tile’s own colour: no colour cast/ }, // a warm grey stone: never neutral itself
+]) {
+  test(`the colour check finds no colour cast on ${name}, and closes with Escape`, async ({ page }) => {
+    await openRoom(page);
+    await pick(page, 'tile', name);
+    await openCompare(page);
+    const panel = page.getByRole('complementary', { name: 'Colour comparison' });
+    await expect(panel.getByText(/#[0-9a-f]{6} · L \d+/)).toHaveCount(2);
+    await settle(page);
+    console.log(`${name}:`, (await panel.locator('.avg').allTextContents()).join(' against '), await panel.locator('.compare-note').textContent());
+    await expect(panel.getByText(says)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+  });
+}
+
+test('Travertine and its relief are downloaded only when picked, and nothing twice', async ({ page }) => {
+  const got: string[] = [];
+  page.on('request', (r) => { if (/assets\/tiles\//.test(r.url())) got.push(r.url().split('/').pop()!); });
+  const watch = await openRoom(page);
+  const before = [...got].sort();
+  expect(before).toEqual(['statuario-atlas.webp', 'statuario-face1-original.webp', 'statuario-thumb.webp', 'travertine-thumb.webp']);
+
+  await pick(page, 'tile', 'Travertine');
+  await expect(page.getByRole('button', { name: 'Textured', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Glossy', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('main')).toHaveAccessibleName(/Travertine tiles on the floor/);
+  await pick(page, 'tile', 'Statuario Bianco');
+  await expect(page.getByRole('button', { name: 'Glossy', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await pick(page, 'finish', 'Carving');
+  await pick(page, 'tile', 'Travertine');
+
+  expect(got.slice(before.length).sort()).toEqual(['statuario-veins.webp', 'travertine-atlas.webp', 'travertine-face1-original.webp', 'travertine-heights.webp', 'travertine-roughness.webp']);
+  expect(watch.errors).toEqual([]);
+  expect(watch.outside).toEqual([]);
 });
 
 test('the credits page lists every asset with its licence', async ({ page, request }) => {

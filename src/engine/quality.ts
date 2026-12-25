@@ -17,3 +17,11 @@ export function initialPixelRatio(width: number, height: number, deviceRatio: nu
   const fit = Math.sqrt(3.0e6 / (width * height));
   return Math.max(1, Math.min(deviceRatio || 1, 2, fit));
 }
+
+/**
+ * How many times a pixel of a rough tile looks towards each window for something
+ * in its way (the tiny shadows on textured stone). None in light mode.
+ */
+export function shadowReads(quality: Quality): number {
+  return quality === 'high' ? 3 : 0;
+}
