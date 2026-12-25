@@ -9,6 +9,7 @@ The details behind each short report to the owner, newest part first.
 - **The sofa is built, not yet approved.** Oak frame with a spindle back, so it can stand in the middle of a room. Loose wool cushions with piped seams, and a throw, all from cloth simulation. A corner sofa (2.71 × 1.58 m, 0.86 MB) and one for two (1.79 × 0.93 m, 0.60 MB). The seat is about 38 cm high.
 - **Pictures** in `shots/p8/`: the app's own engine in high mode on software graphics, in a throwaway copy of the Spacious living room with lighter walls. The room itself is not started.
 - **Weak:** the oak reads a little golden and the clay cushion a little orange in shade; both sofas weigh more than the green one (0.5 MB). No frame rate measured.
+- **Changed later the same day:** designs 2 to 5 are built side by side, one chat and one branch each. The design picker, the loader and the memory clean-up are built in the first chat, which also merges everything.
 - **CLAUDE.md** now says that models are freed with their room. The code does not do that yet: it comes with the loader.
 
 ## Part 6B: four rooms in three sizes (branch `part-6b`, built and approved 25 Dec 2026)

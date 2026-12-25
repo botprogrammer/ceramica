@@ -154,7 +154,7 @@ We build with sample tiles and don’t wait for the factory. The first part is s
 
 | Step | What gets built | Move on only if |
 | --- | --- | --- |
-| 0. Rooms and loader | 5 designs of every room, each in Cosy, Spacious and Grand: 60 views. Order: Japandi living room, then the full loader and the memory clean-up, then all other rooms | Every design looks as good as today’s rooms, and no lag shows when changing |
+| 0. Rooms and loader | 5 designs of every room, each in Cosy, Spacious and Grand: 60 views. Designs 2 to 5 are built side by side, one chat and one branch each. The design picker, the full loader and the memory clean-up are built apart from them, then everything is merged | Every design looks as good as today’s rooms, and no lag shows when changing |
 | 1. Company page | Nexara’s page with sample tiles, tile pages, “See it in a room”, WhatsApp button, share link. No login | It feels like a real shop on a phone |
 | 2. Orders | Cart, tile count, boxes or containers, registration, the customer’s Orders page | Someone new can order in 3 minutes without help |
 | 3. Dashboard | Orders, customers, approve with a date, change, decline, sample requests, add and edit tiles | A test order goes from sent to delivered without us |
