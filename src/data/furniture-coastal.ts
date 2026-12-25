@@ -34,6 +34,57 @@ export const coastalModels: Model[] = [
   model('coastal-beams-living-cosy', 'Ceiling beams'),
   model('coastal-beams-living-spacious', 'Ceiling beams'),
   model('coastal-beams-living-grand', 'Ceiling beams'),
+  model('coastal-door', 'Door'),
+
+  // The bedroom
+  model('coastal-bed-queen', 'Bed', { changes: LINEN }),
+  model('coastal-bed-king', 'Bed', { changes: LINEN }),
+  model('coastal-nightstand', 'Bedside table'),
+  model('coastal-wardrobe', 'Wardrobe'),
+  model('coastal-bench', 'Bench', { changes: LINEN }),
+  model('coastal-mirror', 'Mirror'),
+  model('coastal-pendant-bedside', 'Woven lamp', { lamp: { glass: 'opal_glass', glow: 6, at: [0, -1.94, 0], color: WARM, power: 0.7 } }),
+
+  // The kitchen
+  model('coastal-run-straight', 'Cabinets'),
+  model('coastal-run-window', 'Cabinets'),
+  model('coastal-run-hob', 'Cabinets'),
+  model('coastal-tall-oven', 'Oven'),
+  model('coastal-tall-units', 'Oven and fridge'),
+  model('coastal-hood', 'Cooker hood'),
+  model('coastal-hood-high', 'Cooker hood'),
+  model('coastal-hob', 'Hob'),
+  model('coastal-kitchen-tap', 'Tap'),
+  model('coastal-shelf', 'Shelf'),
+  model('coastal-island', 'Island'),
+  model('coastal-bar-stool', 'Rattan stool'),
+  model('coastal-breakfast-table', 'Breakfast table'),
+  model('coastal-crockery', 'Plates and bowls'),
+  model('coastal-utensils', 'Spoons'),
+  model('coastal-chopping-boards', 'Chopping boards'),
+  model('coastal-lemons', 'Bowl of lemons'),
+  model('coastal-kettle', 'Kettle'),
+
+  // The bathroom
+  model('coastal-vanity', 'Washstand'),
+  model('coastal-vanity-small', 'Washstand'),
+  model('coastal-vanity-double', 'Washstand'),
+  model('coastal-basin', 'Basin'),
+  model('coastal-basin-tap', 'Tap'),
+  model('coastal-bath', 'Bath'),
+  model('coastal-tub-tap', 'Bath tap'),
+  model('coastal-toilet', 'Toilet'),
+  model('coastal-shower', 'Shower'),
+  model('coastal-shower-glass', 'Shower glass'),
+  model('coastal-shower-shelf', 'Shower shelf'),
+  model('coastal-drain', 'Shower drain'),
+  model('coastal-towel', 'Towels'),
+  model('coastal-folded-towels', 'Folded towels'),
+  model('coastal-soap-set', 'Soap'),
+  model('coastal-wall-lamp', 'Wall lamp', { lamp: { glass: 'lamp_shade', glow: 9, at: [0, 0.12, 0.13], color: WARM, power: 0.45 } }),
+
+  // Ceiling beams, one set for each room
+  ...['bedroom', 'kitchen', 'bathroom'].flatMap((place) => ['cosy', 'spacious', 'grand'].map((size) => model(`coastal-beams-${place}-${size}`, 'Ceiling beams'))),
 
   // Poly Haven
   model('coastal-pachira', 'Plant'),

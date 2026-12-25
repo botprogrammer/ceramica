@@ -77,8 +77,60 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 37388
   },
   {
+    "url": "assets/models/coastal-bar-stool.glb",
+    "bytes": 283456
+  },
+  {
+    "url": "assets/models/coastal-basin-tap.glb",
+    "bytes": 31080
+  },
+  {
+    "url": "assets/models/coastal-basin.glb",
+    "bytes": 118736
+  },
+  {
     "url": "assets/models/coastal-basket.glb",
     "bytes": 348720
+  },
+  {
+    "url": "assets/models/coastal-bath.glb",
+    "bytes": 112956
+  },
+  {
+    "url": "assets/models/coastal-beams-bathroom-cosy.glb",
+    "bytes": 37648
+  },
+  {
+    "url": "assets/models/coastal-beams-bathroom-grand.glb",
+    "bytes": 74636
+  },
+  {
+    "url": "assets/models/coastal-beams-bathroom-spacious.glb",
+    "bytes": 53688
+  },
+  {
+    "url": "assets/models/coastal-beams-bedroom-cosy.glb",
+    "bytes": 59328
+  },
+  {
+    "url": "assets/models/coastal-beams-bedroom-grand.glb",
+    "bytes": 102888
+  },
+  {
+    "url": "assets/models/coastal-beams-bedroom-spacious.glb",
+    "bytes": 76752
+  },
+  {
+    "url": "assets/models/coastal-beams-kitchen-cosy.glb",
+    "bytes": 40004
+  },
+  {
+    "url": "assets/models/coastal-beams-kitchen-grand.glb",
+    "bytes": 81892
+  },
+  {
+    "url": "assets/models/coastal-beams-kitchen-spacious.glb",
+    "bytes": 55172
   },
   {
     "url": "assets/models/coastal-beams-living-cosy.glb",
@@ -93,6 +145,18 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 126816
   },
   {
+    "url": "assets/models/coastal-bed-king.glb",
+    "bytes": 1107760
+  },
+  {
+    "url": "assets/models/coastal-bed-queen.glb",
+    "bytes": 1059228
+  },
+  {
+    "url": "assets/models/coastal-bench.glb",
+    "bytes": 414440
+  },
+  {
     "url": "assets/models/coastal-blue-vase.glb",
     "bytes": 204404
   },
@@ -105,12 +169,24 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 85232
   },
   {
+    "url": "assets/models/coastal-breakfast-table.glb",
+    "bytes": 98172
+  },
+  {
     "url": "assets/models/coastal-carafe.glb",
     "bytes": 207692
   },
   {
+    "url": "assets/models/coastal-chopping-boards.glb",
+    "bytes": 40384
+  },
+  {
     "url": "assets/models/coastal-coffee-table.glb",
     "bytes": 117776
+  },
+  {
+    "url": "assets/models/coastal-crockery.glb",
+    "bytes": 111152
   },
   {
     "url": "assets/models/coastal-dining-chair.glb",
@@ -121,20 +197,72 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 117480
   },
   {
+    "url": "assets/models/coastal-door.glb",
+    "bytes": 31968
+  },
+  {
+    "url": "assets/models/coastal-drain.glb",
+    "bytes": 4144
+  },
+  {
+    "url": "assets/models/coastal-folded-towels.glb",
+    "bytes": 225276
+  },
+  {
+    "url": "assets/models/coastal-hob.glb",
+    "bytes": 197176
+  },
+  {
+    "url": "assets/models/coastal-hood-high.glb",
+    "bytes": 45336
+  },
+  {
+    "url": "assets/models/coastal-hood.glb",
+    "bytes": 45340
+  },
+  {
+    "url": "assets/models/coastal-island.glb",
+    "bytes": 160992
+  },
+  {
     "url": "assets/models/coastal-jug.glb",
     "bytes": 209116
+  },
+  {
+    "url": "assets/models/coastal-kettle.glb",
+    "bytes": 154656
+  },
+  {
+    "url": "assets/models/coastal-kitchen-tap.glb",
+    "bytes": 45488
+  },
+  {
+    "url": "assets/models/coastal-lemons.glb",
+    "bytes": 124744
   },
   {
     "url": "assets/models/coastal-lounge-chair.glb",
     "bytes": 651200
   },
   {
+    "url": "assets/models/coastal-mirror.glb",
+    "bytes": 413160
+  },
+  {
     "url": "assets/models/coastal-niche-shelves.glb",
     "bytes": 35060
   },
   {
+    "url": "assets/models/coastal-nightstand.glb",
+    "bytes": 153904
+  },
+  {
     "url": "assets/models/coastal-pachira.glb",
     "bytes": 410196
+  },
+  {
+    "url": "assets/models/coastal-pendant-bedside.glb",
+    "bytes": 582240
   },
   {
     "url": "assets/models/coastal-pendant-large.glb",
@@ -150,11 +278,39 @@ export const ASSETS: { url: string; bytes: number }[] = [
   },
   {
     "url": "assets/models/coastal-potted-tree.glb",
-    "bytes": 1488800
+    "bytes": 907908
+  },
+  {
+    "url": "assets/models/coastal-run-hob.glb",
+    "bytes": 46964
+  },
+  {
+    "url": "assets/models/coastal-run-straight.glb",
+    "bytes": 132652
+  },
+  {
+    "url": "assets/models/coastal-run-window.glb",
+    "bytes": 87304
   },
   {
     "url": "assets/models/coastal-sea.glb",
     "bytes": 456980
+  },
+  {
+    "url": "assets/models/coastal-shelf.glb",
+    "bytes": 27388
+  },
+  {
+    "url": "assets/models/coastal-shower-glass.glb",
+    "bytes": 6508
+  },
+  {
+    "url": "assets/models/coastal-shower-shelf.glb",
+    "bytes": 59780
+  },
+  {
+    "url": "assets/models/coastal-shower.glb",
+    "bytes": 224444
   },
   {
     "url": "assets/models/coastal-side-table.glb",
@@ -163,6 +319,10 @@ export const ASSETS: { url: string; bytes: number }[] = [
   {
     "url": "assets/models/coastal-sideboard.glb",
     "bytes": 210648
+  },
+  {
+    "url": "assets/models/coastal-soap-set.glb",
+    "bytes": 66632
   },
   {
     "url": "assets/models/coastal-sofa-small.glb",
@@ -179,6 +339,50 @@ export const ASSETS: { url: string; bytes: number }[] = [
   {
     "url": "assets/models/coastal-table-lamp.glb",
     "bytes": 202176
+  },
+  {
+    "url": "assets/models/coastal-tall-oven.glb",
+    "bytes": 67708
+  },
+  {
+    "url": "assets/models/coastal-tall-units.glb",
+    "bytes": 83688
+  },
+  {
+    "url": "assets/models/coastal-toilet.glb",
+    "bytes": 115020
+  },
+  {
+    "url": "assets/models/coastal-towel.glb",
+    "bytes": 344892
+  },
+  {
+    "url": "assets/models/coastal-tub-tap.glb",
+    "bytes": 75296
+  },
+  {
+    "url": "assets/models/coastal-utensils.glb",
+    "bytes": 108884
+  },
+  {
+    "url": "assets/models/coastal-vanity-double.glb",
+    "bytes": 195180
+  },
+  {
+    "url": "assets/models/coastal-vanity-small.glb",
+    "bytes": 148432
+  },
+  {
+    "url": "assets/models/coastal-vanity.glb",
+    "bytes": 148640
+  },
+  {
+    "url": "assets/models/coastal-wall-lamp.glb",
+    "bytes": 120528
+  },
+  {
+    "url": "assets/models/coastal-wardrobe.glb",
+    "bytes": 101700
   },
   {
     "url": "assets/models/coffee-table.glb",
@@ -445,4 +649,4 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 2772
   }
 ];
-export const ASSET_BYTES = 30516829;
+export const ASSET_BYTES = 38241373;

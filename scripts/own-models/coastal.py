@@ -82,6 +82,7 @@ def pictures():
     a[hole] = (98, 74, 52)
     put(('cane', 'cane-n'), (Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)), cane_n))
     artwork().save(f'{OUT}/c-art.png')
+    textures.terry().save(f'{OUT}/terry-n.png')
 
 
 class Kit:
@@ -100,6 +101,15 @@ class Kit:
         self.glaze = material('blue_glaze', '#93a9b4', .22, coat=.4)
         self.dark = material('dark_gap', '#3a3027', .9)
         self.cord = material('cord', '#e4dccd', .9)
+        self.white = material('white_paint', '#f1eee7', .45)
+        self.sea = material('sea_paint', '#93a9b5', .45)
+        self.stone = material('white_stone', '#f0ece4', .24, coat=.2)
+        self.ceramic = material('ceramic', '#f4f2ec', .07, coat=.3)
+        # The fittings share their shapes with Warm Modern (bathroom.py, kitchen.py), which ask for
+        # these by name: here wood is pale oak and metal is brushed nickel.
+        self.tex = OUT
+        self.teak = self.pale
+        self.brass = self.nickel = material('brushed_nickel', '#cbc6bc', .30, metal=1)
         self.opal = material('opal_glass', '#fff6e8', .25, emit='#ffdfb0', emit_strength=1.0)
 
 
@@ -607,6 +617,24 @@ def art(k):
         lay.data[l.index].uv = uv
 
 
+def cane_door(k, a, b, lo, hi, y, knob_right=True, r=.044, seed=0, knob=True):
+    """A door from a to b and lo to hi, its face at `y`: a frame of pale wood round woven cane, with a wooden knob."""
+    y0, y1 = y + .002, y + .024
+    wood_uv(box('stile', (a, y0, lo), (a + r, y1, hi), k.pale, .003, 3), 'z', seed=10 + seed)
+    wood_uv(box('stile', (b - r, y0, lo), (b, y1, hi), k.pale, .003, 3), 'z', seed=20 + seed)
+    for q, (za, zb) in enumerate(((lo, lo + r), (hi - r, hi))):
+        wood_uv(box('rail', (a + r - .001, y0 + .001, za), (b - r + .001, y1, zb), k.pale, .002, 2), 'x', seed=30 + seed * 2 + q)
+    ob = add('panel', [(a + r - .003, y0 + .010, lo + r - .003), (b - r + .003, y0 + .010, lo + r - .003), (b - r + .003, y0 + .010, hi - r + .003), (a + r - .003, y0 + .010, hi - r + .003)], [(0, 1, 2, 3)], k.cane, smooth=False)
+    lay = ob.data.uv_layers.new(name='UVMap')
+    for l in ob.data.loops:
+        c = ob.data.vertices[l.vertex_index].co
+        lay.data[l.index].uv = (c.x / .10, c.z / .10)
+    if knob:
+        x = b - r / 2 if knob_right else a + r / 2
+        ob = lathe('knob', [(0, .026), (.010, .026), (.014, .021), (.014, .016), (.007, .008), (.007, 0)], k.pale, at=(x, y0 + .001, (lo + hi) / 2 + min(.06, (hi - lo) * .2)), steps=24, axis='y')
+        wood_uv(ob, 'x', seed=40)
+
+
 def sideboard(k):
     """A low cupboard, 1.60 × 0.42 × 0.72 m: pale wood round four doors of woven cane."""
     w, d, z0, z1, t = 1.60, .42, .14, .72, .026
@@ -621,22 +649,8 @@ def sideboard(k):
     box('inside', (-w / 2 + t, -d + .030, z0 + t), (w / 2 - t, -.006, z1 - .030), k.dark, 0)
     n = 4
     x0, p = -w / 2 + t + .003, (w - 2 * t - .006) / n
-    lo, hi, r = z0 + t + .003, z1 - .033, .044
     for i in range(n):
-        a, b = x0 + i * p + .0015, x0 + (i + 1) * p - .0015
-        y0, y1 = -d + .002, -d + .024
-        wood_uv(box('stile', (a, y0, lo), (a + r, y1, hi), k.pale, .003, 3), 'z', seed=10 + i)
-        wood_uv(box('stile', (b - r, y0, lo), (b, y1, hi), k.pale, .003, 3), 'z', seed=20 + i)
-        for q, (za, zb) in enumerate(((lo, lo + r), (hi - r, hi))):
-            wood_uv(box('rail', (a + r - .001, y0 + .001, za), (b - r + .001, y1, zb), k.pale, .002, 2), 'x', seed=30 + i * 2 + q)
-        ob = add('panel', [(a + r - .003, y0 + .010, lo + r - .003), (b - r + .003, y0 + .010, lo + r - .003), (b - r + .003, y0 + .010, hi - r + .003), (a + r - .003, y0 + .010, hi - r + .003)], [(0, 1, 2, 3)], k.cane, smooth=False)
-        lay = ob.data.uv_layers.new(name='UVMap')
-        for l in ob.data.loops:
-            c = ob.data.vertices[l.vertex_index].co
-            lay.data[l.index].uv = (c.x / .10, c.z / .10)
-        x = b - r / 2 if i % 2 == 0 else a + r / 2
-        ob = lathe('knob', [(0, .026), (.010, .026), (.014, .021), (.014, .016), (.007, .008), (.007, 0)], k.pale, at=(x, y0 + .001, (lo + hi) / 2 + .06), steps=24, axis='y')
-        wood_uv(ob, 'x', seed=40)
+        cane_door(k, x0 + i * p + .0015, x0 + (i + 1) * p - .0015, z0 + t + .003, z1 - .033, -d, i % 2 == 0, seed=i)
 
 
 def beams(k, span, places, w=.13, h=.15):
@@ -673,9 +687,19 @@ MODELS = {
     'coastal-beams-living-cosy': lambda k: beams(k, 4.8, evenly(5.4, 4)),
     'coastal-beams-living-spacious': lambda k: beams(k, 6.0, evenly(7.5, 6), .14, .16),
     'coastal-beams-living-grand': lambda k: beams(k, 7.5, evenly(10, 7), .16, .19),
+    # The other rooms: length of the beams, width of the room, how many.
+    **{f'coastal-beams-{name}': (lambda k, a=a: beams(k, a[0], evenly(a[1], a[2]), a[3], a[4])) for name, a in {
+        'bedroom-cosy': (4.2, 3.6, 3, .11, .13), 'bedroom-spacious': (4.6, 4.8, 4, .12, .14), 'bedroom-grand': (5.6, 6.6, 5, .14, .16),
+        'kitchen-cosy': (3.0, 2.9, 2, .11, .13), 'kitchen-spacious': (3.8, 4.0, 3, .12, .14), 'kitchen-grand': (5.0, 5.6, 4, .13, .15),
+        'bathroom-cosy': (2.7, 2.2, 2, .10, .12), 'bathroom-spacious': (3.6, 3.2, 3, .11, .13), 'bathroom-grand': (4.4, 4.8, 4, .12, .14),
+    }.items()},
 }
 
 if __name__ == '__main__':
+    import coastal_bathroom
+    import coastal_bedroom
+    import coastal_kitchen
+    MODELS |= {**coastal_bedroom.MODELS, **coastal_kitchen.MODELS, **coastal_bathroom.MODELS}
     pictures()
     for name in sys.argv[1:] or list(MODELS):
         start()

@@ -47,8 +47,8 @@ async function pack(id, doc, { tex, keep = 1, error = 0.002 }) {
 
 /* ------------------------------------------------------------ our own models */
 // Soft cloth and thin canes are modelled finely, then thinned where the eye can't tell.
-const KEEP = { sofa: 0.28, 'sofa-small': 0.28, 'lounge-chair': 0.5, 'dining-chair': 0.5 };
-const TEX = { sofa: 768, 'sofa-small': 768 };
+const KEEP = { sofa: 0.28, 'sofa-small': 0.28, 'lounge-chair': 0.5, 'dining-chair': 0.5, 'bed-queen': 0.3, 'bed-king': 0.3, towel: 0.25, 'folded-towels': 0.3, lemons: 0.5, crockery: 0.5, 'bar-stool': 0.7, bath: 0.6 };
+const TEX = { sofa: 768, 'sofa-small': 768, 'bed-queen': 768, 'bed-king': 768 };
 for (const file of fs.readdirSync(path.join(SRC, 'ceramica')).filter((f) => f.startsWith('coastal-') && f.endsWith('.glb')).sort()) {
   const id = file.slice(0, -4), name = id.slice('coastal-'.length);
   if (wanted(id)) await pack(id, await io.read(path.join(SRC, 'ceramica', file)), { tex: TEX[name] ?? 512, keep: KEEP[name] ?? 1 });
@@ -60,7 +60,7 @@ const POLY_HAVEN = [
   { id: 'coastal-carafe', src: 'ceramic_vase_01', tex: 512 },
   { id: 'coastal-blue-vase', src: 'antique_ceramic_vase_01', tex: 512 },
   { id: 'coastal-basket', src: 'wicker_basket_02', tex: 512, keep: 0.6 },
-  { id: 'coastal-potted-tree', src: 'potted_plant_01', tex: 512, keep: 0.35, error: 0.006 },
+  { id: 'coastal-potted-tree', src: 'potted_plant_01', tex: 512, keep: 0.18, error: 0.012 },
   { id: 'coastal-succulent', src: 'potted_plant_04', tex: 512 },
 ];
 for (const m of POLY_HAVEN) {
