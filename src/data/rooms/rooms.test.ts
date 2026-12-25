@@ -53,6 +53,10 @@ describe('rooms', () => {
 
   for (const room of [...rooms, ...otherDesigns]) {
     describe(room.id, () => {
+      it('takes its wall pictures from models that come with its furniture', () => {
+        for (const skin of Object.values(room.skins ?? {})) expect(room.furniture.map((p) => p.model)).toContain(skin.model);
+      });
+
       it('has openings that fit their walls', () => {
         expect(checkOpenings(room)).toEqual([]);
       });

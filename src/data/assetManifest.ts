@@ -689,6 +689,274 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 21184
   },
   {
+    "url": "assets/models/industrial-aloe.glb",
+    "bytes": 296496
+  },
+  {
+    "url": "assets/models/industrial-art.glb",
+    "bytes": 25932
+  },
+  {
+    "url": "assets/models/industrial-bar-stool.glb",
+    "bytes": 246580
+  },
+  {
+    "url": "assets/models/industrial-basin-tap.glb",
+    "bytes": 80476
+  },
+  {
+    "url": "assets/models/industrial-basin.glb",
+    "bytes": 20560
+  },
+  {
+    "url": "assets/models/industrial-bathtub.glb",
+    "bytes": 434412
+  },
+  {
+    "url": "assets/models/industrial-bed-king.glb",
+    "bytes": 1189860
+  },
+  {
+    "url": "assets/models/industrial-bed-queen.glb",
+    "bytes": 1097196
+  },
+  {
+    "url": "assets/models/industrial-bench-corner.glb",
+    "bytes": 199556
+  },
+  {
+    "url": "assets/models/industrial-bench-drawers.glb",
+    "bytes": 81884
+  },
+  {
+    "url": "assets/models/industrial-bench-open-short.glb",
+    "bytes": 201760
+  },
+  {
+    "url": "assets/models/industrial-bench-open.glb",
+    "bytes": 243652
+  },
+  {
+    "url": "assets/models/industrial-bench-sink.glb",
+    "bytes": 218624
+  },
+  {
+    "url": "assets/models/industrial-big-plant.glb",
+    "bytes": 443736
+  },
+  {
+    "url": "assets/models/industrial-books-long.glb",
+    "bytes": 115580
+  },
+  {
+    "url": "assets/models/industrial-books-pile.glb",
+    "bytes": 13800
+  },
+  {
+    "url": "assets/models/industrial-books.glb",
+    "bytes": 86984
+  },
+  {
+    "url": "assets/models/industrial-bowl.glb",
+    "bytes": 229612
+  },
+  {
+    "url": "assets/models/industrial-camera.glb",
+    "bytes": 517424
+  },
+  {
+    "url": "assets/models/industrial-chest.glb",
+    "bytes": 228896
+  },
+  {
+    "url": "assets/models/industrial-clothes-rail.glb",
+    "bytes": 588996
+  },
+  {
+    "url": "assets/models/industrial-coffee-table.glb",
+    "bytes": 137320
+  },
+  {
+    "url": "assets/models/industrial-column.glb",
+    "bytes": 13124
+  },
+  {
+    "url": "assets/models/industrial-door.glb",
+    "bytes": 185352
+  },
+  {
+    "url": "assets/models/industrial-floor-lamp.glb",
+    "bytes": 105948
+  },
+  {
+    "url": "assets/models/industrial-fridge.glb",
+    "bytes": 62768
+  },
+  {
+    "url": "assets/models/industrial-hood.glb",
+    "bytes": 110108
+  },
+  {
+    "url": "assets/models/industrial-island.glb",
+    "bytes": 308040
+  },
+  {
+    "url": "assets/models/industrial-ivy.glb",
+    "bytes": 995844
+  },
+  {
+    "url": "assets/models/industrial-kitchen-tap.glb",
+    "bytes": 134088
+  },
+  {
+    "url": "assets/models/industrial-lockers.glb",
+    "bytes": 53776
+  },
+  {
+    "url": "assets/models/industrial-milk-can.glb",
+    "bytes": 156572
+  },
+  {
+    "url": "assets/models/industrial-nightstand.glb",
+    "bytes": 87960
+  },
+  {
+    "url": "assets/models/industrial-overhead-bathroom-cosy.glb",
+    "bytes": 44480
+  },
+  {
+    "url": "assets/models/industrial-overhead-bathroom-grand.glb",
+    "bytes": 73304
+  },
+  {
+    "url": "assets/models/industrial-overhead-bathroom-spacious.glb",
+    "bytes": 52088
+  },
+  {
+    "url": "assets/models/industrial-overhead-bedroom-cosy.glb",
+    "bytes": 58388
+  },
+  {
+    "url": "assets/models/industrial-overhead-bedroom-grand.glb",
+    "bytes": 176848
+  },
+  {
+    "url": "assets/models/industrial-overhead-bedroom-spacious.glb",
+    "bytes": 61472
+  },
+  {
+    "url": "assets/models/industrial-overhead-kitchen-cosy.glb",
+    "bytes": 27520
+  },
+  {
+    "url": "assets/models/industrial-overhead-kitchen-grand.glb",
+    "bytes": 55236
+  },
+  {
+    "url": "assets/models/industrial-overhead-kitchen-spacious.glb",
+    "bytes": 60556
+  },
+  {
+    "url": "assets/models/industrial-overhead-living-cosy.glb",
+    "bytes": 71688
+  },
+  {
+    "url": "assets/models/industrial-overhead-living-grand.glb",
+    "bytes": 269976
+  },
+  {
+    "url": "assets/models/industrial-overhead-living-spacious.glb",
+    "bytes": 91168
+  },
+  {
+    "url": "assets/models/industrial-pan-rail.glb",
+    "bytes": 102724
+  },
+  {
+    "url": "assets/models/industrial-pendant.glb",
+    "bytes": 309972
+  },
+  {
+    "url": "assets/models/industrial-pipe-lamp.glb",
+    "bytes": 281288
+  },
+  {
+    "url": "assets/models/industrial-pipe-shelf.glb",
+    "bytes": 114864
+  },
+  {
+    "url": "assets/models/industrial-radiator-short.glb",
+    "bytes": 194076
+  },
+  {
+    "url": "assets/models/industrial-radiator.glb",
+    "bytes": 308776
+  },
+  {
+    "url": "assets/models/industrial-range.glb",
+    "bytes": 237284
+  },
+  {
+    "url": "assets/models/industrial-riser.glb",
+    "bytes": 52680
+  },
+  {
+    "url": "assets/models/industrial-shelf.glb",
+    "bytes": 564268
+  },
+  {
+    "url": "assets/models/industrial-shell.glb",
+    "bytes": 927908
+  },
+  {
+    "url": "assets/models/industrial-shower-screen.glb",
+    "bytes": 8100
+  },
+  {
+    "url": "assets/models/industrial-shower.glb",
+    "bytes": 261600
+  },
+  {
+    "url": "assets/models/industrial-sling-chair.glb",
+    "bytes": 300496
+  },
+  {
+    "url": "assets/models/industrial-sofa-small.glb",
+    "bytes": 1281624
+  },
+  {
+    "url": "assets/models/industrial-sofa.glb",
+    "bytes": 1441904
+  },
+  {
+    "url": "assets/models/industrial-stool.glb",
+    "bytes": 237668
+  },
+  {
+    "url": "assets/models/industrial-towel-ladder.glb",
+    "bytes": 406620
+  },
+  {
+    "url": "assets/models/industrial-tub-filler.glb",
+    "bytes": 98992
+  },
+  {
+    "url": "assets/models/industrial-wall-lamp.glb",
+    "bytes": 244652
+  },
+  {
+    "url": "assets/models/industrial-washstand-double.glb",
+    "bytes": 100472
+  },
+  {
+    "url": "assets/models/industrial-washstand-small.glb",
+    "bytes": 100024
+  },
+  {
+    "url": "assets/models/industrial-washstand.glb",
+    "bytes": 100284
+  },
+  {
     "url": "assets/models/island.glb",
     "bytes": 116420
   },
@@ -1133,6 +1401,18 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 174244
   },
   {
+    "url": "assets/tiles/cement-atlas.webp",
+    "bytes": 1101524
+  },
+  {
+    "url": "assets/tiles/cement-face1-original.webp",
+    "bytes": 102620
+  },
+  {
+    "url": "assets/tiles/cement-thumb.webp",
+    "bytes": 2828
+  },
+  {
     "url": "assets/tiles/nero-oro-atlas.webp",
     "bytes": 248374
   },
@@ -1205,4 +1485,4 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 2772
   }
 ];
-export const ASSET_BYTES = 62427251;
+export const ASSET_BYTES = 81266139;

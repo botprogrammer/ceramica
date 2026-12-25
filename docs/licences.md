@@ -63,6 +63,28 @@ Each was checked against its source's own licence file (the Khronos `LICENSE.md`
 | Paper and stoneware glaze textures | On the Japandi pieces | Made for Ceramica (`scripts/own-models/textures.py`, drawn from numbers) | Ours | Yes |
 | Dark Luxury models: two curved sofas, armchair, two beds, bench, bedside table, wardrobe, tables, sideboard, bar cabinet, lamps, chandelier, walnut walls, drapes, door, plant pot, painting; kitchen counters, tall units, island, stool, hood, shelves, glasses and plates; bath tub and tap, vanities, basin, lit mirror, shower glass, soap tray; walnut and velvet textures. Cushions, bedding and drapes are cloth simulations | Dark Luxury rooms | Made for Ceramica (`scripts/own-models/dark_luxury.py`) | Ours | Yes |
 | Coastal models: two linen sofas, rattan armchair and dining chair, two woven lamps, table lamp, coffee, dining and side table, sideboard, niche shelves, ceiling beams, plant pot, books, bowl, framed picture, beds, bench, bedside tables, wardrobes, doors, kitchen cabinets, island, bar stool, hob, hood, taps, washstands, basins, bath, toilet, shower, mirrors, wall lamp, towels and the small things on the counters; cushions, covers and throws are cloth simulations | Coastal rooms | Made for Ceramica (`scripts/own-models/coastal*.py`, `cloth.py`) | Ours | Yes |
+| Steel Frame Shelves 03 (Poly Haven) | Steel shelf, Industrial | Ulan Cabanilla | CC0 1.0 | Yes |
+| Metal Stool 02 (Poly Haven) | Stool, Industrial | Ulan Cabanilla | CC0 1.0 | Yes |
+| Hanging Industrial Lamp (Poly Haven) | Hanging lamp, Industrial | Kuutti Siitonen | CC0 1.0 | Yes |
+| Potted Plant 01 (Poly Haven) | Plant on the chest, Industrial | Rico Cilliers | CC0 1.0 | Yes |
+| Potted Plant 04 (Poly Haven) | Aloe, Industrial | James Ray Cock | CC0 1.0 | Yes |
+| Pachira Aquatica 01 (Poly Haven) | Money tree, Industrial | Rob Tuytel and Rico Cilliers | CC0 1.0 | Yes |
+| Metal Jug (Poly Haven) | Milk can, Industrial | Anzor Lezhava | CC0 1.0 | Yes |
+| Wooden Bowl 01 (Poly Haven) | Wooden bowl, Industrial | Oliver Harries | CC0 1.0 | Yes |
+| Wooden Crate 01 (Poly Haven) | Wooden chest, Industrial | James Ray Cock | CC0 1.0 | Yes |
+| Vintage Video Camera (Poly Haven) | Old film camera, Industrial | James Ray Cock and Jenelle van Heerden | CC0 1.0 | Yes |
+| Industrial Pipe Lamp (Poly Haven) | Bedside lamp, Industrial | Mateusz Sadek | CC0 1.0 | Yes |
+| Industrial Wall Lamp (Poly Haven) | Bathroom lamp, Industrial | Kuutti Siitonen | CC0 1.0 | Yes |
+| Metal Stool 03 (Poly Haven) | Bar stool, Industrial | Flo Tasser | CC0 1.0 | Yes |
+| Concrete 012 (ambientCG) | Sample tile (four faces cut from one scan) | Lennart Demes | CC0 1.0 | Yes |
+| Concrete 006 (ambientCG) | Concrete walls and ceiling (Industrial) | Lennart Demes | CC0 1.0 | Yes |
+| Bricks 094 (ambientCG) | Brick wall (Industrial) | Lennart Demes | CC0 1.0 | Yes |
+| Leather 028 (ambientCG) | Leather sofas, chair and bed (Industrial) | Lennart Demes | CC0 1.0 | Yes |
+| Leather 033 A (ambientCG) | Leather sofas, chair and bed (Industrial) | Lennart Demes | CC0 1.0 | Yes |
+| Industrial living-room models of our own: two leather sofas, sling chair, coffee table, floor lamp, radiators, pipes, ducts, joists, column, books, framed print, plant pot; cushions and throw are cloth simulations | Industrial | Made for Ceramica (`scripts/own-models/industrial.py`, `industrial_textures.py`) | Ours | Yes |
+| Industrial bedroom models of our own: two beds, bedside table, clothes rail, lockers, sliding door, pipes and joists; leather pads, pillows, duvet and throw are cloth simulations | Industrial | Made for Ceramica (`scripts/own-models/industrial_bedroom.py`) | Ours | Yes |
+| Industrial kitchen models of our own: steel benches, sink, tap, range, fridge, hood, shelf, pans, work table; brushed-steel texture | Industrial | Made for Ceramica (`scripts/own-models/industrial_kitchen.py`) | Ours | Yes |
+| Industrial bathroom models of our own: washstands, basin, taps, shower, screen, bath, bath filler, towel warmer | Industrial | Made for Ceramica (`scripts/own-models/industrial_bathroom.py`) | Ours | Yes |
 | Teak and oak grain, cane weave, wool, linen and towel pile textures | On our own models | Made for Ceramica (`scripts/own-models/textures.py`, drawn from numbers) | Ours | Yes |
 
 Our own models are written as Python scripts and built with Blender's Python package, `bpy`. Blender is GPL, but what you make with it is yours, and no part of Blender ships with the app. They are generic designs: no brand, logo or copied product.

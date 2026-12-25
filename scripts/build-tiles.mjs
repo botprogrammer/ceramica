@@ -96,6 +96,17 @@ const jobs = {
     await swatches('oak', faces[0], 256, 1536);
     await pack(faces, 10, w, h).webp({ quality: 84, effort: 6 }).toFile(path.join(OUT, 'oak-atlas.webp'));
   },
+
+  // "Loft Cement": the four quarters of one concrete scan (ambientCG Concrete012), each a
+  // 1200 x 1200 mm tile at 0.94 mm per pixel. The scan is a brown church wall; the tile is
+  // our own design made from it: lighter and greyer, its clouds and pores untouched.
+  async 'cement'() {
+    const side = 1280;
+    const scan = await sharp(path.join(SRC, 'Concrete012_4K-JPG_Color.jpg')).modulate({ saturation: 0.62 }).linear(1.31, 0).png().toBuffer();
+    const faces = await Promise.all([[0, 0], [1, 0], [0, 1], [1, 1]].map(([x, y]) => sharp(scan).extract({ left: x * 2048, top: y * 2048, width: 2048, height: 2048 }).resize(side, side).png().toBuffer()));
+    await swatches('cement', faces[0], 512, 512);
+    await pack(faces, 2, side, side).webp({ quality: 66, effort: 6 }).toFile(path.join(OUT, 'cement-atlas.webp'));
+  },
 };
 
 const only = process.argv[2];

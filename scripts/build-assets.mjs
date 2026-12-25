@@ -23,9 +23,9 @@ const SRC = path.resolve('assets-src');
 const OUT = path.resolve('public/assets');
 fs.mkdirSync(path.join(OUT, 'models'), { recursive: true });
 
-const only = process.argv.slice(2);
-
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
+
+const only = process.argv.slice(2);
 
 /* ------------------------------------------------------------ window view */
 if (!only.length) await sharp(path.join(SRC, 'hdri/ninomaru_teien_tonemapped.jpg'))
@@ -106,6 +106,19 @@ const MODELS = [
   { id: 'japandi-plant', src: 'polyhaven/potted_plant_01', tex: 1024, simplify: 0.12, error: 0.006 },
   { id: 'japandi-basket', src: 'polyhaven/wicker_basket_02', tex: 512, simplify: 0.4 },
   { id: 'japandi-vase', src: 'polyhaven/ceramic_vase_04', tex: 512, simplify: 0.5 },
+  // Design 5, Industrial
+  { id: 'industrial-shelf', src: 'polyhaven/steel_frame_shelves_03', tex: 1024 },
+  { id: 'industrial-stool', src: 'polyhaven/metal_stool_02', tex: 512 },
+  { id: 'industrial-pendant', src: 'polyhaven/hanging_industrial_lamp', tex: 512, simplify: 0.7 },
+  { id: 'industrial-ivy', src: 'polyhaven/potted_plant_01', tex: 512, simplify: 0.2, error: 0.01 },
+  { id: 'industrial-aloe', src: 'polyhaven/potted_plant_04', tex: 512 },
+  { id: 'industrial-milk-can', src: 'polyhaven/metal_jug', tex: 512 },
+  { id: 'industrial-bowl', src: 'polyhaven/wooden_bowl_01', tex: 512, simplify: 0.5 },
+  { id: 'industrial-chest', src: 'polyhaven/wooden_crate_01', tex: 512 },
+  { id: 'industrial-camera', src: 'polyhaven/vintage_video_camera', tex: 512, simplify: 0.5 },
+  { id: 'industrial-pipe-lamp', src: 'polyhaven/industrial_pipe_lamp', tex: 512 },
+  { id: 'industrial-wall-lamp', src: 'polyhaven/industrial_wall_lamp', tex: 512 },
+  { id: 'industrial-bar-stool', src: 'polyhaven/metal_stool_03', tex: 512 },
 ];
 
 function srcFile(rel) {

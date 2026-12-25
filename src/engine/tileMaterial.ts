@@ -99,6 +99,7 @@ export type TileUniforms = {
   uOrigin: { value: THREE.Vector2 };
   uOffset: { value: number };
   uGrout: { value: number };
+  uEvenJoints: { value: number };
   uGroutColor: { value: THREE.Color };
   // The finish (FinishLook), gliding from one to the next
   uRough: { value: number };
@@ -138,6 +139,7 @@ export function layTile(u: TileUniforms, tile: Tile, grid: TileGrid, grout: Grou
   u.uOrigin.value.set(grid.originX, grid.originZ);
   u.uOffset.value = grid.offset;
   u.uGrout.value = grid.grout;
+  u.uEvenJoints.value = tile.evenJoints ? 1 : 0;
   u.uGroutColor.value.set(grout.color);
 }
 
@@ -173,6 +175,7 @@ export function newTileUniforms(): TileUniforms {
     uOrigin: { value: new THREE.Vector2() },
     uOffset: { value: 0 },
     uGrout: { value: 0 },
+    uEvenJoints: { value: 0 },
     uGroutColor: { value: new THREE.Color() },
     uRough: { value: 1 },
     uStone: { value: 0 },
@@ -255,7 +258,7 @@ export function tileMaterial(uniforms: TileUniforms, mirror: MirrorKind) {
   const material = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 1, metalness: 0, ior: 1.6, specularIntensity: 1 });
   material.name = 'tile';
   material.userData.tile = { uniforms, mirror } satisfies TileInScene;
-  material.customProgramCacheKey = () => `tile-v7-${mirror}`;
+  material.customProgramCacheKey = () => `tile-v8-${mirror}`;
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
 
@@ -295,6 +298,7 @@ export function tileMaterial(uniforms: TileUniforms, mirror: MirrorKind) {
         uniform vec2 uOrigin;
         uniform float uOffset;
         uniform float uGrout;
+        uniform float uEvenJoints;
         uniform vec3 uGroutColor;
         uniform float uRough;
         uniform float uStone;
@@ -369,13 +373,21 @@ export function tileMaterial(uniforms: TileUniforms, mirror: MirrorKind) {
         float edge = min(e2.x, e2.y);
         float aa = max(fwidth(edge), 1e-5);
         tGrout = 1.0 - smoothstep(uGrout * 0.5 - aa, uGrout * 0.5 + aa, edge);
+        vec2 bevelSeen = vec2(1.0);
+        if (uEvenJoints > 0.0) {
+          // How much of this pixel the joints cover, each way. (fwidth above jumps where two tiles meet.)
+          vec2 wide = max(vec2(length(vec2(px.x, py.x)), length(vec2(px.y, py.y))), 1e-5) * 1.3;
+          vec2 part = clamp((min(e2 + wide * 0.5, uGrout * 0.5) - max(e2 - wide * 0.5, -uGrout * 0.5)) / wide, 0.0, 1.0);
+          tGrout = 1.0 - (1.0 - part.x) * (1.0 - part.y);
+          bevelSeen = 1.0 - smoothstep(0.0008, 0.0025, wide); // the bevels at both sides of a joint cancel out in one pixel
+        }
 
         // Rectified edge micro-bevel (about 1 mm) and slight lippage between tiles.
         vec2 toEdge = vec2(local.x < uTile.x * 0.5 ? -1.0 : 1.0, local.y < uTile.y * 0.5 ? -1.0 : 1.0);
         float bx = 1.0 - smoothstep(uGrout * 0.5, uGrout * 0.5 + 0.0012, e2.x);
         float bz = 1.0 - smoothstep(uGrout * 0.5, uGrout * 0.5 + 0.0012, e2.y);
         vec2 lip = (vec2(hash12(cell + 5.1), hash12(cell + 9.3)) - 0.5) * 0.0016;
-        tSlope = vec2(bx * toEdge.x, bz * toEdge.y) * 0.35 + lip;
+        tSlope = vec2(bx * toEdge.x, bz * toEdge.y) * bevelSeen * 0.35 + lip;
 
         // Small tiles far away: once a tile is only a few pixels wide its joints would break
         // into flickering dots, so they blend into their average over the whole tile.

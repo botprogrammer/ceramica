@@ -71,6 +71,20 @@ export const tiles: Tile[] = [
     thumbUrl: 'assets/tiles/terrazzo-thumb.webp',
     note: 'sample tile',
   },
+  {
+    id: 'loft-cement',
+    name: 'Loft Cement',
+    sizesMm: [[1200, 1200]],
+    groutMm: 2,
+    evenJoints: true,
+    grout: 'cement-grey',
+    finishes: ['matt'],
+    // The four quarters of one scan, so the clouds and pores don't repeat.
+    atlas: { url: 'assets/tiles/cement-atlas.webp', faces: 4, cols: 2, rows: 2 },
+    swatchUrl: 'assets/tiles/cement-face1-original.webp',
+    thumbUrl: 'assets/tiles/cement-thumb.webp',
+    note: 'sample tile',
+  },
 ];
 
 export function findTile(id: string): Tile {

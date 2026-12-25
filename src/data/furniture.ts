@@ -4,6 +4,7 @@
 import { japandiModels } from './furniture-japandi';
 import { darkLuxuryModels } from './furniture-dark-luxury';
 import { coastalModels } from './furniture-coastal';
+import { industrialModels } from './furniture-industrial';
 import type { MaterialChange, Model } from './types';
 
 const GREEN = '#1d4535';
@@ -130,6 +131,9 @@ export const models: Model[] = [
 
   // Design 4, Coastal
   ...coastalModels,
+
+  // Design 5, Industrial
+  ...industrialModels,
 ];
 
 export function findModel(id: string): Model {

@@ -10,6 +10,7 @@ import { bedroomGrand } from './bedroom-grand';
 import { bedroomSpacious } from './bedroom-spacious';
 import { coastalRooms } from './coastal';
 import { darkLuxuryRooms } from './dark-luxury';
+import { industrialRooms } from './industrial';
 import { japandiRooms } from './japandi';
 import { kitchenCosy } from './kitchen-cosy';
 import { kitchenGrand } from './kitchen-grand';
@@ -49,7 +50,7 @@ export const rooms: Room[] = [
 ];
 
 /** The rooms of the other designs. */
-export const otherDesigns: Room[] = [...japandiRooms, ...darkLuxuryRooms, ...coastalRooms];
+export const otherDesigns: Room[] = [...japandiRooms, ...darkLuxuryRooms, ...coastalRooms, ...industrialRooms];
 const allRooms = [...rooms, ...otherDesigns];
 
 /** The room that opens first. */

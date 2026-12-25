@@ -129,7 +129,7 @@ export function Scene({ room, floor, wall, facing, time, assets, quality, pixelR
       <CameraRig key={room.id} room={room} footprints={layout.footprints} steer={steer} marks={marks} />
       <Gestures room={room} solids={layout.solids} steer={steer} marks={marks} />
       {time === 'day' ? <Lights room={room} light={light} /> : <LampLight room={room} light={light} m={m} models={assets.models} quality={quality} />}
-      <RoomShell room={room} m={m} />
+      <RoomShell room={room} m={m} models={assets.models} />
       <Openings room={room} m={m} />
       {room.panelled && <Panelling room={room} walls={room.panelled} tiled={!!wall} material={m.wall} />}
       <Furniture room={room} models={assets.models} ready={ready} onLayout={onLayout} onBuild={build} />

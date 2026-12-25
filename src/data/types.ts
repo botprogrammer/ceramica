@@ -74,6 +74,8 @@ export type Tile = {
   /** Can the visitor also type a size of their own? Only for their own photo. */
   anySize?: boolean;
   groutMm: number;
+  /** Draws thin joints as even lines, however far away. Without it a dark, thin joint can break into dots. */
+  evenJoints?: boolean;
   /** The grout colour it opens with. */
   grout: GroutId;
   /** The finishes this design is made in. The first one is how it opens. */
@@ -154,6 +156,13 @@ export type Opening = {
   transom?: number; // height of a horizontal bar, if any
   panes: number; // vertical divisions
   curtains: boolean;
+  /** A black steel window of many small panes: thin bars instead of a wood frame. (Leave out `transom`.) */
+  steel?: {
+    /** Panes one above the other. */
+    rows: number;
+    /** A part that opens, in panes counted from the bottom left: it gets a thicker frame and a handle. */
+    vent?: { col: number; row: number; cols: number; rows: number };
+  };
 };
 
 /** A hollow built into a wall, for a design with thick plaster walls. Measured along the wall as for openings. */
@@ -197,6 +206,13 @@ export type TiledWall = {
   from?: number;
   to?: number;
 };
+
+/**
+ * A picture wrapped over a wall or the ceiling at true scale, such as concrete or brick, instead of
+ * plain paint. It is a material of a model that the room's furniture lists, so it is downloaded,
+ * counted and freed with the room's models.
+ */
+export type Skin = { model: string; material: string; /** How many metres one repeat of the picture covers. */ size: number };
 
 /** The look of a room. Each design has its own layout, furniture, lamps and walls. */
 export type Design = 'warm-modern' | 'japandi' | 'dark-luxury' | 'coastal' | 'industrial';
@@ -269,6 +285,8 @@ export type Room = {
    * The curtain rod runs `rod` metres past the opening at both ends.
    */
   slimWindows?: { frame: number; rod: number };
+  /** What covers the painted walls and ceiling; what is left out stays plain paint. */
+  skins?: Partial<Record<Wall | 'ceiling', Skin>>;
   /** A window in the ceiling, for rooms with little wall to spare: its middle and its size. */
   skylight?: { x: number; z: number; width: number; depth: number };
   mirrors: RoundMirror[];

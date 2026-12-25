@@ -8,7 +8,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { dedup, prune, quantize, simplify, textureCompress, weld } from '@gltf-transform/functions';
+import { dedup, prune, quantize, simplify, simplifyPrimitive, textureCompress, weld } from '@gltf-transform/functions';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import { writeManifest } from './manifest.mjs';
 
@@ -35,6 +35,24 @@ const PICTURES = {
   'japandi-ladder': 384, 'japandi-towels': 256, 'japandi-soap': 256, 'japandi-shower-shelf': 256, 'japandi-window-screen': 512, 'japandi-bench': 512,
 };
 
+Object.assign(SIMPLIFY, {
+  'industrial-sofa': 0.32, 'industrial-sofa-small': 0.32, 'industrial-sling-chair': 0.5, 'industrial-big-plant': 0.7,
+  'industrial-bed-queen': 0.4, 'industrial-bed-king': 0.4, 'industrial-clothes-rail': 0.6, 'industrial-towel-ladder': 0.6,
+});
+// Walls and leather are seen from close by, so theirs are larger.
+Object.assign(PICTURES, { 'industrial-shell': 2048, 'industrial-sofa': 1024, 'industrial-sofa-small': 1024, 'industrial-art': 1024, 'industrial-bed-queen': 1024, 'industrial-bed-king': 1024 });
+
+// Its throw lies close over a steel bar: thinned as much as the rest, the bar would cut through it.
+const CAREFUL = { 'industrial-sofa': 'graphite_wool', 'industrial-sofa-small': 'graphite_wool' };
+
+/** Thins a model, but one of its materials (and what is made of it) only a little. */
+const simplifyBut = (material, ratio) => (doc) => {
+  for (const mesh of doc.getRoot().listMeshes()) for (const prim of mesh.listPrimitives()) {
+    const careful = prim.getMaterial()?.getName() === material;
+    simplifyPrimitive(prim, { simplifier: MeshoptSimplifier, ratio: careful ? 0.6 : ratio, error: careful ? 0.0005 : 0.002 });
+  }
+};
+
 const only = process.argv.slice(2);
 for (const file of fs.readdirSync(SRC).filter((f) => f.endsWith('.glb')).sort()) {
   const id = file.slice(0, -4);
@@ -45,7 +63,7 @@ for (const file of fs.readdirSync(SRC).filter((f) => f.endsWith('.glb')).sort())
     dedup(),
     prune(),
     weld(),
-    ...(SIMPLIFY[id] ? [simplify({ simplifier: MeshoptSimplifier, ratio: SIMPLIFY[id], error: 0.002 })] : []),
+    ...(CAREFUL[id] ? [simplifyBut(CAREFUL[id], SIMPLIFY[id]), prune()] : SIMPLIFY[id] ? [simplify({ simplifier: MeshoptSimplifier, ratio: SIMPLIFY[id], error: 0.002 })] : []),
     textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [PICTURES[id] ?? 768, PICTURES[id] ?? 768], quality: 80 }),
     quantize({ quantizePosition: 14, quantizeNormal: 10, quantizeTexcoord: 14 }),
   );

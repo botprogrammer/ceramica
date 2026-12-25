@@ -16,6 +16,10 @@ const polyhaven = [
   'potted_plant_02', 'brass_vase_02', 'ceramic_vase_03', 'side_table_01',
   // Design 2, Japandi
   'potted_plant_01', 'wicker_basket_02', 'ceramic_vase_04',
+  // Design 5, Industrial (pachira_aquatica_01 goes into our own pot: scripts/own-models/industrial.py)
+  'steel_frame_shelves_03', 'metal_stool_02', 'hanging_industrial_lamp',
+  'potted_plant_01', 'potted_plant_04', 'metal_jug', 'wooden_bowl_01', 'wooden_crate_01',
+  'vintage_video_camera', 'pachira_aquatica_01', 'industrial_pipe_lamp', 'industrial_wall_lamp', 'metal_stool_03',
 ];
 
 async function get(url, file) {
@@ -46,7 +50,9 @@ for (const id of polyhaven) {
 // Sample tiles: ambientCG scans (CC0). A zip holds every map of one material.
 // The oak scan shows 3.2 m of floor, so it needs 8K for the same sharpness.
 const acg = path.join(OUT, 'ambientcg');
-for (const [id, size] of [['Marble019', '4K'], ['Travertine014', '4K'], ['Wood083B', '8K']]) {
+for (const [id, size] of [['Marble019', '4K'], ['Travertine014', '4K'], ['Wood083B', '8K'],
+  // The last four are for our own Industrial models: walls and leather (scripts/own-models/industrial_textures.py).
+  ['Concrete012', '4K'], ['Concrete006', '2K'], ['Bricks094', '2K'], ['Leather028', '2K'], ['Leather033A', '2K']]) {
   if (fs.existsSync(path.join(acg, `${id}_${size}-JPG_Color.jpg`))) continue;
   const zip = path.join(acg, `${id}_${size}-JPG.zip`);
   await get(`https://ambientcg.com/get?file=${id}_${size}-JPG.zip`, zip);
