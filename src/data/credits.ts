@@ -44,12 +44,22 @@ export const credits: Credit[] = [
   { what: 'Wine Bottles 01', usedAs: 'Wine in the bar cabinet (Dark Luxury)', author: 'Rico Cilliers, Jurita Burger, Poly Haven', licence: 'CC0 1.0', source: PH + 'wine_bottles_01', changes: WEBP },
   { what: 'Pachira Aquatica 01', usedAs: 'Tree in a pot (Dark Luxury)', author: 'Rob Tuytel, Rico Cilliers, Poly Haven', licence: 'CC0 1.0', source: PH + 'pachira_aquatica_01', changes: 'One plant of the set, in a pot of our own. ' + WEBP },
   { what: 'Chess Set', usedAs: 'Chess set (Dark Luxury)', author: 'Riley Queen, Poly Haven', licence: 'CC0 1.0', source: PH + 'chess_set', changes: 'Shown smaller. ' + WEBP },
+  // Design 4, Coastal
+  { what: 'Ceramic Vase 04', usedAs: 'White jug (Coastal)', author: 'James Ray Cock, Poly Haven', licence: 'CC0 1.0', source: PH + 'ceramic_vase_04', changes: WEBP },
+  { what: 'Ceramic Vase 01', usedAs: 'White carafe (Coastal)', author: 'James Ray Cock, Poly Haven', licence: 'CC0 1.0', source: PH + 'ceramic_vase_01', changes: 'Sometimes shown smaller. ' + WEBP },
+  { what: 'Antique Ceramic Vase 01', usedAs: 'Blue and white vase (Coastal)', author: 'James Ray Cock, Poly Haven', licence: 'CC0 1.0', source: PH + 'antique_ceramic_vase_01', changes: WEBP },
+  { what: 'Wicker Basket 02', usedAs: 'Basket in the niche (Coastal)', author: 'Kuutti Siitonen, Poly Haven', licence: 'CC0 1.0', source: PH + 'wicker_basket_02', changes: WEBP },
+  { what: 'Potted Plant 01', usedAs: 'Plant in a clay pot (Coastal)', author: 'Rico Cilliers, Poly Haven', licence: 'CC0 1.0', source: PH + 'potted_plant_01', changes: WEBP },
+  { what: 'Potted Plant 04', usedAs: 'Small plant (Coastal)', author: 'James Ray Cock, Poly Haven', licence: 'CC0 1.0', source: PH + 'potted_plant_04', changes: WEBP },
+  { what: 'Pachira Aquatica 01', usedAs: 'Large plant (Coastal)', author: 'Rob Tuytel, Rico Cilliers, Poly Haven', licence: 'CC0 1.0', source: PH + 'pachira_aquatica_01', changes: 'One of its four plants kept, and put in a pot of our own. ' + WEBP },
+  { what: 'Thompsons Beach Overlook HDRI', usedAs: 'The sea outside the windows (Coastal)', author: 'Dario Barresi, Poly Haven', licence: 'CC0 1.0', source: PH + 'thompsons_beach_overlook', changes: 'Tonemapped image cropped to the band round the horizon and resized to 4096 px; the quarter with open sea is repeated all the way round.' },
+  { what: 'Terrazzo 013', usedAs: 'Sample tile (four faces made from one scan)', author: 'Lennart Demes, ambientCG', licence: 'CC0 1.0', source: 'https://ambientcg.com/view?id=Terrazzo013', changes: 'Four 600 × 600 mm faces made from one scan, its dark chips lightened and the whole a little darker, converted to WebP.' },
   { what: 'Ninomaru Teien HDRI', usedAs: 'Garden outside the window and its light', author: 'Greg Zaal, Poly Haven', licence: 'CC0 1.0', source: PH + 'ninomaru_teien', changes: 'HDR halved to 512 × 256 for light; tonemapped image resized to 2048 px for the view.' },
 ];
 
 /** What we made ourselves, in `scripts/own-models`: no licence to follow, listed so that nothing on screen goes unexplained. */
 export const ours =
-  'The oak sofas, beds, wardrobe, bedside tables, table and hanging lamps, bench and stools, the bathroom and kitchen fittings (cabinets, island, basins, bath, taps, toilet, shower, mirror, wall lamp, hob, hood, ovens, shelves, towels, door and the small things on the counters), the teak, oak, cane, linen, wool and towel textures on them, and the artwork in the picture frame were made for Ceramica. So was everything in the Dark Luxury rooms that is not listed here by name: the velvet seats and beds, tables, cabinets, lamps, walnut walls, drapes and painting, the kitchen and bathroom fittings, and the walnut and velvet on them.';
+  'The oak sofas, beds, wardrobes, bedside tables, table and hanging lamps, bench and stools, the bathroom and kitchen fittings (cabinets, islands, basins, baths, taps, toilet, shower, mirrors, wall lamps, hobs, hoods, ovens, shelves, towels, doors and the small things on the counters), the teak, oak, walnut, cane, linen, wool, velvet, leather, paper, glaze and towel textures on them, and the artwork in the picture frames were made for Ceramica. So was everything in the Japandi, Dark Luxury, Coastal and Industrial rooms that is not listed here by name: the paper screens, slat walls and paper lamps; the velvet seats, walnut walls, drapes and gold lamps; the linen sofas, rattan chairs, woven lamps and beams; and the leather sofas, steel furniture, pipes, radiators and lamps.';
 
 /** Code and fonts shipped in the app. Full licence texts: licences/third-party.txt in the build. */
 export const software: { name: string; licence: string; url: string }[] = [

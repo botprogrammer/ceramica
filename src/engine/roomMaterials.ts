@@ -3,11 +3,12 @@
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import type { Room } from '../data/types';
+import { plasterRelief } from './plaster';
 
 export type RoomMaterials = ReturnType<typeof createRoomMaterials>;
 
 /** A wall finished by hand: soft clouds and long trowel strokes, a few percent lighter or darker, true to scale on every wall. */
-function cloudy(m: THREE.MeshStandardMaterial) {
+function byTrowel(m: THREE.MeshStandardMaterial) {
   m.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vCloudy;')
@@ -32,10 +33,13 @@ function cloudy(m: THREE.MeshStandardMaterial) {
   return m;
 }
 
-function createRoomMaterials(c: Room['colors'], byHand: boolean) {
-  const wall = new THREE.MeshStandardMaterial({ name: 'wall', color: c.wall, roughness: 0.93, metalness: 0 });
+function createRoomMaterials(c: Room['colors'], cloudy: boolean, plaster: boolean) {
+  const wall = new THREE.MeshStandardMaterial({
+    name: 'wall', color: c.wall, roughness: 0.93, metalness: 0,
+    ...(plaster && { normalMap: plasterRelief(), normalScale: new THREE.Vector2(0.2, 0.2) }),
+  });
   return {
-    wall: byHand ? cloudy(wall) : wall,
+    wall: cloudy ? byTrowel(wall) : wall,
     ceiling: new THREE.MeshStandardMaterial({ name: 'ceiling', color: c.ceiling, roughness: 0.95 }),
     wood: new THREE.MeshStandardMaterial({ name: 'wood', color: c.wood, roughness: 0.5 }),
     brass: new THREE.MeshStandardMaterial({ name: 'brass', color: c.brass, roughness: 0.28, metalness: 1 }),
@@ -51,7 +55,11 @@ function createRoomMaterials(c: Room['colors'], byHand: boolean) {
 }
 
 export function useRoomMaterials(room: Room): RoomMaterials {
-  const m = useMemo(() => createRoomMaterials(room.colors, room.cloudy ?? false), [room.colors, room.cloudy]);
-  useEffect(() => () => Object.values(m).forEach((x) => x.dispose()), [m]);
+  const cloudy = !!room.cloudy, plaster = !!room.plaster;
+  const m = useMemo(() => createRoomMaterials(room.colors, cloudy, plaster), [room.colors, cloudy, plaster]);
+  useEffect(() => () => {
+    m.wall.normalMap?.dispose();
+    Object.values(m).forEach((x) => x.dispose());
+  }, [m]);
   return m;
 }

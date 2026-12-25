@@ -8,6 +8,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { findModel } from '../data/furniture';
 import type { Placement, Room } from '../data/types';
 import type { Footprint } from '../controls/collision';
 import type { Solid } from '../controls/pick';
@@ -119,11 +120,12 @@ export function Furniture({ room, models, ready, onLayout, onBuild }: Props) {
   }, -3); // before anything is drawn
 
   useEffect(() => {
-    const solids = items.map(({ p, object }) => solidOf(p, object));
+    const pieces = items.filter(({ p }) => !findModel(p.model).scenery); // not the view outside
+    const solids = pieces.map(({ p, object }) => solidOf(p, object));
     onLayout({
-      footprints: solids.filter((_, i) => items[i].p.at[1] < ON_FLOOR && !items[i].p.on).map((s) => s.foot),
+      footprints: solids.filter((_, i) => pieces[i].p.at[1] < ON_FLOOR && !pieces[i].p.on).map((s) => s.foot),
       solids,
-      boxes: items.map(({ object }) => new THREE.Box3().setFromObject(object)),
+      boxes: pieces.map(({ object }) => new THREE.Box3().setFromObject(object)),
     });
   }, [items, onLayout]);
 

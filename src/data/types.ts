@@ -119,6 +119,8 @@ export type Model = {
   changes?: MaterialChange[];
   /** It is a lamp, lit in the evening. */
   lamp?: Lamp;
+  /** It is the view outside the windows: nobody bumps into it, taps it or stands behind it. */
+  scenery?: boolean;
 };
 
 export type Lamp = {
@@ -152,6 +154,18 @@ export type Opening = {
   transom?: number; // height of a horizontal bar, if any
   panes: number; // vertical divisions
   curtains: boolean;
+};
+
+/** A hollow built into a wall, for a design with thick plaster walls. Measured along the wall as for openings. */
+export type Niche = {
+  wall: Wall;
+  center: number;
+  width: number;
+  sill: number; // height of its bottom (0 = it starts at the floor)
+  head: number; // height of its highest point
+  depth: number; // less than the wall's thickness
+  /** A round top, half a circle as wide as the niche. */
+  arch: boolean;
 };
 
 export type Placement = {
@@ -241,6 +255,13 @@ export type Room = {
   mouldings: boolean | 'skirting';
   /** Walls finished by hand: faintly cloudy instead of evenly painted. */
   cloudy?: boolean;
+  /**
+   * Walls of thick plaster: every edge and corner is rounded by `round` metres, and the
+   * surface is a little uneven. Missing = flat walls with sharp edges.
+   */
+  plaster?: { round: number };
+  /** Hollows in the walls. Only in a room with `plaster`. */
+  niches?: Niche[];
   /** The painted walls that slim mouldings divide into panels. (A wall that wears tiles loses them.) */
   panelled?: Wall[];
   /**

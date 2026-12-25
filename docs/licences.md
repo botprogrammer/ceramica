@@ -44,6 +44,15 @@ Each was checked against its source's own licence file (the Khronos `LICENSE.md`
 | Pachira Aquatica 01 (Poly Haven) | Tree in a pot (Dark Luxury) | Rob Tuytel, Rico Cilliers | CC0 1.0 | Yes |
 | Chess Set (Poly Haven) | Chess set (Dark Luxury) | Riley Queen | CC0 1.0 | Yes |
 | Ninomaru Teien HDRI (Poly Haven) | Garden view and its light | Greg Zaal | CC0 1.0 | Yes |
+| Ceramic Vase 04 (Poly Haven) | Coastal: white jug | James Ray Cock | CC0 1.0 | Yes |
+| Ceramic Vase 01 (Poly Haven) | Coastal: white carafe | James Ray Cock | CC0 1.0 | Yes |
+| Antique Ceramic Vase 01 (Poly Haven) | Coastal: blue and white vase | James Ray Cock | CC0 1.0 | Yes |
+| Wicker Basket 02 (Poly Haven) | Coastal: basket | Kuutti Siitonen | CC0 1.0 | Yes |
+| Potted Plant 01 (Poly Haven) | Coastal: plant in a clay pot | Rico Cilliers | CC0 1.0 | Yes |
+| Potted Plant 04 (Poly Haven) | Coastal: small plant | James Ray Cock | CC0 1.0 | Yes |
+| Pachira Aquatica 01 (Poly Haven) | Coastal: large plant | Rob Tuytel, Rico Cilliers | CC0 1.0 | Yes |
+| Thompsons Beach Overlook HDRI (Poly Haven) | Coastal: the sea outside the windows | Dario Barresi | CC0 1.0 | Yes |
+| Terrazzo 013 (ambientCG) | Sample tile, 600 × 600 mm | Lennart Demes | CC0 1.0 | Yes |
 | Artwork in the picture frame | Art | Made for Ceramica | Ours | Yes |
 | 6 bedroom models: two beds, bedside table, table lamp, wardrobe, bench; the bed linen is a cloth simulation | Bedroom | Made for Ceramica (`scripts/own-models/bedroom.py`, `cloth.py`) | Ours | Yes |
 | 20 bathroom models: toilet, three vanities, bath, bath tap, teak stool, basin, basin tap, mirror frame, wall lamp, shower, shower glass, shower shelf, drain, towel rail, folded towels, soap set, teak door, bath mat | Bathroom (soap set and door also in other rooms) | Made for Ceramica (`scripts/own-models/bathroom.py`) | Ours | Yes |
@@ -53,6 +62,7 @@ Each was checked against its source's own licence file (the Khronos `LICENSE.md`
 | 36 more Japandi pieces: two beds, bedside table, small lantern, wardrobe, bench, low stool, three kitchen runs, oven and tall units, hob, hood, two islands, bar stool, bowls, boards, utensils, three washstands, basin, mirror frame, wall lamp, two baths, duckboard, towel ladder, towels, soap, shower shelf, door, window screen; and nine more slat walls and a longer screen rail | Japandi bedrooms, kitchens and bathrooms | Made for Ceramica (`scripts/own-models/japandi_rooms.py`, `japandi_pieces.py`) | Ours | Yes |
 | Paper and stoneware glaze textures | On the Japandi pieces | Made for Ceramica (`scripts/own-models/textures.py`, drawn from numbers) | Ours | Yes |
 | Dark Luxury models: two curved sofas, armchair, two beds, bench, bedside table, wardrobe, tables, sideboard, bar cabinet, lamps, chandelier, walnut walls, drapes, door, plant pot, painting; kitchen counters, tall units, island, stool, hood, shelves, glasses and plates; bath tub and tap, vanities, basin, lit mirror, shower glass, soap tray; walnut and velvet textures. Cushions, bedding and drapes are cloth simulations | Dark Luxury rooms | Made for Ceramica (`scripts/own-models/dark_luxury.py`) | Ours | Yes |
+| Coastal models: two linen sofas, rattan armchair and dining chair, two woven lamps, table lamp, coffee, dining and side table, sideboard, niche shelves, ceiling beams, plant pot, books, bowl, framed picture, beds, bench, bedside tables, wardrobes, doors, kitchen cabinets, island, bar stool, hob, hood, taps, washstands, basins, bath, toilet, shower, mirrors, wall lamp, towels and the small things on the counters; cushions, covers and throws are cloth simulations | Coastal rooms | Made for Ceramica (`scripts/own-models/coastal*.py`, `cloth.py`) | Ours | Yes |
 | Teak and oak grain, cane weave, wool, linen and towel pile textures | On our own models | Made for Ceramica (`scripts/own-models/textures.py`, drawn from numbers) | Ours | Yes |
 
 Our own models are written as Python scripts and built with Blender's Python package, `bpy`. Blender is GPL, but what you make with it is yours, and no part of Blender ships with the app. They are generic designs: no brand, logo or copied product.
