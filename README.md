@@ -2,7 +2,7 @@
 
 A 3D tile visualiser. Walk through a furnished room in the browser and see a real tile on the floor in true colour, with real light and reflections. It runs on phones, tablets and laptops, and needs no app or account.
 
-The product plan is in [PRD.md](PRD.md). Why things are built the way they are is in [docs/decisions.md](docs/decisions.md). Every asset and its licence is in [docs/licences.md](docs/licences.md).
+The product plan is in [PRD.md](PRD.md); how the visualiser itself should work is in [docs/PRD-visualiser.md](docs/PRD-visualiser.md). Why things are built the way they are is in [docs/decisions.md](docs/decisions.md). Every asset and its licence is in [docs/licences.md](docs/licences.md).
 
 ## Run it on your computer
 

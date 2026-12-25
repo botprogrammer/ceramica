@@ -1,7 +1,7 @@
 # Ceramica: rules for working on this project
 
 Ceramica is a 3D tile visualiser that will launch as a real product. Build everything to that standard.
-The product plan is [PRD.md](PRD.md); important choices and their reasons are in [docs/decisions.md](docs/decisions.md).
+The plan we follow is [PRD.md](PRD.md) (a copy of the [live PRD](https://claude.ai/artifact/8nVnw7Zh4AoDZ244bXrKQX); change both together). The first PRD, [docs/PRD-visualiser.md](docs/PRD-visualiser.md), counts only for how the visualiser works. Important choices and their reasons are in [docs/decisions.md](docs/decisions.md).
 
 ## The look comes first
 - The approved look (light, soft shadows, real reflections, detailed furniture) must not get worse. Compare screenshots before and after every visual change (`npm run shots -- <name>`).
@@ -24,7 +24,7 @@ The product plan is [PRD.md](PRD.md); important choices and their reasons are in
   - `src/ui`: React interface.
 - Strict TypeScript. No `any`. Use a narrow `as` cast only with a comment that says why.
 - Tile maths, collision and other rules are pure functions with unit tests next to them (`*.test.ts`).
-- Free GPU memory for anything a room or tile creates when it goes away. Loaded models are shared for the whole visit.
+- Free GPU memory for anything a room or tile creates when it goes away. That includes models: only the room on screen stays in graphics memory, and the models it doesn't share with the next room are freed when the visitor changes room, size or design.
 - Every error a visitor can hit ends in a friendly message (`src/ui/Problem.tsx`), never a blank page.
 - Uploaded photos stay on the device: never send them anywhere.
 - Keep keyboard access, clear labels, and respect "reduce motion".

@@ -2,6 +2,12 @@
 
 The details behind each short report to the owner, newest part first.
 
+## Part 8: five designs, Japandi first (branch `part-8-japandi`, being built)
+
+- **The plan changed** to the Ceramica Workspaces PRD. It is now `PRD.md`; the first PRD moved to `docs/PRD-visualiser.md`.
+- **Order agreed with the owner on 25 Dec 2026:** the Japandi sofa (stop, show a picture), the Japandi living room in three sizes with an oak plank tile and the design picker (stop), then the loader and freeing old rooms' models, then the other rooms.
+- **CLAUDE.md** now says that models are freed with their room. The code does not do that yet: it comes with the loader.
+
 ## Part 6B: four rooms in three sizes (branch `part-6b`, built and approved 25 Dec 2026)
 
 The owner approved the night's work (wall tiles, bathroom, kitchen, evening light), which was merged into `main` first. He then asked for a room list (bedroom, living room, kitchen, bathroom) with three sizes of each beside it: 12 views.
@@ -262,7 +268,7 @@ On a machine without a graphics card, three browsers at a time, with longer time
 - Screenshots in `shots/p4b1/`, drawn in high mode: every finish, normal and looking down (`-close`), on phone, tablet and laptop. `sidelight-*` show Carving, Matt and Textured in low light from the windows; `*-closeup` are the same pictures enlarged.
 
 ## Later: moving furniture (postponed, 24 Dec 2026)
-The owner postponed it, so it is out of the app completely: no selecting, dragging, turning or reset, and no buttons or outline for them. Furniture stands where each room's data puts it. It is listed under "Later" in `PRD.md`; the last version with it is commit `db39d4f`.
+The owner postponed it, so it is out of the app completely: no selecting, dragging, turning or reset, and no buttons or outline for them. Furniture stands where each room's data puts it. It is listed under "Later" in `docs/PRD-visualiser.md`; the last version with it is commit `db39d4f`.
 
 ## Part 4A: walking (branch `part-4a`)
 
