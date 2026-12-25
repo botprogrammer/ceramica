@@ -22,3 +22,24 @@ Warm Modern doesn't use them. Its Spacious living room was compared before and a
 ## For the merge
 - `src/data/assetManifest.ts` is generated. After merging, run `node -e "import('./scripts/manifest.mjs').then((m) => m.writeManifest())"` instead of solving conflicts in it.
 - `engine/daylight.ts` took over the numbers that stood in `BounceLight.tsx` (bounce 0.45, garden 14).
+
+## State
+**Living room in three sizes: built, waiting for the owner's OK.** Bedroom, kitchen and bathroom: not started.
+
+Downloads: 5.4 MB (Cosy), 5.6 MB (Spacious), 7.3 MB (Grand), everything counted. Pictures in `shots/p8-dark/`, taken with the app's own engine in high mode on software graphics.
+
+### Checked
+- Type check, lint and 283 unit tests (these rooms go through the same room tests).
+- All three rooms open wide and upright without errors, and both views start more than 2 m from any furniture.
+- Looked at by day (all sizes), in the evening (all sizes), with Statuario on floor and wall, and with Travertine.
+
+### Not checked
+- Frame rate: there is no graphics card here. Grand has nine lamps of its own on top of its nine ceiling lights in the evening, so check that one first.
+- The browser tests, and the colour check (Compare colour) in these rooms.
+
+### Weak points
+- The gold in Nero Oro is a recolour of a real scan, not a scan of gold veins.
+- By day the joints look light where the window shines on them.
+- Sunlight hardly shows on the black floor. It does on lighter tiles.
+- On an upright phone the first view shows only the end of the sofa.
+- In Grand, the walls beside the glass are quite dark by day.
