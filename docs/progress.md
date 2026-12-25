@@ -2,9 +2,9 @@
 
 The details behind each short report to the owner, newest part first.
 
-## Part 4C: evening light (branch `part-4c`, built overnight 25 Dec 2026, waiting for the owner's OK)
+## Part 4C: evening light (branch `part-4c`, built overnight and approved 25 Dec 2026)
 
-Built in the same night after the kitchen, because it is the next step in the plan and there was time. `part-4c` holds everything built that night: wall tiles, bathroom, kitchen and evening light. Not merged into `main`.
+Built in the same night after the kitchen, because it is the next step in the plan and there was time. `part-4c` holds everything built that night: wall tiles, bathroom, kitchen and evening light.
 
 ### What works
 - **The moon button**, top right, dims the view, turns the lamps on and shows the room again. The sun button brings daylight back, exactly as it was. Evening stays on in every room.
@@ -40,9 +40,9 @@ Screenshots in `shots/p4c/`, drawn in high mode, on phone, tablet and laptop: th
 
 The preview link holds this build.
 
-## Part 6: kitchen (branch `part-6`, built overnight 25 Dec 2026, waiting for the owner's OK)
+## Part 6: kitchen (branch `part-6`, built overnight and approved 25 Dec 2026)
 
-Built in a chat session, not in Claude Code, while the owner slept; he waived the stops for his OK for the night. Not merged into `main`. `part-6` holds wall tiles, bathroom and kitchen.
+Built in a chat session, not in Claude Code, while the owner slept; he waived the stops for his OK for the night. `part-6` holds wall tiles, bathroom and kitchen.
 
 ### What works
 - **The room:** 4.0 × 3.8 m, 2.7 m high. An L of deep green cabinets with a cream counter, a white sink under the window, a hob with a black and brass chimney hood, open teak shelves, teak tall units with the oven, garden doors and a teak door.
@@ -64,7 +64,7 @@ Built in a chat session, not in Claude Code, while the owner slept; he waived th
 - 197 unit tests, type check and lint pass. All 40 browser tests that ran on phone passed, and so did the 26 laptop tests that finished before the run was moved to the evening build.
 - The complete run is under Part 4C, whose branch holds this part too.
 
-## Part 5: bathroom (branch `part-5`, built overnight 25 Dec 2026, waiting for the owner's OK)
+## Part 5: bathroom (branch `part-5`, built overnight and approved 25 Dec 2026)
 
 ### What works
 - **The room:** 3.2 × 3.6 m, 2.7 m high, tiled on the floor and on all four walls up to the ceiling. Joints are level all round and the cut row is under the ceiling. It opens with Statuario satin on the floor and glossy on the walls.
@@ -79,9 +79,9 @@ Built in a chat session, not in Claude Code, while the owner slept; he waived th
 - Shiny walls mirror the room as seen from its middle, so the toilet and vanity are slightly out of place in them.
 - The own models are clean and simple. Close up they lack the small wear and detail of the scanned furniture.
 
-## Part 4B-3: tiles on the wall (branch `part-4b`, built overnight 25 Dec 2026, waiting for the owner's OK)
+## Part 4B-3: tiles on the wall (branch `part-4b`, built overnight and approved 25 Dec 2026)
 
-Built in a chat session, not in Claude Code, while the owner slept; he waived the stop for his OK on the plan. Not merged into `main`.
+Built in a chat session, not in Claude Code, while the owner slept; he waived the stop for his OK on the plan.
 
 ### What works
 - **Floor / Wall switch** above the tile card. Each has its own tile, finish, size, pattern and grout, and keeps them when you change rooms. The wall starts as paint, and Paint is the first picture on the wall's card.

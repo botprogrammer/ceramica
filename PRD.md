@@ -16,10 +16,10 @@ Dec 24, 2026 · @Pranav
 | 4A | Walking around by tapping the floor | Built, walking works on phone and laptop. Full test run needed before merge |
 | 4B-1 | Satin, carving and textured finishes | Done. Full test run needed before merge |
 | 4B-2 | Size, pattern, grout and tile photo upload | Done. Full laptop check needed before merge |
-| 4B-3 | Wall tiles | Built, waiting for the owner's OK and the laptop check |
-| 5 | Bathroom | Built, waiting for the owner's OK and the laptop check |
-| 6 | Kitchen | Built, waiting for the owner's OK and the laptop check |
-| 4C | Evening light | Built, waiting for the owner's OK and the laptop check |
+| 4B-3 | Wall tiles | Done, approved 25 Dec 2026. Laptop check (`npm run check`) still to run |
+| 5 | Bathroom | Done, approved 25 Dec 2026. Laptop check (`npm run check`) still to run |
+| 6 | Kitchen | Done, approved 25 Dec 2026. Laptop check (`npm run check`) still to run |
+| 4C | Evening light | Done, approved 25 Dec 2026. Laptop check (`npm run check`) still to run |
 | 7 | Tile count, WhatsApp enquiry, saved picture and share link | Next. The real catalogue waits for the factory’s files |
 
 Moving furniture is postponed. Automatic GitHub checks and public hosting wait until closer to launch.
