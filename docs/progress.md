@@ -2,6 +2,48 @@
 
 The details behind each short report to the owner, newest part first.
 
+## Part 6B: four rooms in three sizes (branch `part-6b`, built and approved 25 Dec 2026)
+
+The owner approved the night's work (wall tiles, bathroom, kitchen, evening light), which was merged into `main` first. He then asked for a room list (bedroom, living room, kitchen, bathroom) with three sizes of each beside it: 12 views.
+
+### What works
+- **The bedroom is new,** in three sizes: 3.6 × 4.2, 4.8 × 4.6 and 6.6 × 5.6 m. A bed with a green velvet headboard and simulated linen, bedside tables with cane drawers, ceramic lamps, a teak and cane wardrobe, a bench, curtains.
+- **Cosy and Grand kitchens:** one row of cabinets in 2.9 × 3 m, and a 5.6 × 5 m kitchen with an island, three stools and two hanging lamps.
+- **Cosy and Grand bathrooms:** a shower and a small vanity in 2.2 × 2.7 m, and 4.8 × 4.4 m with a free-standing bath under the window and two basins.
+- **The room switch:** from 1200 px wide, four tabs with icons, and the sizes beside them. Narrower than that, a menu. On an upright phone it sits at the bottom, under the thumb.
+- **Choosing another room keeps the size,** and each kind of room keeps its own tiles. Evening stays on.
+- **Tiles go on** the wall behind the bed, the wall above the counter and all walls of the bathrooms.
+- The five rooms that existed keep their layout and models. Their addresses changed: `?room=living-spacious`, `?room=bathroom-spacious` and so on.
+- **Downloads:** the first room is unchanged at 10.7 MB. The others take 5.5 to 12.1 MB opened on their own, 19.3 MB for all twelve.
+
+### Fixed on the way
+- The room switch ran 6 px off both sides of a 360 px wide phone, and touched "Credits" on the smallest sideways phone and on laptops between 1100 and 1200 px. The layout test found the first and the last; it now measures nine screen sizes.
+- The menu's own button was nearly invisible while its menu was open.
+- The phone's first view of the Grand bathroom missed the bath. It now faces it.
+- In the Grand kitchen, and in the Grand bedroom on a phone, the visitor started within 30 cm of the sideboard behind them. The kitchen's sideboard moved 35 cm along the wall, and the bedroom's phone view starts 15 cm further forward.
+
+### Weak points
+- The front corner of the king-size duvet is slightly ragged from close by.
+- The wardrobes are behind the visitor in the opening views. You see them when you turn round.
+- The same picture hangs in several rooms, and the same plant stands in most of them.
+- Tablets have no room for the word "preview" beside the room's size, so it is left out there.
+- Green cabinets and headboards get dark in the evening, as before.
+- Left out: a floor lamp for the living room. The owner said the rooms are fine for now.
+
+### Checks (software graphics)
+**This part was not fully tested.** The owner stopped the slow browser tests, which take over an hour without a graphics card, and will run the full set on his laptop (`npm run check`).
+- **Type check, lint and 250 unit tests** pass.
+- **Phone** (390 × 844, density 1): 55 passed, 1 failed. The failure is "every finish looks different", which has failed at density 1 before because Carving differs too little from Matt. It was not run again at density 2, where it passed in the last part.
+- **Tablet** (820 × 1180): 33 passed, none failed, 2 not run (turning the view to the wall, and the switch never covering the rooms). A first run broke off when its test server stopped; those tests were run again.
+- **Laptop** (1440 × 900): only the first 15 passed (names, keyboard, bathroom, controls, engine, evening, one kitchen test). The rest were not run.
+- **Opening views:** all twelve rooms start clear of walls and furniture, after the two fixes above. These two fixes came after the phone, tablet and laptop runs.
+- **White marble reads neutral** in all twelve rooms on a phone, from #95918b in the shade (Grand living room) to #f3f3f3 (Cosy kitchen).
+- **Not run at all:** the graphics memory tests with the new rooms, and the pixel comparison of the five older rooms with the last build. Their data and models did not change, apart from their ids.
+
+**Not checked:** the frame rate, any real phone or tablet, Safari, and `npm run check` on the owner's laptop. The Grand rooms have the most lamps, so evening there is the first thing to try on a real phone.
+
+Screenshots in `shots/p6b/`: all twelve rooms on a phone by day, and three in the evening. The preview link holds this build.
+
 ## Part 4C: evening light (branch `part-4c`, built overnight and approved 25 Dec 2026)
 
 Built in the same night after the kitchen, because it is the next step in the plan and there was time. `part-4c` holds everything built that night: wall tiles, bathroom, kitchen and evening light.

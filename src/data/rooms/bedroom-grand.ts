@@ -62,6 +62,6 @@ export const bedroomGrand: Room = {
   camera: {
     eye: [2.15, 1.55, 1.95],
     lookAt: [-1.05, 0.5, -2.0],
-    portrait: { eye: [2.1, 1.55, 2.1], lookAt: [-0.35, 0.35, -2.2] },
+    portrait: { eye: [2.1, 1.55, 1.95], lookAt: [-0.35, 0.35, -2.2] },
   },
 };

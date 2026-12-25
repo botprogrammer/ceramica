@@ -168,5 +168,5 @@ The owner asked for four rooms (bedroom, living room, kitchen, bathroom) and thr
 - **On an upright phone the switch sits at the bottom,** under the thumb, and its menu opens upwards. The top already holds the name, the corner buttons and the tile card.
 
 ## Bed linen is simulated, not modelled
-A duvet drawn as a rounded slab looks like a mattress. So the duvet, sheet, throw and pillows are flat cloths that Blender's cloth simulation drops on the bed (`scripts/own-models/cloth.py`); the result is saved as an ordinary model. The app does no simulation. The random seed and the number of steps are fixed, so building it again gives the same bed.
+A duvet drawn as a rounded slab looks like a mattress. So the duvet, sheet, throw and pillows are flat cloths that Blender's cloth simulation drops on the bed (`scripts/own-models/cloth.py`); the result is saved as an ordinary model. The app does no simulation.
 

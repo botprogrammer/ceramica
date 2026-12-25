@@ -20,7 +20,7 @@ Dec 24, 2026 · @Pranav
 | 5 | Bathroom | Done, approved 25 Dec 2026. Laptop check (`npm run check`) still to run |
 | 6 | Kitchen | Done, approved 25 Dec 2026. Laptop check (`npm run check`) still to run |
 | 4C | Evening light | Done, approved 25 Dec 2026. Laptop check (`npm run check`) still to run |
-| 6B | Bedroom, and every room in three sizes (12 views), with a new room switch | Built 25 Dec 2026, waiting for Pranav’s OK. Laptop check still to run |
+| 6B | Bedroom, and every room in three sizes (12 views), with a new room switch | Done, approved 25 Dec 2026. Laptop check (`npm run check`) still to run |
 | 7 | Tile count, WhatsApp enquiry, saved picture and share link | Next. The real catalogue waits for the factory’s files |
 
 Moving furniture is postponed. Automatic GitHub checks and public hosting wait until closer to launch.

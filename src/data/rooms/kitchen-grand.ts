@@ -61,8 +61,8 @@ export const kitchenGrand: Room = {
     { id: 'pendant-1', model: 'pendant', at: [-0.8, 2.95, -0.1] },
     { id: 'pendant-2', model: 'pendant', at: [0.5, 2.95, -0.1] },
     // Behind the visitor
-    { id: 'console', model: 'cabinet', at: [0.9, 0, 2.21], turn: 180 },
-    { id: 'art', model: 'picture-frame', at: [0.9, 1.6, 2.495], turn: 180, scale: 1.25 },
+    { id: 'console', model: 'cabinet', at: [0.55, 0, 2.21], turn: 180 },
+    { id: 'art', model: 'picture-frame', at: [0.55, 1.6, 2.495], turn: 180, scale: 1.25 },
     { id: 'door', model: 'teak-door', at: [-1.5, 0, 2.49], turn: 180 },
   ],
 
@@ -78,6 +78,6 @@ export const kitchenGrand: Room = {
   camera: {
     eye: [2.2, 1.6, 1.75],
     lookAt: [-0.85, 0.78, -1.95],
-    portrait: { eye: [2.05, 1.6, 1.85], lookAt: [-0.62, 0.72, -2.1] },
+    portrait: { eye: [2.08, 1.6, 1.85], lookAt: [-0.62, 0.72, -2.1] },
   },
 };
