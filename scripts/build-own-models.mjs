@@ -18,9 +18,10 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 
 // Soft cloth is modelled finely, then thinned where the eye can't tell.
 const SIMPLIFY = { 'towel-rail': 0.35, 'folded-towels': 0.4, 'bath-mat': 0.25, 'bed-king': 0.45, 'bed-queen': 0.45, 'oak-sofa': 0.25, 'oak-sofa-corner': 0.25,
-  'industrial-sofa': 0.32, 'industrial-sofa-small': 0.32, 'industrial-sling-chair': 0.5, 'industrial-big-plant': 0.7 };
+  'industrial-sofa': 0.32, 'industrial-sofa-small': 0.32, 'industrial-sling-chair': 0.5, 'industrial-big-plant': 0.7,
+  'industrial-bed-queen': 0.4, 'industrial-bed-king': 0.4, 'industrial-clothes-rail': 0.6, 'industrial-towel-ladder': 0.6 };
 // Pictures are at most this wide (768 if not listed): walls and leather are seen from close by.
-const PICTURE = { 'industrial-shell': 2048, 'industrial-sofa': 1024, 'industrial-sofa-small': 1024, 'industrial-art': 1024 };
+const PICTURE = { 'industrial-shell': 2048, 'industrial-sofa': 1024, 'industrial-sofa-small': 1024, 'industrial-art': 1024, 'industrial-bed-queen': 1024, 'industrial-bed-king': 1024 };
 
 // Its throw lies close over a steel bar: thinned as much as the rest, the bar would cut through it.
 const CAREFUL = { 'industrial-sofa': 'graphite_wool', 'industrial-sofa-small': 'graphite_wool' };

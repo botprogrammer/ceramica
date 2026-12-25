@@ -146,7 +146,20 @@ def artwork(w=900, h=1200):
     return (picture(img),)
 
 
+def brushed(size=768):
+    """0.8 m of brushed stainless steel: long fine scratches, a few swirls and dull spots from years of wiping. Its scratches run left to right."""
+    rng = np.random.default_rng(19)
+    s = (size, size)
+    grain = .6 * noise(s, (size // 2, 5), rng) + .4 * noise(s, (size // 3, 11), rng)
+    dull = .6 * noise(s, (4, 5), rng) + .4 * noise(s, (11, 13), rng)
+    v = 178 + 9 * grain + 5 * dull
+    rough = np.clip(.34 + .05 * grain + .06 * dull, .2, .6)
+    orm = Image.fromarray(np.dstack([np.full(s, 255), rough * 255, np.full(s, 255)]).astype(np.uint8))
+    return picture(v[..., None] * np.array([1.0, .992, .975])), from_slopes(np.zeros(s), grain * .05), orm
+
+
 PICTURES = {
+    'brushed': (brushed, ('brushed', 'brushed-n', 'brushed-orm')),
     'artwork': (artwork, ('artwork',)),
     'concrete': (concrete, ('concrete', 'concrete-n')),
     'brick': (brick, ('brick', 'brick-n')),

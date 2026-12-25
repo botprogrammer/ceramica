@@ -7,6 +7,15 @@ import { bathroomSpacious } from './bathroom-spacious';
 import { bedroomCosy } from './bedroom-cosy';
 import { bedroomGrand } from './bedroom-grand';
 import { bedroomSpacious } from './bedroom-spacious';
+import { bathroomCosyIndustrial } from './industrial/bathroom-cosy';
+import { bathroomGrandIndustrial } from './industrial/bathroom-grand';
+import { bathroomSpaciousIndustrial } from './industrial/bathroom-spacious';
+import { bedroomCosyIndustrial } from './industrial/bedroom-cosy';
+import { bedroomGrandIndustrial } from './industrial/bedroom-grand';
+import { bedroomSpaciousIndustrial } from './industrial/bedroom-spacious';
+import { kitchenCosyIndustrial } from './industrial/kitchen-cosy';
+import { kitchenGrandIndustrial } from './industrial/kitchen-grand';
+import { kitchenSpaciousIndustrial } from './industrial/kitchen-spacious';
 import { livingCosyIndustrial } from './industrial/living-cosy';
 import { livingGrandIndustrial } from './industrial/living-grand';
 import { livingSpaciousIndustrial } from './industrial/living-spacious';
@@ -38,7 +47,12 @@ export const rooms: Room[] = [
 ];
 
 /** Design 5, Industrial. Not in the room switch yet: opened from the address, ?room=living-cosy-industrial. */
-export const industrialRooms: Room[] = [livingCosyIndustrial, livingSpaciousIndustrial, livingGrandIndustrial];
+export const industrialRooms: Room[] = [
+  bedroomCosyIndustrial, bedroomSpaciousIndustrial, bedroomGrandIndustrial,
+  livingCosyIndustrial, livingSpaciousIndustrial, livingGrandIndustrial,
+  kitchenCosyIndustrial, kitchenSpaciousIndustrial, kitchenGrandIndustrial,
+  bathroomCosyIndustrial, bathroomSpaciousIndustrial, bathroomGrandIndustrial,
+];
 
 /** The room that opens first. */
 export const defaultRoom = livingSpacious;

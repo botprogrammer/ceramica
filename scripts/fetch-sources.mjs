@@ -15,9 +15,9 @@ const polyhaven = [
   'modern_arm_chair_01', 'mid_century_lounge_chair', 'round_wooden_table_02', 'dining_chair_02',
   'potted_plant_02', 'brass_vase_02', 'ceramic_vase_03', 'side_table_01',
   // Design 5, Industrial (pachira_aquatica_01 goes into our own pot: scripts/own-models/industrial.py)
-  'steel_frame_shelves_03', 'industrial_coffee_table', 'metal_stool_02', 'hanging_industrial_lamp',
+  'steel_frame_shelves_03', 'metal_stool_02', 'hanging_industrial_lamp',
   'potted_plant_01', 'potted_plant_04', 'metal_jug', 'wooden_bowl_01', 'wooden_crate_01',
-  'vintage_video_camera', 'pachira_aquatica_01',
+  'vintage_video_camera', 'pachira_aquatica_01', 'industrial_pipe_lamp', 'industrial_wall_lamp', 'metal_stool_03',
 ];
 
 async function get(url, file) {
