@@ -313,12 +313,6 @@ def hood(k):
             bar(k, (a, y - .021, .12), (b, y + .021, H), 'z', 20 + i + s, .002)
 
 
-def shelf(k):
-    """A long oak shelf, 1200 × 220 × 36 mm, with no brackets to see."""
-    kit(k)
-    bar(k, (-.60, -.220, 0), (.60, 0, .036), 'x', 1, .0025, 2)
-
-
 def island(k, w=1.10, d=.42):
     """An island with a stone top: oak drawers on the cook's side (+y), upright oak slats and room for knees on yours."""
     kit(k)
@@ -569,7 +563,7 @@ MODELS = {
     'japandi-wardrobe': wardrobe, 'japandi-bench': bench, 'japandi-stool-low': stool_low,
     'japandi-run-cosy': run_cosy, 'japandi-run-spacious': run_spacious, 'japandi-run-grand': run_grand,
     'japandi-tall-oven': tall_oven, 'japandi-tall-units': tall_units, 'japandi-tall-units-high': tall_units_high,
-    'japandi-hob': hob, 'japandi-hood': hood, 'japandi-shelf': shelf, 'japandi-island': island, 'japandi-island-small': island_small, 'japandi-stool': stool,
+    'japandi-hob': hob, 'japandi-hood': hood, 'japandi-island': island, 'japandi-island-small': island_small, 'japandi-stool': stool,
     'japandi-bowls': bowls, 'japandi-boards': boards, 'japandi-utensils': utensils,
     'japandi-vanity-small': lambda k: vanity(k, .85), 'japandi-vanity': lambda k: vanity(k, 1.30), 'japandi-vanity-double': lambda k: vanity(k, 2.00),
     'japandi-basin': basin, 'japandi-mirror': mirror, 'japandi-wall-lamp': wall_lamp, 'japandi-tub': tub_spacious, 'japandi-tub-grand': tub_grand,

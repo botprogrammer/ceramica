@@ -28,7 +28,7 @@ const PICTURES = {
   'japandi-slats-32': 1024, 'japandi-slats-36': 1024, 'japandi-track-28': 256, 'japandi-track-37': 256, 'japandi-track-46': 256, 'japandi-ceramics': 384, 'japandi-moon-jar': 384, 'japandi-branch': 256,
   'japandi-tea-set': 384, 'japandi-globe': 384, 'japandi-globes': 384, 'japandi-lantern': 384, 'japandi-cushion': 512, 'japandi-cushion-clay': 512, 'japandi-round-table': 512, 'japandi-screen': 512,
   'japandi-slats-27': 1024, 'japandi-slats-27-wide': 1024, 'japandi-slats-28': 1024, 'japandi-slats-29': 1024, 'japandi-slats-295': 1024, 'japandi-slats-30-far': 1024, 'japandi-slats-33': 1024,
-  'japandi-track-18': 256, 'japandi-nightstand': 512, 'japandi-lantern-small': 256, 'japandi-stool-low': 384, 'japandi-stool': 384, 'japandi-hob': 256, 'japandi-shelf': 384,
+  'japandi-track-18': 256, 'japandi-nightstand': 512, 'japandi-lantern-small': 256, 'japandi-stool-low': 384, 'japandi-stool': 384, 'japandi-hob': 256,
   'japandi-bowls': 256, 'japandi-boards': 384, 'japandi-utensils': 256, 'japandi-basin': 384, 'japandi-mirror': 256, 'japandi-wall-lamp': 256, 'japandi-duckboard': 384,
   'japandi-ladder': 384, 'japandi-towels': 256, 'japandi-soap': 256, 'japandi-shower-shelf': 256, 'japandi-window-screen': 512, 'japandi-bench': 512,
 };

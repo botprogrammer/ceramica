@@ -245,10 +245,6 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 88136
   },
   {
-    "url": "assets/models/japandi-shelf.glb",
-    "bytes": 14360
-  },
-  {
     "url": "assets/models/japandi-shower-shelf.glb",
     "bytes": 59584
   },
@@ -609,4 +605,4 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 2772
   }
 ];
-export const ASSET_BYTES = 28976811;
+export const ASSET_BYTES = 28962451;

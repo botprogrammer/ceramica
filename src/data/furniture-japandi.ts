@@ -68,7 +68,6 @@ export const japandiModels: Model[] = [
   { id: 'japandi-island', file: file('japandi-island'), label: 'Island' },
   { id: 'japandi-island-small', file: file('japandi-island-small'), label: 'Breakfast bar' },
   { id: 'japandi-stool', file: file('japandi-stool'), label: 'Stool' },
-  { id: 'japandi-shelf', file: file('japandi-shelf'), label: 'Shelf' },
   { id: 'japandi-bowls', file: file('japandi-bowls'), label: 'Bowls and plates' },
   { id: 'japandi-boards', file: file('japandi-boards'), label: 'Chopping boards' },
   { id: 'japandi-utensils', file: file('japandi-utensils'), label: 'Spoons' },
