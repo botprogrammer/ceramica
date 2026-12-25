@@ -15,7 +15,7 @@ export const bedroomSpaciousCoastal: Room = {
   openings: [
     { kind: 'door', wall: 'right', center: 0.35, width: 2.6, sill: 0, head: 2.5, panes: 3, curtains: true },
     // Behind the visitor when the room opens: it lights the bed's side of the room.
-    { kind: 'window', wall: 'front', center: 1.3, width: 1.6, sill: 0.9, head: 2.3, panes: 2, curtains: false },
+    { kind: 'window', wall: 'front', center: -1.3, width: 1.6, sill: 0.9, head: 2.3, panes: 2, curtains: false },
   ],
   niches: [{ wall: 'right', center: -1.72, width: 0.7, sill: 0.8, head: 2.05, depth: 0.28, arch: true }],
 

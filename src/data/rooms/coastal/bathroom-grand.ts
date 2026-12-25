@@ -61,7 +61,7 @@ export const bathroomGrandCoastal: Room = {
 
   downlights: [[-1.92, -0.4], [0, -0.4], [1.92, -1.2], [-1.0, 1.2], [1.0, 1.2]],
 
-  light: { sun: .2, sky: .45, bounce: 4, sunColor: '#f6f7ff' },
+  light: { sun: 0.2, sky: 0.45, bounce: 4, sunColor: '#f6f7ff' },
   exposure: 1.1,
   viewTurn: 180, // keeps the low, yellow sun of the light photo off the white walls
   sun: { direction: [0.15, -0.78, 0.55], target: [-0.6, 0, -0.9] },

@@ -47,10 +47,11 @@ export const kitchenCosyCoastal: Room = {
     { id: 'door', model: 'coastal-door', at: [0.2, 0, 1.49], turn: 180 },
   ],
 
-  downlights: [[0, -0.7], [-0.95, 0.6], [0, 0.8]],
+  downlights: [[-0.98, -0.55], [0, -0.6], [-0.98, 0.7], [0, 0.7]], // between the beams
 
-  light: { sun: .2, sky: .42, bounce: 4.2, sunColor: '#f6f7ff' },
-  exposure: 1.25,
+  light: { sun: 0.15, sky: 0.32, bounce: 3.1, sunColor: '#f6f7ff' },
+  exposure: 1.65,
+  lampColor: '#fbf6ee', // less wood and rattan here than elsewhere: a little warmer, or the evening looks cold
   viewTurn: 180, // keeps the low, yellow sun of the light photo off the white walls
   sun: { direction: [0.6, -0.76, 0.12], target: [-0.4, 0, 0.1] },
 

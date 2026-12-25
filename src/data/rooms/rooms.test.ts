@@ -97,6 +97,12 @@ describe('rooms', () => {
         }
       });
 
+      it('has no room door in front of a window', () => {
+        for (const d of room.furniture.filter((f) => f.model === 'coastal-door')) {
+          for (const o of room.openings) if (o.wall === 'front') expect(Math.abs(d.at[0] + o.center)).toBeGreaterThan(o.width / 2 + 0.45); // along the front wall, x runs the other way
+        }
+      });
+
       it('has its niches in plaster walls, clear of windows and of the tiles, and not right through', () => {
         const niches = room.niches ?? [];
         if (niches.length) expect(room.plaster).toBeDefined();

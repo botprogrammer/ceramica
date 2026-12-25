@@ -38,7 +38,7 @@ export const bedroomCosyCoastal: Room = {
 
   downlights: [[-1.35, -1.1], [1.35, -1.1], [-1.35, 1.1], [0.45, 1.1]],
 
-  light: { sun: .2, sky: .42, bounce: 4.2, sunColor: '#f6f7ff' },
+  light: { sun: 0.2, sky: 0.42, bounce: 4.2, sunColor: '#f6f7ff' },
   exposure: 1.2,
   viewTurn: 180, // keeps the low, yellow sun of the light photo off the white walls
   sun: { direction: [-0.12, -0.78, 0.55], target: [-0.6, 0, -1.2] },

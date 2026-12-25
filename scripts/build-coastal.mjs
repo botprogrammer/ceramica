@@ -99,7 +99,16 @@ if (wanted('coastal-sea')) {
   const UP = 48, DOWN = 32, R = 40, EYE = 1.5; // degrees above and below the horizon; metres
   const { width: w, height: h } = await sharp(photo).metadata();
   const top = Math.round((h * (90 - UP)) / 180), rows = Math.round((h * (UP + DOWN)) / 180);
-  const image = await sharp(photo).extract({ left: 0, top, width: w, height: rows }).resize(4096, Math.round((4096 * rows) / w)).webp({ quality: 80, effort: 6 }).toBuffer();
+  // Most of the photo is beach and hill. A quarter turn of it is open water: that part stays where it is, and goes
+  // round four times, every other one mirrored so the edges meet. Every window then looks out on the sea.
+  const W = 4096, H = Math.round((W * rows) / w), quarter = W / 4, start = 2836;
+  const water = await sharp(photo).extract({ left: Math.round((start / W) * w), top, width: w / 4, height: rows }).resize(quarter, H).png().toBuffer();
+  const mirrored = await sharp(water).flop().png().toBuffer();
+  const round = await sharp({ create: { width: W, height: H, channels: 3, background: '#000' } })
+    .composite([0, 1, 2, 3].map((i) => ({ input: i % 2 ? mirrored : water, left: i * quarter, top: 0 }))).png().toBuffer();
+  const [end, begin] = await Promise.all([[0, W - start], [W - start, start]].map(([left, width]) => sharp(round).extract({ left, top: 0, width, height: H }).png().toBuffer()));
+  const image = await sharp({ create: { width: W, height: H, channels: 3, background: '#000' } })
+    .composite([{ input: begin, left: 0, top: 0 }, { input: end, left: start, top: 0 }]).webp({ quality: 82, effort: 6 }).toBuffer();
   const doc = new Document();
   const buffer = doc.createBuffer();
   const across = 72, down = 10;

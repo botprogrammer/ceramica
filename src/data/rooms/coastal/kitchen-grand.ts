@@ -18,7 +18,7 @@ export const kitchenGrandCoastal: Room = {
   openings: [
     { kind: 'door', wall: 'right', center: 0.6, width: 2.9, sill: 0, head: 2.5, panes: 4, curtains: false },
     // Behind the visitor when the room opens: it lights the cabinets.
-    { kind: 'window', wall: 'front', center: 1.2, width: 2.0, sill: 1.0, head: 2.35, panes: 3, curtains: false },
+    { kind: 'window', wall: 'front', center: -1.2, width: 2.0, sill: 1.0, head: 2.35, panes: 3, curtains: false },
   ],
   niches: [{ wall: 'right', center: -1.75, width: 1.0, sill: 0.5, head: 2.25, depth: 0.28, arch: true }],
 

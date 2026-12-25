@@ -59,7 +59,7 @@ export const bedroomGrandCoastal: Room = {
 
   downlights: [[-1.65, -1.6], [0.55, -1.6], [2.75, -1.6], [-1.65, 1.4], [0.55, 1.4], [2.75, 1.4]],
 
-  light: { sun: .2, sky: .4, bounce: 4, sunColor: '#f6f7ff' },
+  light: { sun: 0.2, sky: 0.4, bounce: 4, sunColor: '#f6f7ff' },
   exposure: 1.0,
   viewTurn: 180, // keeps the low, yellow sun of the light photo off the white walls
   sun: { direction: [-0.2, -0.78, 0.55], target: [-0.2, 0, -1.6] },

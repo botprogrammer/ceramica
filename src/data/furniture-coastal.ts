@@ -51,7 +51,7 @@ export const coastalModels: Model[] = [
   model('coastal-run-hob', 'Cabinets'),
   model('coastal-tall-oven', 'Oven'),
   model('coastal-tall-units', 'Oven and fridge'),
-  model('coastal-hood', 'Cooker hood'),
+  model('coastal-hood', 'Cooker hood', { lamp: { at: [0, -0.04, 0.26], color: WARM, power: 0.55 } }),
   model('coastal-hood-high', 'Cooker hood'),
   model('coastal-hob', 'Hob'),
   model('coastal-kitchen-tap', 'Tap'),
