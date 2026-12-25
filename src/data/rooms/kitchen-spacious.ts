@@ -5,15 +5,15 @@
 // cabinets, so there is a lot of tile to see.
 // All its fittings are our own models (scripts/own-models).
 import type { Room } from '../types';
+import { tiledPalette } from './palette';
 
 const COUNTER = 0.9;
 const SHELVES = [1.42, 1.8]; // heights
 
-export const kitchen: Room = {
-  id: 'kitchen',
+export const kitchenSpacious: Room = {
+  id: 'kitchen-spacious',
   place: 'kitchen',
-  name: 'Kitchen',
-  label: 'Kitchen',
+  size: 'spacious',
   width: 4.0,
   depth: 3.8,
   height: 2.7,
@@ -65,14 +65,7 @@ export const kitchen: Room = {
 
   downlights: [[-1.0, -0.8], [0.6, -0.8], [-1.0, 0.8], [0.6, 0.8]],
 
-  colors: {
-    wall: '#ebe0ca', // cream
-    ceiling: '#f0ebe1',
-    wood: '#6e4528', // teak
-    brass: '#c9a35e',
-    trim: '#f7f4ee',
-    sheer: '#f6f1e7',
-  },
+  colors: tiledPalette,
 
   // Through the window: over the sink and the counter, and a patch on the floor in front.
   // (Through the garden doors it would bleach the floor right in front of the visitor.)

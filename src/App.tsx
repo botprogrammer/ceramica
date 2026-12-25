@@ -2,7 +2,7 @@
 // every way that can go wrong with a friendly message.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type * as THREE from 'three';
-import { defaultRoom, findRoom, rooms } from './data/rooms';
+import { defaultRoom, findRoom, placeName } from './data/rooms';
 import { finishes } from './data/finishes';
 import { findGrout, patterns } from './data/tileOptions';
 import { findTile, tiles } from './data/tiles';
@@ -23,8 +23,8 @@ import { Credits } from './ui/Credits';
 import { CUT_NOTE, PhotoEditor } from './ui/PhotoEditor';
 import { Problem, problemFor, type ProblemKind } from './ui/Problem';
 
-/** "a grand living room", "a bathroom" */
-const describe = (room: Room) => (room.place === 'living' ? `a ${room.label.toLowerCase()} living room` : `a ${room.name.toLowerCase()}`);
+/** "a grand living room" */
+const describe = (room: Room) => `a ${room.size} ${placeName(room).toLowerCase()}`;
 
 function hasWebGL2() {
   try {
@@ -34,7 +34,7 @@ function hasWebGL2() {
   }
 }
 
-/** A room can be opened directly with ?room=grand in the address. */
+/** A room can be opened directly with ?room=bedroom-grand in the address. */
 function firstRoom(): Room {
   const id = new URLSearchParams(location.search).get('room');
   return (id && findRoom(id)) || defaultRoom;
@@ -199,12 +199,12 @@ export function App() {
       <div className={`hud${hidden ? ' hud-hidden' : ''}`}>
         <header className="brand">
           <span className="word">Ceramica</span>
-          <span className="sub">{room.name} · preview</span>
+          <span className="sub">{room.width} × {room.depth} m · preview</span>
         </header>
 
         {ready && (
           <>
-            <RoomPicker rooms={rooms} current={wanted.room} onPick={pickRoom} />
+            <RoomPicker current={wanted.room} onPick={pickRoom} />
             <Hint />
             <TileCard
               surface={surface}

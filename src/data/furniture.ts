@@ -1,10 +1,13 @@
 // Every 3D model the app can place, and how it is recoloured to fit the
 // palette: cream, teak, brass and one deep green accent (the sofa).
 // Licences and authors are in credits.ts.
-import type { Model } from './types';
+import type { MaterialChange, Model } from './types';
 
 const GREEN = '#1d4535';
 const BRASS = '#c9a35e';
+
+/** The headboard and its cushion are the sofa's green velvet. */
+const BED: MaterialChange[] = [{ match: 'headboard_fabric', color: GREEN, sheenColor: '#5f8f78', sheenRoughness: 0.45 }];
 
 export const models: Model[] = [
   {
@@ -72,6 +75,11 @@ export const models: Model[] = [
   { id: 'soap-set', file: 'assets/models/soap-set.glb', label: 'Soap' },
   { id: 'teak-door', file: 'assets/models/teak-door.glb', label: 'Door' },
   { id: 'bath-mat', file: 'assets/models/bath-mat.glb', label: 'Bath mat' },
+  { id: 'vanity-small', file: 'assets/models/vanity-small.glb', label: 'Vanity' },
+  { id: 'vanity-double', file: 'assets/models/vanity-double.glb', label: 'Vanity' },
+  { id: 'bathtub', file: 'assets/models/bathtub.glb', label: 'Bath tub' },
+  { id: 'tub-tap', file: 'assets/models/tub-tap.glb', label: 'Bath tap' },
+  { id: 'teak-stool', file: 'assets/models/teak-stool.glb', label: 'Stool' },
 
   // The kitchen: our own models too
   { id: 'run-back', file: 'assets/models/run-back.glb', label: 'Cabinets' },
@@ -87,6 +95,21 @@ export const models: Model[] = [
   { id: 'utensils', file: 'assets/models/utensils.glb', label: 'Spoons' },
   { id: 'fruit-bowl', file: 'assets/models/fruit-bowl.glb', label: 'Fruit' },
   { id: 'kettle', file: 'assets/models/kettle.glb', label: 'Kettle' },
+  { id: 'run-back-cosy', file: 'assets/models/run-back-cosy.glb', label: 'Cabinets' },
+  { id: 'run-back-grand', file: 'assets/models/run-back-grand.glb', label: 'Cabinets' },
+  { id: 'tall-oven', file: 'assets/models/tall-oven.glb', label: 'Oven' },
+  { id: 'tall-units-high', file: 'assets/models/tall-units-high.glb', label: 'Oven and fridge' },
+  { id: 'island', file: 'assets/models/island.glb', label: 'Island' },
+  { id: 'bar-stool', file: 'assets/models/bar-stool.glb', label: 'Stool' },
+  { id: 'pendant', file: 'assets/models/pendant.glb', label: 'Hanging lamp', lamp: { glass: 'opal_glass', glow: 6, at: [0, -1.06, 0], color: '#ffdcae', power: 1.6 } },
+
+  // The bedroom: our own models as well
+  { id: 'bed-queen', file: 'assets/models/bed-queen.glb', label: 'Bed', changes: BED },
+  { id: 'bed-king', file: 'assets/models/bed-king.glb', label: 'Bed', changes: BED },
+  { id: 'nightstand', file: 'assets/models/nightstand.glb', label: 'Bedside table' },
+  { id: 'table-lamp', file: 'assets/models/table-lamp.glb', label: 'Bedside lamp', lamp: { glass: 'lamp_shade', glow: 14, at: [0, 0.36, 0], color: '#ffc98f', power: 1.1 } },
+  { id: 'wardrobe', file: 'assets/models/wardrobe.glb', label: 'Wardrobe' },
+  { id: 'bench', file: 'assets/models/bench.glb', label: 'Bench' },
 ];
 
 export function findModel(id: string): Model {

@@ -3,12 +3,12 @@
 // The living group, a reading corner and the console keep to the walls, so the
 // middle of the floor stays open.
 import type { Room } from '../types';
+import { palette } from './palette';
 
-export const grand: Room = {
-  id: 'grand',
+export const livingGrand: Room = {
+  id: 'living-grand',
   place: 'living',
-  name: 'Living room',
-  label: 'Grand',
+  size: 'grand',
   width: 10,
   depth: 7.5,
   height: 3.6,
@@ -66,14 +66,7 @@ export const grand: Room = {
     [-3.3, 2.2], [0, 2.2], [3.3, 2.2],
   ],
 
-  colors: {
-    wall: '#ebe0ca', // cream
-    ceiling: '#ebe6dc',
-    wood: '#6e4528', // teak
-    brass: '#c9a35e',
-    trim: '#f7f4ee',
-    sheer: '#f6f1e7',
-  },
+  colors: palette,
 
   // The same high sun: long patches of light through the doors and the window.
   sun: { direction: [0.42, -0.8, 0.42], target: [-2.4, 0, -2.2] },

@@ -17,7 +17,7 @@ const OUT = path.resolve('public/assets/models');
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 
 // Soft cloth is modelled finely, then thinned where the eye can't tell.
-const SIMPLIFY = { 'towel-rail': 0.35, 'folded-towels': 0.4, 'bath-mat': 0.25 };
+const SIMPLIFY = { 'towel-rail': 0.35, 'folded-towels': 0.4, 'bath-mat': 0.25, 'bed-king': 0.45, 'bed-queen': 0.45 };
 
 const only = process.argv.slice(2);
 for (const file of fs.readdirSync(SRC).filter((f) => f.endsWith('.glb')).sort()) {
