@@ -55,7 +55,7 @@ export const kitchenCosyDarkLuxury: Room = {
   // From the front right, across the open floor
   camera: {
     eye: [1.1, 1.55, 1.2],
-    lookAt: [-0.42, 0.5, -1.0],
+    lookAt: [-0.42, 0.68, -1.1],
     portrait: { eye: [0.95, 1.5, 1.2], lookAt: [-0.2, 0.6, -1.4] },
   },
 };

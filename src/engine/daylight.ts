@@ -11,12 +11,15 @@ const USUAL: Omit<RoomLight, 'exposure'> = { sun: 1, fill: 0, bounce: 0.45, even
 
 const BLACK = 0.18, WHITE = 0.7; // lightness of tiles that count as black, and as white
 
-/** How light the room's tiles are together (0 = black, 1 = white): the floor, and the walls if they wear any, by their area. */
+/**
+ * How light the room's tiles are together (0 = black, 1 = white): the floor, and the walls if they wear any, by their
+ * area. Never less than the floor alone: it gets the most light, so a white one would burn out between black walls.
+ */
 export function tilesLightness(room: Room, floor: number, wall: number | null): number {
   if (wall === null) return floor;
   const ground = room.width * room.depth;
   const walls = room.tileWalls.flatMap((area) => tiledPieces(room, area)).reduce((sum, p) => sum + (p.a1 - p.a0) * (p.y1 - p.y0), 0);
-  return (floor * ground + wall * walls) / (ground + walls);
+  return Math.max(floor, (floor * ground + wall * walls) / (ground + walls));
 }
 
 /** The light for tiles of this lightness. */

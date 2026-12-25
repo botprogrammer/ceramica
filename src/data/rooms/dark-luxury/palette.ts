@@ -24,4 +24,7 @@ export const daylight: NonNullable<Room['daylight']> = {
 export const sideLight: typeof daylight = { ...daylight, onBlack: { ...daylight.onBlack, bounce: 2.2, fill: 3 } };
 
 /** Kitchens and bathrooms: black tiles on the walls as well, so the lamps get more help in the evening. */
-export const tiledLight: typeof daylight = { ...sideLight, onBlack: { ...sideLight.onBlack, bounce: 1.9, fill: 2, evening: 3, lamps: 1.7 } };
+export const tiledLight: typeof daylight = {
+  onBlack: { ...daylight.onBlack, bounce: 1.9, fill: 2, evening: 3, lamps: 1.7 },
+  onWhite: { ...daylight.onWhite, evening: 1.4, lamps: 1.8 },
+};

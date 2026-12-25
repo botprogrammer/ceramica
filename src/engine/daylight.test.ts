@@ -15,6 +15,7 @@ describe('the light in a room', () => {
     expect(tilesLightness(bath, 0, null)).toBe(0);
     expect(tilesLightness(bath, 0.3, 0.3)).toBeCloseTo(0.3);
     expect(tilesLightness(bath, 0, 1)).toBeGreaterThan(0.6); // small floor, four walls
+    expect(tilesLightness(bath, 0.9, 0)).toBe(0.9); // a white floor between black walls
     expect(tilesLightness(living, 0, 1)).toBeLessThan(0.25); // large floor, one wall with glass in it
   });
 
