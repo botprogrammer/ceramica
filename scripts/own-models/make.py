@@ -17,6 +17,7 @@ import kitchen  # noqa: E402
 import bedroom  # noqa: E402
 import japandi  # noqa: E402
 import japandi_pieces  # noqa: E402
+import japandi_rooms  # noqa: E402
 
 OUT = os.path.abspath(os.path.join(HERE, '..', '..', 'assets-src', 'ceramica'))
 os.makedirs(OUT, exist_ok=True)
@@ -25,7 +26,7 @@ for picture, file in zip((*textures.teak(), textures.terry(), textures.linen(), 
     picture.save(f'{OUT}/{file}.png')
 japandi_pieces.pictures(OUT)
 
-models = {**bathroom.MODELS, **kitchen.MODELS, **bedroom.MODELS, **japandi.MODELS, **japandi_pieces.MODELS}
+models = {**bathroom.MODELS, **kitchen.MODELS, **bedroom.MODELS, **japandi.MODELS, **japandi_pieces.MODELS, **japandi_rooms.MODELS}
 wanted = sys.argv[1:] or list(models)
 for name in wanted:
     start()

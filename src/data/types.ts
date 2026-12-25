@@ -175,7 +175,7 @@ export type Place = 'bedroom' | 'living' | 'kitchen' | 'bathroom';
 export type RoomSize = 'cosy' | 'spacious' | 'grand';
 
 /** A round mirror hanging on a wall. Its brass ring is a model (mirror-frame); this is the glass in it. */
-export type RoundMirror = { wall: Wall; /** Along the wall from its middle, as for openings. */ along: number; /** Height of its middle. */ height: number; radius: number };
+export type RoundMirror = { wall: Wall; /** Along the wall from its middle, as for openings. */ along: number; /** Height of its middle. */ height: number; radius: number; /** How far the wall's cladding stands out, if it hangs on some. */ out?: number };
 
 /** A wall, or the part of it, that gets tiles. Without the other numbers it is the whole wall. */
 export type TiledWall = {

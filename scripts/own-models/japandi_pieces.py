@@ -96,7 +96,7 @@ def slats(width, height):
     return make
 
 
-def slats_far(width, height):
+def slats_far(width, height, count=SLATS):
     """The same slat wall as a picture on a thin panel, for a wall that is seen from across a large room (see textures.slat_wall)."""
     def make(k):
         more(k)
@@ -106,7 +106,7 @@ def slats_far(width, height):
         uv = ob.data.uv_layers.new(name='UVMap')
         for l in ob.data.loops:
             c = ob.data.vertices[l.vertex_index].co
-            uv.data[l.index].uv = (c.x / width + .5, c.z / 1.2)
+            uv.data[l.index].uv = ((c.x / width + .5) * count / SLATS, c.z / 1.2)
     return make
 
 
@@ -402,6 +402,8 @@ def branch(k):
 
 MODELS = {
     'japandi-screen': screen, 'japandi-track-28': track(2.76), 'japandi-track-37': track(3.68), 'japandi-track-46': track(4.60),
+    'japandi-track-18': track(1.84), 'japandi-slats-26': slats(1.35, 2.6), 'japandi-slats-27': slats_far(.60, 2.7, 8), 'japandi-slats-28': slats_far(1.40, 2.8), 'japandi-slats-29': slats_far(1.20, 2.9),
+    'japandi-slats-27-wide': slats_far(.95, 2.7, 12), 'japandi-slats-295': slats_far(1.40, 2.95), 'japandi-slats-30-far': slats_far(1.20, 3.0), 'japandi-slats-33': slats_far(1.40, 3.3),
     'japandi-slats-30': slats(1.20, 3.0), 'japandi-slats-32': slats_far(1.20, 3.2), 'japandi-slats-36': slats_far(1.25, 3.6),
     'japandi-globe': lamp_globe, 'japandi-globes': lamp_cluster, 'japandi-lantern': lamp_floor,
     'japandi-tea-table': tea_table, 'japandi-round-table': round_table, 'japandi-cabinet': cabinet,
