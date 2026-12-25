@@ -5,7 +5,7 @@ import { checkOpenings, wallFrame } from '../../engine/walls';
 import { findModel } from '../furniture';
 import { findTile } from '../tiles';
 import type { Room, Vec3 } from '../types';
-import { defaultRoom, findRoom, placeName, places, roomOf, rooms, sizes } from './index';
+import { defaultRoom, findRoom, industrialRooms, placeName, places, roomOf, rooms, sizes } from './index';
 
 const inside = (room: Room, [x, , z]: Vec3, margin = 0) =>
   Math.abs(x) <= room.width / 2 - margin && Math.abs(z) <= room.depth / 2 - margin;
@@ -34,8 +34,22 @@ describe('rooms', () => {
     expect(sizes.map((s) => roomOf('living', s.id)).map((r) => [r.width, r.depth])).toEqual([[5.4, 4.8], [7.5, 6], [10, 7.5]]);
   });
 
-  for (const room of rooms) {
+  it('Industrial: known by its address, and as large as the Warm Modern room of the same kind', () => {
+    for (const room of industrialRooms) {
+      expect(room.design).toBe('industrial');
+      expect(room.id).toBe(`${room.place}-${room.size}-industrial`);
+      expect(findRoom(room.id)).toBe(room);
+      const same = roomOf(room.place, room.size);
+      expect([room.width, room.depth, room.height]).toEqual([same.width, same.depth, same.height]);
+    }
+  });
+
+  for (const room of [...rooms, ...industrialRooms]) {
     describe(room.id, () => {
+      it('takes its wall pictures from models that come with its furniture', () => {
+        for (const skin of Object.values(room.skins ?? {})) expect(room.furniture.map((p) => p.model)).toContain(skin.model);
+      });
+
       it('has openings that fit their walls', () => {
         expect(checkOpenings(room)).toEqual([]);
       });

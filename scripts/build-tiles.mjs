@@ -26,8 +26,8 @@ function pack(faces, cols, w, h) {
 }
 
 /** One face, untouched, for the colour check, and tiny, for the button that picks the tile. */
-async function swatches(id, face) {
-  await sharp(face).resize(512, 1024).webp({ quality: 92 }).toFile(path.join(OUT, `${id}-face1-original.webp`));
+async function swatches(id, face, w = 512, h = 1024) {
+  await sharp(face).resize(w, h).webp({ quality: 92 }).toFile(path.join(OUT, `${id}-face1-original.webp`));
   await sharp(face).rotate(90).resize(192, 96).webp({ quality: 82 }).toFile(path.join(OUT, `${id}-thumb.webp`));
 }
 
@@ -70,6 +70,17 @@ const jobs = {
     // The scan is of a polished slab (roughness about 0.3), but a textured tile is rough
     // all over. So its pattern is kept and lifted to about 0.75; half size is plenty for it.
     await (await grey('Roughness')).resize(FACE_W, FACE_H / 2).linear(0.9, 120).webp({ quality: 70, effort: 6 }).toFile(path.join(OUT, 'travertine-roughness.webp'));
+  },
+
+  // "Loft Cement": the four quarters of one concrete scan (ambientCG Concrete012), each a
+  // 1200 x 1200 mm tile at 0.94 mm per pixel. The scan is a brown church wall; the tile is
+  // our own design made from it: lighter and greyer, its clouds and pores untouched.
+  async 'cement'() {
+    const side = 1280;
+    const scan = await sharp(path.join(SRC, 'Concrete012_4K-JPG_Color.jpg')).modulate({ saturation: 0.62 }).linear(1.31, 0).png().toBuffer();
+    const faces = await Promise.all([[0, 0], [1, 0], [0, 1], [1, 1]].map(([x, y]) => sharp(scan).extract({ left: x * 2048, top: y * 2048, width: 2048, height: 2048 }).resize(side, side).png().toBuffer()));
+    await swatches('cement', faces[0], 512, 512);
+    await pack(faces, 2, side, side).webp({ quality: 66, effort: 6 }).toFile(path.join(OUT, 'cement-atlas.webp'));
   },
 };
 

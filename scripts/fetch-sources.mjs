@@ -14,6 +14,10 @@ const polyhaven = [
   // Part 3: the bigger rooms
   'modern_arm_chair_01', 'mid_century_lounge_chair', 'round_wooden_table_02', 'dining_chair_02',
   'potted_plant_02', 'brass_vase_02', 'ceramic_vase_03', 'side_table_01',
+  // Design 5, Industrial (pachira_aquatica_01 goes into our own pot: scripts/own-models/industrial.py)
+  'steel_frame_shelves_03', 'industrial_coffee_table', 'metal_stool_02', 'hanging_industrial_lamp',
+  'potted_plant_01', 'potted_plant_04', 'metal_jug', 'wooden_bowl_01', 'wooden_crate_01',
+  'vintage_video_camera', 'pachira_aquatica_01',
 ];
 
 async function get(url, file) {
@@ -43,10 +47,11 @@ for (const id of polyhaven) {
 
 // Sample tiles: ambientCG scans (CC0), 4K. A zip holds every map of one material.
 const acg = path.join(OUT, 'ambientcg');
-for (const id of ['Marble019', 'Travertine014']) {
-  if (fs.existsSync(path.join(acg, `${id}_4K-JPG_Color.jpg`))) continue;
-  const zip = path.join(acg, `${id}_4K-JPG.zip`);
-  await get(`https://ambientcg.com/get?file=${id}_4K-JPG.zip`, zip);
+// The last four are for our own Industrial models: walls and leather (scripts/own-models/industrial_textures.py).
+for (const scan of ['Marble019_4K', 'Travertine014_4K', 'Concrete012_4K', 'Concrete006_2K', 'Bricks094_2K', 'Leather028_2K', 'Leather033A_2K']) {
+  if (fs.existsSync(path.join(acg, `${scan}-JPG_Color.jpg`))) continue;
+  const zip = path.join(acg, `${scan}-JPG.zip`);
+  await get(`https://ambientcg.com/get?file=${scan}-JPG.zip`, zip);
   // Windows' own tar.exe (bsdtar) reads zip files; GNU tar (e.g. Git Bash) does not.
   if (process.platform === 'win32') execFileSync('C:\\Windows\\System32\\tar.exe', ['-xf', zip, '-C', acg]);
   else execFileSync('unzip', ['-o', '-q', zip, '-d', acg]);

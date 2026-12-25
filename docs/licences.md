@@ -38,6 +38,23 @@ Each was checked against its source's own licence file (the Khronos `LICENSE.md`
 | 20 bathroom models: toilet, three vanities, bath, bath tap, teak stool, basin, basin tap, mirror frame, wall lamp, shower, shower glass, shower shelf, drain, towel rail, folded towels, soap set, teak door, bath mat | Bathroom (soap set and door also in other rooms) | Made for Ceramica (`scripts/own-models/bathroom.py`) | Ours | Yes |
 | 20 kitchen models: four runs of cabinets, two sets of tall units, oven tower, island, bar stool, pendant lamp, tap, hob, hood, shelf, tall units, spice jars, crockery, chopping boards, utensils, fruit bowl, kettle | Kitchen | Made for Ceramica (`scripts/own-models/kitchen.py`) | Ours | Yes |
 | 2 Japandi sofas: a corner sofa and one for two; the cushions and the throw are cloth simulations | Japandi living room | Made for Ceramica (`scripts/own-models/japandi.py`, `cloth.py`) | Ours | Yes |
+| Steel Frame Shelves 03 (Poly Haven) | Steel shelf, Industrial | Ulan Cabanilla | CC0 1.0 | Yes |
+| Industrial Coffee Table (Poly Haven) | Side table, Industrial | Ulan Cabanilla | CC0 1.0 | Yes |
+| Metal Stool 02 (Poly Haven) | Stool, Industrial | Ulan Cabanilla | CC0 1.0 | Yes |
+| Hanging Industrial Lamp (Poly Haven) | Hanging lamp, Industrial | Kuutti Siitonen | CC0 1.0 | Yes |
+| Potted Plant 01 (Poly Haven) | Plant on the chest, Industrial | Rico Cilliers | CC0 1.0 | Yes |
+| Potted Plant 04 (Poly Haven) | Aloe, Industrial | James Ray Cock | CC0 1.0 | Yes |
+| Pachira Aquatica 01 (Poly Haven) | Money tree, Industrial | Rob Tuytel and Rico Cilliers | CC0 1.0 | Yes |
+| Metal Jug (Poly Haven) | Milk can, Industrial | Anzor Lezhava | CC0 1.0 | Yes |
+| Wooden Bowl 01 (Poly Haven) | Wooden bowl, Industrial | Oliver Harries | CC0 1.0 | Yes |
+| Wooden Crate 01 (Poly Haven) | Wooden chest, Industrial | James Ray Cock | CC0 1.0 | Yes |
+| Vintage Video Camera (Poly Haven) | Old film camera, Industrial | James Ray Cock and Jenelle van Heerden | CC0 1.0 | Yes |
+| Concrete 012 (ambientCG) | Sample tile (four faces cut from one scan) | Lennart Demes | CC0 1.0 | Yes |
+| Concrete 006 (ambientCG) | Concrete walls and ceiling (Industrial) | Lennart Demes | CC0 1.0 | Yes |
+| Bricks 094 (ambientCG) | Brick wall (Industrial) | Lennart Demes | CC0 1.0 | Yes |
+| Leather 028 (ambientCG) | Leather sofas and chair (Industrial) | Lennart Demes | CC0 1.0 | Yes |
+| Leather 033 A (ambientCG) | Leather sofas and chair (Industrial) | Lennart Demes | CC0 1.0 | Yes |
+| Industrial living-room models of our own: two leather sofas, sling chair, coffee table, floor lamp, radiators, pipes, ducts, joists, column, books, framed print, plant pot; cushions and throw are cloth simulations | Industrial | Made for Ceramica (`scripts/own-models/industrial.py`, `industrial_textures.py`) | Ours | Yes |
 | Teak and oak grain, cane weave, wool, linen and towel pile textures | On our own models | Made for Ceramica (`scripts/own-models/textures.py`, drawn from numbers) | Ours | Yes |
 
 Our own models are written as Python scripts and built with Blender's Python package, `bpy`. Blender is GPL, but what you make with it is yours, and no part of Blender ships with the app. They are generic designs: no brand, logo or copied product.

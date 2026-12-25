@@ -17,7 +17,10 @@ const OUT = path.resolve('public/assets/models');
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 
 // Soft cloth is modelled finely, then thinned where the eye can't tell.
-const SIMPLIFY = { 'towel-rail': 0.35, 'folded-towels': 0.4, 'bath-mat': 0.25, 'bed-king': 0.45, 'bed-queen': 0.45, 'oak-sofa': 0.25, 'oak-sofa-corner': 0.25 };
+const SIMPLIFY = { 'towel-rail': 0.35, 'folded-towels': 0.4, 'bath-mat': 0.25, 'bed-king': 0.45, 'bed-queen': 0.45, 'oak-sofa': 0.25, 'oak-sofa-corner': 0.25,
+  'industrial-sofa': 0.32, 'industrial-sofa-small': 0.32, 'industrial-sling-chair': 0.5, 'industrial-big-plant': 0.7 };
+// Pictures are at most this wide (768 if not listed): walls and leather are seen from close by.
+const PICTURE = { 'industrial-shell': 2048, 'industrial-sofa': 1024, 'industrial-sofa-small': 1024, 'industrial-art': 1024 };
 
 const only = process.argv.slice(2);
 for (const file of fs.readdirSync(SRC).filter((f) => f.endsWith('.glb')).sort()) {
@@ -30,7 +33,7 @@ for (const file of fs.readdirSync(SRC).filter((f) => f.endsWith('.glb')).sort())
     prune(),
     weld(),
     ...(SIMPLIFY[id] ? [simplify({ simplifier: MeshoptSimplifier, ratio: SIMPLIFY[id], error: 0.002 })] : []),
-    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [768, 768], quality: 80 }),
+    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [PICTURE[id] ?? 768, PICTURE[id] ?? 768], quality: 80 }),
     quantize({ quantizePosition: 14, quantizeNormal: 10, quantizeTexcoord: 14 }),
   );
   const out = path.join(OUT, `${id}.glb`);

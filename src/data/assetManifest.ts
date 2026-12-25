@@ -113,6 +113,118 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 21184
   },
   {
+    "url": "assets/models/industrial-aloe.glb",
+    "bytes": 296496
+  },
+  {
+    "url": "assets/models/industrial-art.glb",
+    "bytes": 25932
+  },
+  {
+    "url": "assets/models/industrial-big-plant.glb",
+    "bytes": 443736
+  },
+  {
+    "url": "assets/models/industrial-books-long.glb",
+    "bytes": 115580
+  },
+  {
+    "url": "assets/models/industrial-books-pile.glb",
+    "bytes": 13800
+  },
+  {
+    "url": "assets/models/industrial-books.glb",
+    "bytes": 86984
+  },
+  {
+    "url": "assets/models/industrial-bowl.glb",
+    "bytes": 229612
+  },
+  {
+    "url": "assets/models/industrial-camera.glb",
+    "bytes": 517424
+  },
+  {
+    "url": "assets/models/industrial-chest.glb",
+    "bytes": 228896
+  },
+  {
+    "url": "assets/models/industrial-coffee-table.glb",
+    "bytes": 137320
+  },
+  {
+    "url": "assets/models/industrial-column.glb",
+    "bytes": 13124
+  },
+  {
+    "url": "assets/models/industrial-floor-lamp.glb",
+    "bytes": 105980
+  },
+  {
+    "url": "assets/models/industrial-ivy.glb",
+    "bytes": 995844
+  },
+  {
+    "url": "assets/models/industrial-milk-can.glb",
+    "bytes": 156572
+  },
+  {
+    "url": "assets/models/industrial-overhead-living-cosy.glb",
+    "bytes": 71688
+  },
+  {
+    "url": "assets/models/industrial-overhead-living-grand.glb",
+    "bytes": 269976
+  },
+  {
+    "url": "assets/models/industrial-overhead-living-spacious.glb",
+    "bytes": 91168
+  },
+  {
+    "url": "assets/models/industrial-pendant.glb",
+    "bytes": 309972
+  },
+  {
+    "url": "assets/models/industrial-radiator-short.glb",
+    "bytes": 194108
+  },
+  {
+    "url": "assets/models/industrial-radiator.glb",
+    "bytes": 308804
+  },
+  {
+    "url": "assets/models/industrial-riser.glb",
+    "bytes": 52712
+  },
+  {
+    "url": "assets/models/industrial-shelf.glb",
+    "bytes": 564268
+  },
+  {
+    "url": "assets/models/industrial-shell.glb",
+    "bytes": 927908
+  },
+  {
+    "url": "assets/models/industrial-side-table.glb",
+    "bytes": 437684
+  },
+  {
+    "url": "assets/models/industrial-sling-chair.glb",
+    "bytes": 300496
+  },
+  {
+    "url": "assets/models/industrial-sofa-small.glb",
+    "bytes": 1147464
+  },
+  {
+    "url": "assets/models/industrial-sofa.glb",
+    "bytes": 1311964
+  },
+  {
+    "url": "assets/models/industrial-stool.glb",
+    "bytes": 237668
+  },
+  {
     "url": "assets/models/island.glb",
     "bytes": 116420
   },
@@ -289,6 +401,18 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 174244
   },
   {
+    "url": "assets/tiles/cement-atlas.webp",
+    "bytes": 1101524
+  },
+  {
+    "url": "assets/tiles/cement-face1-original.webp",
+    "bytes": 102620
+  },
+  {
+    "url": "assets/tiles/cement-thumb.webp",
+    "bytes": 2828
+  },
+  {
     "url": "assets/tiles/statuario-atlas.webp",
     "bytes": 683274
   },
@@ -325,4 +449,4 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 2772
   }
 ];
-export const ASSET_BYTES = 19801343;
+export const ASSET_BYTES = 30601495;
