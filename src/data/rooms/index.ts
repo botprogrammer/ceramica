@@ -7,6 +7,9 @@ import { bathroomSpacious } from './bathroom-spacious';
 import { bedroomCosy } from './bedroom-cosy';
 import { bedroomGrand } from './bedroom-grand';
 import { bedroomSpacious } from './bedroom-spacious';
+import { livingCosyDarkLuxury } from './dark-luxury/living-cosy';
+import { livingGrandDarkLuxury } from './dark-luxury/living-grand';
+import { livingSpaciousDarkLuxury } from './dark-luxury/living-spacious';
 import { kitchenCosy } from './kitchen-cosy';
 import { kitchenGrand } from './kitchen-grand';
 import { kitchenSpacious } from './kitchen-spacious';
@@ -34,11 +37,14 @@ export const rooms: Room[] = [
   bathroomCosy, bathroomSpacious, bathroomGrand,
 ];
 
+/** Design 3, Dark Luxury. */
+export const darkLuxuryRooms: Room[] = [livingCosyDarkLuxury, livingSpaciousDarkLuxury, livingGrandDarkLuxury];
+
 /** The room that opens first. */
 export const defaultRoom = livingSpacious;
 
 /** By its id, e.g. "bedroom-grand" (also what ?room= in the address takes). */
-export const findRoom = (id: string): Room | undefined => rooms.find((r) => r.id === id);
+export const findRoom = (id: string): Room | undefined => [...rooms, ...darkLuxuryRooms].find((r) => r.id === id);
 
 export function roomOf(place: Place, size: RoomSize): Room {
   const room = findRoom(`${place}-${size}`);

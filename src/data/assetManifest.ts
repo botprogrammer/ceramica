@@ -81,6 +81,102 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 211812
   },
   {
+    "url": "assets/models/dark-art.glb",
+    "bytes": 26056
+  },
+  {
+    "url": "assets/models/dark-bar-cabinet.glb",
+    "bytes": 423384
+  },
+  {
+    "url": "assets/models/dark-barrel-chair.glb",
+    "bytes": 272312
+  },
+  {
+    "url": "assets/models/dark-bottles.glb",
+    "bytes": 390320
+  },
+  {
+    "url": "assets/models/dark-chandelier.glb",
+    "bytes": 163684
+  },
+  {
+    "url": "assets/models/dark-chess.glb",
+    "bytes": 817700
+  },
+  {
+    "url": "assets/models/dark-coffee-table.glb",
+    "bytes": 342916
+  },
+  {
+    "url": "assets/models/dark-console.glb",
+    "bytes": 241588
+  },
+  {
+    "url": "assets/models/dark-drape-290.glb",
+    "bytes": 248148
+  },
+  {
+    "url": "assets/models/dark-drape-310.glb",
+    "bytes": 259140
+  },
+  {
+    "url": "assets/models/dark-drape-350.glb",
+    "bytes": 281276
+  },
+  {
+    "url": "assets/models/dark-floor-lamp.glb",
+    "bytes": 277852
+  },
+  {
+    "url": "assets/models/dark-goblets.glb",
+    "bytes": 375276
+  },
+  {
+    "url": "assets/models/dark-horse.glb",
+    "bytes": 215256
+  },
+  {
+    "url": "assets/models/dark-planter.glb",
+    "bytes": 57808
+  },
+  {
+    "url": "assets/models/dark-sconce.glb",
+    "bytes": 13776
+  },
+  {
+    "url": "assets/models/dark-side-table.glb",
+    "bytes": 129352
+  },
+  {
+    "url": "assets/models/dark-sofa-small.glb",
+    "bytes": 641488
+  },
+  {
+    "url": "assets/models/dark-sofa.glb",
+    "bytes": 784028
+  },
+  {
+    "url": "assets/models/dark-table-lamp.glb",
+    "bytes": 159424
+  },
+  {
+    "url": "assets/models/dark-tree.glb",
+    "bytes": 631392
+  },
+  {
+    "url": "assets/models/dark-wall-living-cosy.glb",
+    "bytes": 163728
+  },
+  {
+    "url": "assets/models/dark-wall-living-grand.glb",
+    "bytes": 298584
+  },
+  {
+    "url": "assets/models/dark-wall-living-spacious.glb",
+    "bytes": 170720
+  },
+  {
     "url": "assets/models/dining-chair.glb",
     "bytes": 222516
   },
@@ -289,6 +385,18 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 174244
   },
   {
+    "url": "assets/tiles/nero-oro-atlas.webp",
+    "bytes": 801218
+  },
+  {
+    "url": "assets/tiles/nero-oro-face1-original.webp",
+    "bytes": 106754
+  },
+  {
+    "url": "assets/tiles/nero-oro-thumb.webp",
+    "bytes": 3782
+  },
+  {
     "url": "assets/tiles/statuario-atlas.webp",
     "bytes": 683274
   },
@@ -325,4 +433,4 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 2772
   }
 ];
-export const ASSET_BYTES = 19801343;
+export const ASSET_BYTES = 28098305;

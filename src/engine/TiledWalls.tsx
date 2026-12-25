@@ -54,6 +54,7 @@ export function TiledWalls({ room, cover, atlas, relief, quality, floor, time }:
     walls.forEach(({ own, span }, i) => layTile(own, tile, wallGrid(tile, laying, span, i), laying.grout, atlas));
   }, [walls, tile, laying, atlas]);
   useLayoutEffect(() => layRelief(uniforms, tile, laying.size, relief), [uniforms, tile, laying, relief]);
+  useLayoutEffect(() => { uniforms.uMirrorOnly.value = room.daylight ? 1 : 0; }, [uniforms, room]);
   useFinish(uniforms, cover, quality);
   useRoomPicture(uniforms, room, finishes[finish].mirror === 1, quality, cover, floor, time);
 

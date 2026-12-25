@@ -1,6 +1,7 @@
 // Every 3D model the app can place, and how it is recoloured to fit the
 // palette: cream, teak, brass and one deep green accent (the sofa).
 // Licences and authors are in credits.ts.
+import { darkLuxuryModels } from './furniture-dark-luxury';
 import type { MaterialChange, Model } from './types';
 
 const GREEN = '#1d4535';
@@ -120,6 +121,9 @@ export const models: Model[] = [
   // Design 2, Japandi: our own models (scripts/own-models/japandi.py)
   { id: 'oak-sofa', file: 'assets/models/oak-sofa.glb', label: 'Sofa', changes: WOOL },
   { id: 'oak-sofa-corner', file: 'assets/models/oak-sofa-corner.glb', label: 'Corner sofa', changes: WOOL },
+
+  // Design 3, Dark Luxury
+  ...darkLuxuryModels,
 ];
 
 export function findModel(id: string): Model {

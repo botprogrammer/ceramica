@@ -12,6 +12,7 @@ import type { Quality } from './quality';
 import { useRoomMaterials } from './roomMaterials';
 import { RoomShell } from './RoomShell';
 import { Openings } from './Openings';
+import { Panelling } from './Panelling';
 import { Furniture, type FurnitureLayout } from './Furniture';
 import { Marks } from './Marks';
 import { TileFloor } from './TileFloor';
@@ -21,6 +22,7 @@ import { wallToFace } from './walls';
 import { Lights } from './Lights';
 import { LampLight } from './LampLight';
 import { BounceLight } from './BounceLight';
+import { lightFor, lightnessOf } from './daylight';
 import { Effects } from './Effects';
 
 export type FrameListener = (gl: THREE.WebGLRenderer, camera: THREE.Camera, layout: FurnitureLayout) => void;
@@ -68,6 +70,7 @@ export function Scene({ room, floor, wall, facing, time, assets, quality, pixelR
     return { atlas, relief: assets.reliefs.get(tile.id) ?? null };
   };
   const onFloor = pictures(floor), onWall = wall && pictures(wall);
+  const light = useMemo(() => lightFor(room, lightnessOf(onFloor.atlas)), [room, onFloor.atlas]);
   useFreeWhenHidden([onFloor, onWall].flatMap((p) => [p?.atlas, p?.relief?.heights, p?.relief?.roughness]));
 
   useEffect(() => {
@@ -93,15 +96,16 @@ export function Scene({ room, floor, wall, facing, time, assets, quality, pixelR
       {/* A new room starts from its own view: keyed so the camera state starts afresh. */}
       <CameraRig key={room.id} room={room} footprints={layout.footprints} steer={steer} marks={marks} />
       <Gestures room={room} solids={layout.solids} steer={steer} marks={marks} />
-      {time === 'day' ? <Lights room={room} /> : <LampLight room={room} m={m} models={assets.models} quality={quality} />}
+      {time === 'day' ? <Lights room={room} light={light} /> : <LampLight room={room} exposure={light.exposure} m={m} models={assets.models} quality={quality} />}
       <RoomShell room={room} m={m} />
       <Openings room={room} m={m} />
+      {room.panelled && <Panelling room={room} walls={room.panelled} tiled={!!wall} material={m.wall} />}
       <Furniture placements={room.furniture} models={assets.models} onLayout={onLayout} />
       {room.mirrors.map((mirror, i) => <WallMirror key={`${room.id}-${i}`} room={room} mirror={mirror} quality={quality} />)}
       <Marks marks={marks} />
       <TileFloor room={room} cover={floor} quality={quality} {...onFloor} />
       {wall && onWall && <TiledWalls room={room} cover={wall} floor={floor} time={time} quality={quality} {...onWall} />}
-      <BounceLight room={room} time={time} floorTile={floor.tile} wallTile={wall?.tile ?? null} gardenView={assets.gardenView} gardenLight={assets.gardenLight} onReady={onReady} />
+      <BounceLight room={room} light={light} time={time} floorTile={floor.tile} wallTile={wall?.tile ?? null} gardenView={assets.gardenView} gardenLight={assets.gardenLight} onReady={onReady} />
       <Effects quality={quality} pixelRatio={pixelRatio} />
     </>
   );

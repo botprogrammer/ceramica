@@ -33,12 +33,19 @@ export const credits: Credit[] = [
   { what: 'Side Table 01', usedAs: 'Low table (Grand, bathroom)', author: 'James Ray Cock, Poly Haven', licence: 'CC0 1.0', source: PH + 'side_table_01', changes: WEBP },
   { what: 'Marble 019', usedAs: 'Sample tile (six faces cut from one scan)', author: 'Lennart Demes, ambientCG', licence: 'CC0 1.0', source: 'https://ambientcg.com/view?id=Marble019', changes: 'Cut into six 600 × 1200 mm faces and converted to WebP. Colour not changed. Raised veins for the carving finish traced from it.' },
   { what: 'Travertine 014', usedAs: 'Sample tile (two faces cut from one scan)', author: 'Lennart Demes, ambientCG', licence: 'CC0 1.0', source: 'https://ambientcg.com/view?id=Travertine014', changes: 'Cut into two 600 × 1200 mm faces and converted to WebP. Colour and heights not changed; made rougher.' },
+  { what: 'Marble 006', usedAs: 'Sample tile "Nero Oro" (six faces cut from one scan) and black marble table tops', author: 'Lennart Demes, ambientCG', licence: 'CC0 1.0', source: 'https://ambientcg.com/view?id=Marble006', changes: 'Pale veins recoloured gold and the black ground made darker and calmer; turned, cut into six 600 × 1200 mm faces and converted to WebP.' },
+  { what: 'Marble 014', usedAs: 'Ivory marble table tops (Dark Luxury)', author: 'Lennart Demes, ambientCG', licence: 'CC0 1.0', source: 'https://ambientcg.com/view?id=Marble014', changes: 'Resized and converted to WebP.' },
+  { what: 'Horse Head', usedAs: 'Bronze horse (Dark Luxury)', author: 'Tina, Poly Haven', licence: 'CC0 1.0', source: PH + 'horse_head', changes: WEBP },
+  { what: 'Brass Goblets', usedAs: 'Goblets (Dark Luxury)', author: 'Tina, Poly Haven', licence: 'CC0 1.0', source: PH + 'brass_goblets', changes: 'Shown smaller. ' + WEBP },
+  { what: 'Wine Bottles 01', usedAs: 'Wine in the bar cabinet (Dark Luxury)', author: 'Rico Cilliers, Jurita Burger, Poly Haven', licence: 'CC0 1.0', source: PH + 'wine_bottles_01', changes: WEBP },
+  { what: 'Pachira Aquatica 01', usedAs: 'Tree in a pot (Dark Luxury)', author: 'Rob Tuytel, Rico Cilliers, Poly Haven', licence: 'CC0 1.0', source: PH + 'pachira_aquatica_01', changes: 'One plant of the set, in a pot of our own. ' + WEBP },
+  { what: 'Chess Set', usedAs: 'Chess set (Dark Luxury)', author: 'Riley Queen, Poly Haven', licence: 'CC0 1.0', source: PH + 'chess_set', changes: 'Shown smaller. ' + WEBP },
   { what: 'Ninomaru Teien HDRI', usedAs: 'Garden outside the window and its light', author: 'Greg Zaal, Poly Haven', licence: 'CC0 1.0', source: PH + 'ninomaru_teien', changes: 'HDR halved to 512 × 256 for light; tonemapped image resized to 2048 px for the view.' },
 ];
 
 /** What we made ourselves, in `scripts/own-models`: no licence to follow, listed so that nothing on screen goes unexplained. */
 export const ours =
-  'The oak sofas, beds, wardrobe, bedside tables, table and hanging lamps, bench and stools, the bathroom and kitchen fittings (cabinets, island, basins, bath, taps, toilet, shower, mirror, wall lamp, hob, hood, ovens, shelves, towels, door and the small things on the counters), the teak, oak, cane, linen, wool and towel textures on them, and the artwork in the picture frame were made for Ceramica.';
+  'The oak sofas, beds, wardrobe, bedside tables, table and hanging lamps, bench and stools, the bathroom and kitchen fittings (cabinets, island, basins, bath, taps, toilet, shower, mirror, wall lamp, hob, hood, ovens, shelves, towels, door and the small things on the counters), the teak, oak, cane, linen, wool and towel textures on them, and the artwork in the picture frame were made for Ceramica. So were the Dark Luxury sofas, armchair, tables, sideboard, bar cabinet, lamps, chandelier, walnut walls, drapes, plant pot and painting, and the walnut and velvet on them.';
 
 /** Code and fonts shipped in the app. Full licence texts: licences/third-party.txt in the build. */
 export const software: { name: string; licence: string; url: string }[] = [

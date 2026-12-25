@@ -1,0 +1,21 @@
+// The palette of design 3, Dark Luxury: charcoal walls, dark bronze window frames and
+// skirting, gold rods. The walnut and the drapes are models (furniture-dark-luxury.ts).
+import type { Room } from '../../types';
+
+export const darkPalette: Room['colors'] = {
+  wall: '#575352', // deep charcoal
+  ceiling: '#a39c93',
+  wood: '#2f2822', // dark bronze
+  brass: '#c79a52',
+  trim: '#6a6562',
+  sheer: '#d8cfc2',
+};
+
+/** Slim frames; the rods reach over the drapes pushed open at both sides. */
+export const slimWindows = { frame: 0.04, rod: 0.6 };
+
+/** Charcoal swallows light, so the room is opened up; with a white floor it lights itself. */
+export const daylight: NonNullable<Room['daylight']> = {
+  onBlack: { exposure: 2, sun: 0.6, fill: 1.1, bounce: 1.5, evening: 1.9, view: 6 },
+  onWhite: { exposure: 0.95, sun: 0.9, fill: 0.5, bounce: 0.8, evening: 0.9, view: 8 },
+};

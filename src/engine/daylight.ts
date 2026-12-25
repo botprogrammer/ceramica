@@ -1,0 +1,41 @@
+// How a room is lit for the floor that lies in it. Most rooms have one setting. A dark room
+// (`daylight` in its data) has two: opened up for a black floor, which gives no light back,
+// and closed down for a white one, which would otherwise burn out. A tile in between gets
+// the light in between, as a photographer would set the camera.
+import type * as THREE from 'three';
+import type { Room, RoomLight } from '../data/types';
+
+/** Every room without a `daylight` of its own. Bounce is kept low, so light visibly falls off away from the window. */
+const USUAL: Omit<RoomLight, 'exposure'> = { sun: 1, fill: 0, bounce: 0.45, evening: 1.2, view: 14 };
+
+const BLACK = 0.18, WHITE = 0.78; // lightness of a floor that counts as black, and as white
+
+/** The light for a floor of this lightness (0 = black, 1 = white). */
+export function lightFor(room: Room, lightness: number): RoomLight {
+  if (!room.daylight) return { ...USUAL, exposure: room.exposure };
+  const { onBlack: a, onWhite: b } = room.daylight;
+  const t = Math.min(1, Math.max(0, (lightness - BLACK) / (WHITE - BLACK)));
+  const mix = (key: keyof RoomLight) => a[key] + (b[key] - a[key]) * t;
+  return { exposure: mix('exposure'), sun: mix('sun'), fill: mix('fill'), bounce: mix('bounce'), evening: mix('evening'), view: mix('view') };
+}
+
+const measured = new WeakMap<object, number>();
+
+/** How light a tile's picture is on average, 0 to 1. */
+export function lightnessOf(picture: THREE.Texture): number {
+  const image = picture.image as (CanvasImageSource & object) | undefined; // three's type allows any kind; ours are <img> or <canvas>
+  if (!image) return 0.5;
+  const known = measured.get(image);
+  if (known !== undefined) return known;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 32;
+  const x = canvas.getContext('2d', { willReadFrequently: true });
+  if (!x) return 0.5;
+  x.drawImage(image, 0, 0, 32, 32);
+  const { data } = x.getImageData(0, 0, 32, 32);
+  let sum = 0;
+  for (let i = 0; i < data.length; i += 4) sum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+  const lightness = sum / (data.length / 4) / 255;
+  measured.set(image, lightness);
+  return lightness;
+}

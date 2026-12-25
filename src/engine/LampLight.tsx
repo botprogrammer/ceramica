@@ -15,9 +15,9 @@ const POWER = 1.3; // candela of a ceiling light, for each square metre it has t
 const HALF_ANGLE = 1.08; // radians
 const LENS = 14; // how bright a ceiling light looks when you look into it
 
-function spotlight(room: Room, [x, z]: [number, number]) {
+function spotlight(room: Room, exposure: number, [x, z]: [number, number]) {
   const area = (room.width * room.depth) / room.downlights.length;
-  const light = new THREE.SpotLight(WARM, POWER * area * room.exposure, 0, HALF_ANGLE, 1, 2);
+  const light = new THREE.SpotLight(WARM, POWER * area * exposure, 0, HALF_ANGLE, 1, 2);
   light.position.set(x, room.height - 0.02, z);
   light.target.position.set(x, 0, z);
   light.shadow.mapSize.set(1024, 1024);
@@ -29,10 +29,10 @@ function spotlight(room: Room, [x, z]: [number, number]) {
   return light;
 }
 
-type Props = { room: Room; m: RoomMaterials; models: Map<string, THREE.Object3D>; quality: Quality };
+type Props = { room: Room; /** From daylight.ts. */ exposure: number; m: RoomMaterials; models: Map<string, THREE.Object3D>; quality: Quality };
 
-export function LampLight({ room, m, models, quality }: Props) {
-  const spots = useMemo(() => room.downlights.map((at) => spotlight(room, at)), [room]);
+export function LampLight({ room, exposure, m, models, quality }: Props) {
+  const spots = useMemo(() => room.downlights.map((at) => spotlight(room, exposure, at)), [room, exposure]);
   const lamps = useMemo(() => room.furniture.flatMap((p) => {
     const { lamp } = findModel(p.model);
     if (!lamp) return [];

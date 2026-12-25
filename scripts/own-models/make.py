@@ -16,14 +16,16 @@ import bathroom  # noqa: E402
 import kitchen  # noqa: E402
 import bedroom  # noqa: E402
 import japandi  # noqa: E402
+import dark_luxury  # noqa: E402
 
 OUT = os.path.abspath(os.path.join(HERE, '..', '..', 'assets-src', 'ceramica'))
 os.makedirs(OUT, exist_ok=True)
 for picture, file in zip((*textures.teak(), textures.terry(), textures.linen(), *textures.cane(), *textures.oak(), *textures.chunky(), *textures.chunky(512, 24, 7, (128, 120, 110), 1.8)),
                          ('teak', 'teak-n', 'teak-orm', 'terry-n', 'linen-n', 'cane', 'cane-n', 'oak', 'oak-n', 'oak-orm', 'chunky', 'chunky-n', 'charcoal', 'charcoal-n')):
     picture.save(f'{OUT}/{file}.png')
+dark_luxury.pictures(OUT)
 
-models = {**bathroom.MODELS, **kitchen.MODELS, **bedroom.MODELS, **japandi.MODELS}
+models = {**bathroom.MODELS, **kitchen.MODELS, **bedroom.MODELS, **japandi.MODELS, **dark_luxury.MODELS}
 wanted = sys.argv[1:] or list(models)
 for name in wanted:
     start()

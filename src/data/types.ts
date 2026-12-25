@@ -166,6 +166,9 @@ export type Placement = {
 /** What kind of room it is. Each kind keeps the tiles the visitor picked for it. */
 export type Place = 'bedroom' | 'living' | 'kitchen' | 'bathroom';
 
+/** The look of a room. Each design has all four kinds of room in all three sizes. */
+export type Design = 'warm-modern' | 'japandi' | 'dark-luxury' | 'coastal' | 'industrial';
+
 /** Every kind of room comes in three sizes. */
 export type RoomSize = 'cosy' | 'spacious' | 'grand';
 
@@ -185,10 +188,27 @@ export type TiledWall = {
 /** What a surface wears when the room is first opened. */
 export type Start = { tile: string; finish: Finish };
 
+/** How strongly a room is lit. */
+export type RoomLight = {
+  /** Sun, sky and lamps. */
+  exposure: number;
+  /** On top of that, for the sun alone. */
+  sun: number;
+  /** A faint light from everywhere. */
+  fill: number;
+  /** How much light the room's surfaces send back, by day and in the evening. */
+  bounce: number;
+  evening: number;
+  /** How bright the garden looks through the glass. */
+  view: number;
+};
+
 export type Room = {
   id: string; // `${place}-${size}`, e.g. "bedroom-grand"
   place: Place;
   size: RoomSize;
+  /** Without it: warm-modern. */
+  design?: Design;
   width: number; // x
   depth: number; // z
   height: number;
@@ -200,6 +220,13 @@ export type Room = {
   opensWith: { floor: Start; wall: Start | null };
   /** Wood skirting and a cornice. A room tiled from floor to ceiling has neither. */
   mouldings: boolean;
+  /** The painted walls that slim mouldings divide into panels. (A wall that wears tiles loses them.) */
+  panelled?: Wall[];
+  /**
+   * Slim window frames, `frame` metres wide, and no sheer curtains: heavy drapes are furniture.
+   * The curtain rod runs `rod` metres past the opening at both ends.
+   */
+  slimWindows?: { frame: number; rod: number };
   /** A window in the ceiling, for rooms with little wall to spare: its middle and its size. */
   skylight?: { x: number; z: number; width: number; depth: number };
   mirrors: RoundMirror[];
@@ -209,6 +236,12 @@ export type Room = {
   colors: { wall: string; ceiling: string; wood: string; brass: string; trim: string; sheer: string };
   /** How far the camera's exposure is opened up: 1 in a room with big windows, more in a darker one. */
   exposure: number;
+  /**
+   * For dark rooms: their light with a black floor and with a white one, instead of `exposure` (see
+   * engine/daylight.ts). A shiny tile then shows the windows only as their mirror image, without a
+   * white glare on top, so a black floor stays black.
+   */
+  daylight?: { onBlack: RoomLight; onWhite: RoomLight };
   sun: {
     /** Direction the sunlight travels. */
     direction: Vec3;
