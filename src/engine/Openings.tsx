@@ -33,7 +33,7 @@ function OpeningFrame({ o, room, m }: { o: Opening; room: Room; m: RoomMaterials
       <mesh position={[o.center, (o.sill + o.head) / 2, fz]} material={m.glass}>
         <planeGeometry args={[o.width, o.head - o.sill]} />
       </mesh>
-      {o.kind === 'window' && (
+      {o.kind === 'window' && !room.plaster && ( // plaster runs into the window by itself
         <Block min={[l - 0.06, o.sill - 0.04, -t * 0.5]} max={[r + 0.06, o.sill, 0.05]} material={m.wood} />
       )}
 

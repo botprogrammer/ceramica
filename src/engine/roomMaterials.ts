@@ -3,12 +3,16 @@
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import type { Room } from '../data/types';
+import { plasterRelief } from './plaster';
 
 export type RoomMaterials = ReturnType<typeof createRoomMaterials>;
 
-function createRoomMaterials(c: Room['colors']) {
+function createRoomMaterials(c: Room['colors'], plaster: boolean) {
   return {
-    wall: new THREE.MeshStandardMaterial({ name: 'wall', color: c.wall, roughness: 0.93, metalness: 0 }),
+    wall: new THREE.MeshStandardMaterial({
+      name: 'wall', color: c.wall, roughness: 0.93, metalness: 0,
+      ...(plaster && { normalMap: plasterRelief(), normalScale: new THREE.Vector2(0.2, 0.2) }),
+    }),
     ceiling: new THREE.MeshStandardMaterial({ name: 'ceiling', color: c.ceiling, roughness: 0.95 }),
     wood: new THREE.MeshStandardMaterial({ name: 'wood', color: c.wood, roughness: 0.5 }),
     brass: new THREE.MeshStandardMaterial({ name: 'brass', color: c.brass, roughness: 0.28, metalness: 1 }),
@@ -24,7 +28,11 @@ function createRoomMaterials(c: Room['colors']) {
 }
 
 export function useRoomMaterials(room: Room): RoomMaterials {
-  const m = useMemo(() => createRoomMaterials(room.colors), [room.colors]);
-  useEffect(() => () => Object.values(m).forEach((x) => x.dispose()), [m]);
+  const plaster = !!room.plaster;
+  const m = useMemo(() => createRoomMaterials(room.colors, plaster), [room.colors, plaster]);
+  useEffect(() => () => {
+    m.wall.normalMap?.dispose();
+    Object.values(m).forEach((x) => x.dispose());
+  }, [m]);
   return m;
 }

@@ -33,12 +33,22 @@ export const credits: Credit[] = [
   { what: 'Side Table 01', usedAs: 'Low table (Grand, bathroom)', author: 'James Ray Cock, Poly Haven', licence: 'CC0 1.0', source: PH + 'side_table_01', changes: WEBP },
   { what: 'Marble 019', usedAs: 'Sample tile (six faces cut from one scan)', author: 'Lennart Demes, ambientCG', licence: 'CC0 1.0', source: 'https://ambientcg.com/view?id=Marble019', changes: 'Cut into six 600 × 1200 mm faces and converted to WebP. Colour not changed. Raised veins for the carving finish traced from it.' },
   { what: 'Travertine 014', usedAs: 'Sample tile (two faces cut from one scan)', author: 'Lennart Demes, ambientCG', licence: 'CC0 1.0', source: 'https://ambientcg.com/view?id=Travertine014', changes: 'Cut into two 600 × 1200 mm faces and converted to WebP. Colour and heights not changed; made rougher.' },
+  // Design 4, Coastal
+  { what: 'Ceramic Vase 04', usedAs: 'White jug (Coastal)', author: 'James Ray Cock, Poly Haven', licence: 'CC0 1.0', source: PH + 'ceramic_vase_04', changes: WEBP },
+  { what: 'Ceramic Vase 01', usedAs: 'White carafe (Coastal)', author: 'James Ray Cock, Poly Haven', licence: 'CC0 1.0', source: PH + 'ceramic_vase_01', changes: 'Sometimes shown smaller. ' + WEBP },
+  { what: 'Antique Ceramic Vase 01', usedAs: 'Blue and white vase (Coastal)', author: 'James Ray Cock, Poly Haven', licence: 'CC0 1.0', source: PH + 'antique_ceramic_vase_01', changes: WEBP },
+  { what: 'Wicker Basket 02', usedAs: 'Basket in the niche (Coastal)', author: 'Kuutti Siitonen, Poly Haven', licence: 'CC0 1.0', source: PH + 'wicker_basket_02', changes: WEBP },
+  { what: 'Potted Plant 01', usedAs: 'Plant in a clay pot (Coastal)', author: 'Rico Cilliers, Poly Haven', licence: 'CC0 1.0', source: PH + 'potted_plant_01', changes: WEBP },
+  { what: 'Potted Plant 04', usedAs: 'Small plant (Coastal)', author: 'James Ray Cock, Poly Haven', licence: 'CC0 1.0', source: PH + 'potted_plant_04', changes: WEBP },
+  { what: 'Pachira Aquatica 01', usedAs: 'Large plant (Coastal)', author: 'Rob Tuytel, Rico Cilliers, Poly Haven', licence: 'CC0 1.0', source: PH + 'pachira_aquatica_01', changes: 'One of its four plants kept, and put in a pot of our own. ' + WEBP },
+  { what: 'Thompsons Beach Overlook HDRI', usedAs: 'The sea outside the windows (Coastal)', author: 'Dario Barresi, Poly Haven', licence: 'CC0 1.0', source: PH + 'thompsons_beach_overlook', changes: 'Tonemapped image cropped to the band round the horizon and resized to 4096 px.' },
+  { what: 'Terrazzo 013', usedAs: 'Sample tile (four faces cut from one scan)', author: 'Lennart Demes, ambientCG', licence: 'CC0 1.0', source: 'https://ambientcg.com/view?id=Terrazzo013', changes: 'Cut into four 600 × 600 mm faces and converted to WebP. Colour not changed.' },
   { what: 'Ninomaru Teien HDRI', usedAs: 'Garden outside the window and its light', author: 'Greg Zaal, Poly Haven', licence: 'CC0 1.0', source: PH + 'ninomaru_teien', changes: 'HDR halved to 512 × 256 for light; tonemapped image resized to 2048 px for the view.' },
 ];
 
 /** What we made ourselves, in `scripts/own-models`: no licence to follow, listed so that nothing on screen goes unexplained. */
 export const ours =
-  'The oak sofas, beds, wardrobe, bedside tables, table and hanging lamps, bench and stools, the bathroom and kitchen fittings (cabinets, island, basins, bath, taps, toilet, shower, mirror, wall lamp, hob, hood, ovens, shelves, towels, door and the small things on the counters), the teak, oak, cane, linen, wool and towel textures on them, and the artwork in the picture frame were made for Ceramica.';
+  'The white linen sofas, rattan chairs, woven lamps, pale wood tables, sideboard, beams and shelves of the Coastal rooms with their pottery, books and picture, the oak sofas, beds, wardrobe, bedside tables, table and hanging lamps, bench and stools, the bathroom and kitchen fittings (cabinets, island, basins, bath, taps, toilet, shower, mirror, wall lamp, hob, hood, ovens, shelves, towels, door and the small things on the counters), the teak, oak, cane, linen, wool and towel textures on them, and the artwork in the picture frame were made for Ceramica.';
 
 /** Code and fonts shipped in the app. Full licence texts: licences/third-party.txt in the build. */
 export const software: { name: string; licence: string; url: string }[] = [

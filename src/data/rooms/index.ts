@@ -1,6 +1,7 @@
 // Every room the visitor can pick: four kinds of room, each in three sizes. To add one,
 // write its data file in this folder and list it here; the engine needs no change.
 import type { Place, Room, RoomSize } from '../types';
+import { coastalRooms } from './coastal';
 import { bathroomCosy } from './bathroom-cosy';
 import { bathroomGrand } from './bathroom-grand';
 import { bathroomSpacious } from './bathroom-spacious';
@@ -34,11 +35,14 @@ export const rooms: Room[] = [
   bathroomCosy, bathroomSpacious, bathroomGrand,
 ];
 
+/** The same rooms in design 4, Coastal: "living-cosy-coastal" and so on. */
+export { coastalRooms };
+
 /** The room that opens first. */
 export const defaultRoom = livingSpacious;
 
 /** By its id, e.g. "bedroom-grand" (also what ?room= in the address takes). */
-export const findRoom = (id: string): Room | undefined => rooms.find((r) => r.id === id);
+export const findRoom = (id: string): Room | undefined => [...rooms, ...coastalRooms].find((r) => r.id === id);
 
 export function roomOf(place: Place, size: RoomSize): Room {
   const room = findRoom(`${place}-${size}`);

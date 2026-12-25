@@ -73,6 +73,114 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 71620
   },
   {
+    "url": "assets/models/coastal-art.glb",
+    "bytes": 37388
+  },
+  {
+    "url": "assets/models/coastal-basket.glb",
+    "bytes": 348720
+  },
+  {
+    "url": "assets/models/coastal-beams-living-cosy.glb",
+    "bytes": 79464
+  },
+  {
+    "url": "assets/models/coastal-beams-living-grand.glb",
+    "bytes": 173952
+  },
+  {
+    "url": "assets/models/coastal-beams-living-spacious.glb",
+    "bytes": 126816
+  },
+  {
+    "url": "assets/models/coastal-blue-vase.glb",
+    "bytes": 204404
+  },
+  {
+    "url": "assets/models/coastal-books.glb",
+    "bytes": 307416
+  },
+  {
+    "url": "assets/models/coastal-bowl.glb",
+    "bytes": 85232
+  },
+  {
+    "url": "assets/models/coastal-carafe.glb",
+    "bytes": 207692
+  },
+  {
+    "url": "assets/models/coastal-coffee-table.glb",
+    "bytes": 117776
+  },
+  {
+    "url": "assets/models/coastal-dining-chair.glb",
+    "bytes": 403952
+  },
+  {
+    "url": "assets/models/coastal-dining-table.glb",
+    "bytes": 117480
+  },
+  {
+    "url": "assets/models/coastal-jug.glb",
+    "bytes": 209116
+  },
+  {
+    "url": "assets/models/coastal-lounge-chair.glb",
+    "bytes": 665696
+  },
+  {
+    "url": "assets/models/coastal-niche-shelves.glb",
+    "bytes": 35060
+  },
+  {
+    "url": "assets/models/coastal-pachira.glb",
+    "bytes": 282180
+  },
+  {
+    "url": "assets/models/coastal-pendant-large.glb",
+    "bytes": 730832
+  },
+  {
+    "url": "assets/models/coastal-pendant.glb",
+    "bytes": 654260
+  },
+  {
+    "url": "assets/models/coastal-pot.glb",
+    "bytes": 35196
+  },
+  {
+    "url": "assets/models/coastal-potted-tree.glb",
+    "bytes": 1488800
+  },
+  {
+    "url": "assets/models/coastal-sea.glb",
+    "bytes": 456980
+  },
+  {
+    "url": "assets/models/coastal-side-table.glb",
+    "bytes": 404068
+  },
+  {
+    "url": "assets/models/coastal-sideboard.glb",
+    "bytes": 210648
+  },
+  {
+    "url": "assets/models/coastal-sofa-small.glb",
+    "bytes": 1132564
+  },
+  {
+    "url": "assets/models/coastal-sofa.glb",
+    "bytes": 1279288
+  },
+  {
+    "url": "assets/models/coastal-succulent.glb",
+    "bytes": 286472
+  },
+  {
+    "url": "assets/models/coastal-table-lamp.glb",
+    "bytes": 202176
+  },
+  {
     "url": "assets/models/coffee-table.glb",
     "bytes": 254716
   },
@@ -305,6 +413,18 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 26888
   },
   {
+    "url": "assets/tiles/terrazzo-atlas.webp",
+    "bytes": 296938
+  },
+  {
+    "url": "assets/tiles/terrazzo-face1-original.webp",
+    "bytes": 52126
+  },
+  {
+    "url": "assets/tiles/terrazzo-thumb.webp",
+    "bytes": 5376
+  },
+  {
     "url": "assets/tiles/travertine-atlas.webp",
     "bytes": 476854
   },
@@ -325,4 +445,4 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 2772
   }
 ];
-export const ASSET_BYTES = 19801343;
+export const ASSET_BYTES = 30439411;

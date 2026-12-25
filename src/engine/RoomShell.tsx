@@ -4,6 +4,7 @@
 // Each wall is built flat in its own frame (see walls.ts) and turned into place.
 import type { Room, Wall } from '../data/types';
 import { Block } from './Block';
+import { PlasterWall } from './PlasterWall';
 import type { RoomMaterials } from './roomMaterials';
 import { ceilingPieces, skirtingRuns, wallFrame, wallPieces } from './walls';
 
@@ -41,7 +42,7 @@ export function RoomShell({ room, m }: { room: Room; m: RoomMaterials }) {
         const reach = wall === 'back' || wall === 'front' ? f.length / 2 + t : f.length / 2;
         return (
           <group key={wall} position={[f.x, 0, f.z]} rotation={[0, f.turn, 0]}>
-            {wallPieces(-reach, reach, h, openings).map((p, i) => (
+            {room.plaster ? <PlasterWall room={room} wall={wall} material={m.wall} /> : wallPieces(-reach, reach, h, openings).map((p, i) => (
               <Block key={`w${i}`} min={[p.a0, p.y0, -t]} max={[p.a1, p.y1, 0]} material={m.wall} />
             ))}
             {room.mouldings && skirtingRuns(f.length, openings).map(([a0, a1], i) => (

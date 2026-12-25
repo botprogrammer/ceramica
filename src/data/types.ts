@@ -117,6 +117,8 @@ export type Model = {
   changes?: MaterialChange[];
   /** It is a lamp, lit in the evening. */
   lamp?: Lamp;
+  /** It is the view outside the windows: nobody bumps into it, taps it or stands behind it. */
+  scenery?: boolean;
 };
 
 export type Lamp = {
@@ -152,6 +154,18 @@ export type Opening = {
   curtains: boolean;
 };
 
+/** A hollow built into a wall, for a design with thick plaster walls. Measured along the wall as for openings. */
+export type Niche = {
+  wall: Wall;
+  center: number;
+  width: number;
+  sill: number; // height of its bottom (0 = it starts at the floor)
+  head: number; // height of its highest point
+  depth: number; // less than the wall's thickness
+  /** A round top, half a circle as wide as the niche. */
+  arch: boolean;
+};
+
 export type Placement = {
   /** Unique in this room, e.g. "sofa" or "vase-on-console". */
   id: string;
@@ -185,8 +199,12 @@ export type TiledWall = {
 /** What a surface wears when the room is first opened. */
 export type Start = { tile: string; finish: Finish };
 
+/** The five looks a room can come in (PRD.md, "The five designs"). */
+export type Design = 'warm-modern' | 'japandi' | 'dark-luxury' | 'coastal' | 'industrial';
+
 export type Room = {
-  id: string; // `${place}-${size}`, e.g. "bedroom-grand"
+  id: string; // `${place}-${size}`, e.g. "bedroom-grand"; other designs add their name: "bedroom-grand-coastal"
+  design?: Design; // missing = warm-modern
   place: Place;
   size: RoomSize;
   width: number; // x
@@ -200,6 +218,13 @@ export type Room = {
   opensWith: { floor: Start; wall: Start | null };
   /** Wood skirting and a cornice. A room tiled from floor to ceiling has neither. */
   mouldings: boolean;
+  /**
+   * Walls smoothed by hand: every edge and corner is rounded by `round` metres, and the
+   * surface is a little uneven. Missing = flat walls with sharp edges.
+   */
+  plaster?: { round: number };
+  /** Hollows in the walls. Only in a room with `plaster`. */
+  niches?: Niche[];
   /** A window in the ceiling, for rooms with little wall to spare: its middle and its size. */
   skylight?: { x: number; z: number; width: number; depth: number };
   mirrors: RoundMirror[];

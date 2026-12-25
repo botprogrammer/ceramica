@@ -31,6 +31,19 @@ export const tiles: Tile[] = [
     thumbUrl: 'assets/tiles/travertine-thumb.webp',
     note: 'sample tile',
   },
+  {
+    id: 'terrazzo',
+    name: 'Terrazzo',
+    sizesMm: [[600, 600]],
+    groutMm: 2.5,
+    grout: 'warm-grey',
+    finishes: ['matt'],
+    // The four quarters of one 1.2 × 1.2 m scan.
+    atlas: { url: 'assets/tiles/terrazzo-atlas.webp', faces: 4, cols: 2, rows: 2 },
+    swatchUrl: 'assets/tiles/terrazzo-face1-original.webp',
+    thumbUrl: 'assets/tiles/terrazzo-thumb.webp',
+    note: 'sample tile',
+  },
 ];
 
 export function findTile(id: string): Tile {
