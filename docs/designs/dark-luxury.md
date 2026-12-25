@@ -10,7 +10,7 @@ Branch `part-8-dark-luxury`, from `part-8-japandi`. Walnut, charcoal and gold, o
 To build everything again: `node scripts/dark-luxury-assets.mjs`, then `python scripts/own-models/make.py`, then `npm run own-models`.
 
 ## The tile: Nero Oro
-ambientCG has no black marble with gold veins. This is its black marble, Marble 006, with the scan's own pale veins recoloured gold and the ground made a little blacker and calmer. Where the veins run is real; their colour is ours. A real scan from the factory can replace it: one file.
+ambientCG has no black marble with gold veins. This is its black marble, Marble 002, which has few, long, thin veins; the scan's own pale veins are recoloured gold and the ground is calmer and blacker. (The first version, from Marble 006, looked like splashes of paint.) Where the veins run is real; their colour is ours. A real scan from the factory can replace it: one file.
 
 ## Engine: three optional settings, off in every other room
 - **`panelled`:** slim mouldings on painted walls (`engine/panels.ts`, `Panelling.tsx`). A wall that wears tiles loses them.

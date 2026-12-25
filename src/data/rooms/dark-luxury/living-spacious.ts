@@ -70,6 +70,6 @@ export const livingSpaciousDarkLuxury: Room = {
   camera: {
     eye: [3.05, 1.55, 2.5],
     lookAt: [-1.35, 0.45, -1.95],
-    portrait: { eye: [3.2, 1.55, 2.68], lookAt: [-1.1, 0.25, -2.2] },
+    portrait: { eye: [3.2, 1.55, 2.68], lookAt: [-2.3, 0.15, -0.75] },
   },
 };

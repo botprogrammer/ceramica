@@ -86,7 +86,7 @@ export const ASSETS: { url: string; bytes: number }[] = [
   },
   {
     "url": "assets/models/dark-bar-cabinet.glb",
-    "bytes": 423384
+    "bytes": 352848
   },
   {
     "url": "assets/models/dark-barrel-chair.glb",
@@ -106,7 +106,7 @@ export const ASSETS: { url: string; bytes: number }[] = [
   },
   {
     "url": "assets/models/dark-coffee-table.glb",
-    "bytes": 342916
+    "bytes": 272380
   },
   {
     "url": "assets/models/dark-console.glb",
@@ -126,7 +126,7 @@ export const ASSETS: { url: string; bytes: number }[] = [
   },
   {
     "url": "assets/models/dark-floor-lamp.glb",
-    "bytes": 277852
+    "bytes": 207316
   },
   {
     "url": "assets/models/dark-goblets.glb",
@@ -146,7 +146,7 @@ export const ASSETS: { url: string; bytes: number }[] = [
   },
   {
     "url": "assets/models/dark-side-table.glb",
-    "bytes": 129352
+    "bytes": 58816
   },
   {
     "url": "assets/models/dark-sofa-small.glb",
@@ -158,7 +158,7 @@ export const ASSETS: { url: string; bytes: number }[] = [
   },
   {
     "url": "assets/models/dark-table-lamp.glb",
-    "bytes": 159424
+    "bytes": 88884
   },
   {
     "url": "assets/models/dark-tree.glb",
@@ -386,15 +386,15 @@ export const ASSETS: { url: string; bytes: number }[] = [
   },
   {
     "url": "assets/tiles/nero-oro-atlas.webp",
-    "bytes": 801218
+    "bytes": 248374
   },
   {
     "url": "assets/tiles/nero-oro-face1-original.webp",
-    "bytes": 106754
+    "bytes": 22022
   },
   {
     "url": "assets/tiles/nero-oro-thumb.webp",
-    "bytes": 3782
+    "bytes": 982
   },
   {
     "url": "assets/tiles/statuario-atlas.webp",
@@ -433,4 +433,4 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 2772
   }
 ];
-export const ASSET_BYTES = 28098305;
+export const ASSET_BYTES = 27105245;

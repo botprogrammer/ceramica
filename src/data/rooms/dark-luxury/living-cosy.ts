@@ -63,6 +63,6 @@ export const livingCosyDarkLuxury: Room = {
   camera: {
     eye: [-2.0, 1.5, 1.95],
     lookAt: [0.85, 0.5, -1.35],
-    portrait: { eye: [-2.15, 1.5, 2.08], lookAt: [1.0, 0.3, -1.35] },
+    portrait: { eye: [-2.15, 1.5, 2.08], lookAt: [1.55, 0.2, -0.65] },
   },
 };

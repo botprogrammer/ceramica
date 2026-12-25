@@ -32,7 +32,7 @@ Each was checked against its source's own licence file (the Khronos `LICENSE.md`
 | Side Table 01 (Poly Haven) | Low table | James Ray Cock | CC0 1.0 | Yes |
 | Marble 019 (ambientCG) | Sample tile; its carving veins are traced from it | Lennart Demes | CC0 1.0 | Yes |
 | Travertine 014 (ambientCG) | Sample tile, textured | Lennart Demes | CC0 1.0 | Yes |
-| Marble 006 (ambientCG) | Sample tile Nero Oro, its veins recoloured gold; black marble table tops | Lennart Demes | CC0 1.0 | Yes |
+| Marble 002 (ambientCG) | Sample tile Nero Oro, its veins recoloured gold; black marble table tops | Lennart Demes | CC0 1.0 | Yes |
 | Marble 014 (ambientCG) | Ivory marble table tops (Dark Luxury) | Lennart Demes | CC0 1.0 | Yes |
 | Horse Head (Poly Haven) | Bronze horse (Dark Luxury) | Tina | CC0 1.0 | Yes |
 | Brass Goblets (Poly Haven) | Goblets (Dark Luxury) | Tina | CC0 1.0 | Yes |

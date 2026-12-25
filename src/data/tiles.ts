@@ -39,7 +39,7 @@ export const tiles: Tile[] = [
     groutMm: 2,
     grout: 'charcoal',
     finishes: ['glossy', 'satin', 'matt'],
-    // Six faces cut from one 4K scan of black marble, its pale veins turned gold.
+    // Six faces cut from one 4K scan of black marble, its few long, pale veins turned gold.
     atlas: { url: 'assets/tiles/nero-oro-atlas.webp', faces: 6, cols: 3, rows: 2 },
     swatchUrl: 'assets/tiles/nero-oro-face1-original.webp',
     thumbUrl: 'assets/tiles/nero-oro-thumb.webp',

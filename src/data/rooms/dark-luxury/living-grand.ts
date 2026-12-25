@@ -71,13 +71,13 @@ export const livingGrandDarkLuxury: Room = {
   // The sun comes in low through the glass and lies across the open floor.
   sun: { direction: [0.68, -0.62, -0.16], target: [-2.6, 0, 0.4] },
   exposure: 2,
-  daylight: { ...daylight, onBlack: { ...daylight.onBlack, bounce: 2 } }, // the glass is on one side only
+  daylight: { ...daylight, onBlack: { ...daylight.onBlack, bounce: 2.2, fill: 3 } }, // the glass is on one side only, and leaves its own wall in the shade
   viewTurn: 36,
 
   // From the front-right corner, across the open floor to the sofa and the seats by the glass.
   camera: {
     eye: [3.9, 1.55, 3.1],
     lookAt: [-1.7, 0.45, -2.4],
-    portrait: { eye: [4.1, 1.55, 3.35], lookAt: [-1.2, 0.25, -2.9] },
+    portrait: { eye: [4.1, 1.55, 3.35], lookAt: [-0.55, 0.2, -2.8] },
   },
 };

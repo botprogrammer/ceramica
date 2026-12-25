@@ -55,25 +55,26 @@ const smooth = (a, b, x) => {
 };
 
 /**
- * ambientCG has no black marble with gold veins, so this makes one: the black marble's own
- * pale veins (Marble006), in gold. Where they run and how they fray is the scan's; only
- * their colour changes, and the ground becomes a little calmer and blacker.
+ * ambientCG has a black marble with a few long, thin veins (Marble002), but they are pale
+ * and the ground is patchy. This turns the veins to gold and calms the ground. Where the
+ * veins run and how they fray is the scan's own.
  */
 async function goldVeins() {
-  const input = sharp(path.join(ACG, 'Marble006_4K-JPG_Color.jpg'), { limitInputPixels: false }).toColourspace('srgb').removeAlpha();
+  const input = sharp(path.join(ACG, 'Marble002_4K-JPG_Color.jpg'), { limitInputPixels: false }).toColourspace('srgb').removeAlpha();
   const { data, info } = await input.clone().raw().toBuffer({ resolveWithObject: true });
-  const soft = await input.clone().greyscale().blur(3.2).raw().toBuffer();
-  const broad = await input.clone().greyscale().blur(24).raw().toBuffer();
+  const soft = await input.clone().greyscale().blur(5).raw().toBuffer();
   const n = info.width * info.height, step = info.channels, wide = soft.length / n;
   const out = Buffer.alloc(n * 3);
   for (let i = 0; i < n; i++) {
     const own = (data[i * step] + data[i * step + 1] + data[i * step + 2]) / 765, near = soft[i * wide] / 255;
-    const vein = smooth(0.15, 0.31, near) * smooth(0.09, 0.26, own);
-    // Cream in the heart of a wide vein, old gold towards its edges.
-    const light = 0.55 * smooth(0.14, 0.42, own) + 0.45 * smooth(0.12, 0.27, broad[i * wide] / 255);
-    const ground = (own * 0.3 + near * 0.7) * 0.56 + 0.02;
-    const gold = [0.40 + 0.46 * light, 0.27 + 0.46 * light, 0.125 + 0.385 * light];
-    for (let c = 0; c < 3; c++) out[i * 3 + c] = 255 * (ground * [1.02, 1, 0.99][c] * (1 - vein) + gold[c] * vein);
+    const vein = smooth(0.205, 0.30, own) * smooth(0.15, 0.22, near);
+    // Old gold where the stone was grey, cream where it was palest.
+    const light = 0.7 * smooth(0.21, 0.44, own) + 0.3 * smooth(0.18, 0.36, near);
+    const halo = 0.05 * smooth(0.17, 0.28, near); // the stone warms a little beside a vein
+    const ground = 0.030 + own * 0.20;
+    const gold = [0.45 + 0.42 * light, 0.31 + 0.42 * light, 0.150 + 0.350 * light];
+    const base = [ground * 1.03 + halo, ground + halo * 0.68, ground * 0.98 + halo * 0.32];
+    for (let c = 0; c < 3; c++) out[i * 3 + c] = 255 * (base[c] * (1 - vein) + gold[c] * vein);
   }
   // Turned, so the veins run along the tile.
   return sharp(out, { raw: { width: info.width, height: info.height, channels: 3 }, limitInputPixels: false }).rotate(90).png({ compressionLevel: 1 }).toBuffer();
@@ -88,7 +89,7 @@ const jobs = {
       for (const [rel, v] of Object.entries(g.include ?? {})) await get(v.url, path.join(dir, rel));
       await get(`https://api.polyhaven.com/info/${src}`, path.join(dir, 'info.json'));
     }
-    await material('Marble006', '4K');
+    await material('Marble002', '4K');
     await material('Marble014', '1K');
     // The stone on our own tables. Ours are built in assets-src/ceramica.
     fs.mkdirSync(path.join(SRC, 'ceramica'), { recursive: true });
@@ -100,11 +101,11 @@ const jobs = {
   async tile() {
     const w = 1024, h = 2048, dir = path.join(OUT, 'tiles');
     const slab = sharp(await goldVeins());
-    const picks = [[0, 0], [1, 0], [2, 0], [3, 0], [0, 1], [2, 1]];
+    const picks = [[1, 1], [0, 0], [2, 0], [3, 1], [0, 1], [3, 0]];
     const faces = await Promise.all(picks.map(([x, y]) => slab.clone().extract({ left: x * w, top: y * h, width: w, height: h }).png().toBuffer()));
     await sharp({ create: { width: 3 * w, height: 2 * h, channels: 3, background: '#000000' } })
       .composite(faces.map((input, i) => ({ input, left: (i % 3) * w, top: Math.floor(i / 3) * h })))
-      .webp({ quality: 78, effort: 6 }).toFile(path.join(dir, 'nero-oro-atlas.webp'));
+      .webp({ quality: 84, effort: 6 }).toFile(path.join(dir, 'nero-oro-atlas.webp'));
     await sharp(faces[0]).resize(512, 1024).webp({ quality: 92 }).toFile(path.join(dir, 'nero-oro-face1-original.webp'));
     await sharp(faces[0]).rotate(90).resize(192, 96).webp({ quality: 82 }).toFile(path.join(dir, 'nero-oro-thumb.webp'));
   },
