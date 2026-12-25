@@ -23,12 +23,13 @@ Built in the same night after the kitchen, because it is the next step in the pl
 - The green cabinets get quite dark in the evening.
 
 ### Checks (software graphics)
-This is the complete run for the whole night's work (wall tiles, bathroom, kitchen and evening), on the final build, with software graphics, two browsers at a time and longer time limits than the project's own.
+This is the complete run for the whole night's work (wall tiles, bathroom, kitchen and evening), with software graphics, two browsers at a time and longer time limits than the project's own.
 - **Type check, lint and 197 unit tests** pass.
 - **Phone** (390 × 844, density 1): 42 passed, 1 failed. The failure is "every finish looks different": at density 1 Carving differs too little from Matt, as in earlier parts. At density 2, which the project uses, the same test passes. The limit was not changed.
 - **Laptop** (1440 × 900): 54 passed, none failed.
 - **Graphics memory** (in a 700 × 440 window, because these take too long at full size here): 5 of 5 passed. It stays flat over finishes, tiles, photos, all five rooms, painting and tiling the wall, and day and evening.
-- TABLET_RESULT
+- **Tablet** (820 × 1180): 34 passed, none failed.
+- **One thing changed after that run:** the pictures showed "Credits" lying over "Kitchen" on a tablet, which no test had caught. The top row now has its own place between the name and the corner buttons, and keeps the chosen room in sight when the screen turns. A new test measures it at eight screen sizes. After the fix only these were run again: rooms, button names, keyboard and evening on phone (9 passed), rooms and button names on tablet (5 passed), and rooms on laptop (3 passed).
 - **The approved living rooms are unharmed:** the first view of Cosy, Spacious and Grand by day is the same as in the approved 4B-2 build, every pixel of 504,000, in high mode (900 × 560). The same was true in light mode, checked on the kitchen build.
 - Going to evening and back gives the same daylight (difference under 0.02 of 255).
 - White marble by day, average of the colour check's patch: bathroom #e9eaed, kitchen #bfbebd (in shade), both neutral.
