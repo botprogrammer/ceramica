@@ -53,8 +53,9 @@ export const bathroomSpaciousCoastal: Room = {
 
   downlights: [[-0.4, -0.7], [0.4, -0.7], [-0.4, 0.9], [0.4, 0.9]],
 
-  light: { sun: 0.26, sky: 0.55, bounce: 3.4, sunColor: '#f6f7ff' },
-  exposure: 1.2,
+  light: { sun: .26, sky: .75, bounce: 5, sunColor: '#f6f7ff' },
+  exposure: 1.22,
+  viewTurn: 180, // keeps the low, yellow sun of the light photo off the white walls
   sun: { direction: [0.2, -0.76, 0.58], target: [-0.3, 0, -0.5] },
 
   // From the front right: the bath under the window, the shower and the washstand.

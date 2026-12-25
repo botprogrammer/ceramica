@@ -49,8 +49,9 @@ export const kitchenCosyCoastal: Room = {
 
   downlights: [[0, -0.7], [-0.95, 0.6], [0, 0.8]],
 
-  light: { ...coastal.light, bounce: 3 },
-  exposure: 1.05,
+  light: { sun: .2, sky: .42, bounce: 4.2, sunColor: '#f6f7ff' },
+  exposure: 1.25,
+  viewTurn: 180, // keeps the low, yellow sun of the light photo off the white walls
   sun: { direction: [0.6, -0.76, 0.12], target: [-0.4, 0, 0.1] },
 
   // From the front-left corner, across the floor into the corner of the cabinets.

@@ -47,14 +47,14 @@ export const kitchenGrandCoastal: Room = {
     { id: 'pot', model: 'coastal-pot', at: [2.3, 0, -2.12] },
     { id: 'plant', model: 'coastal-pachira', at: [2.3, 0.37, -2.12], turn: 40, on: 'pot' },
     // The island, its stools and its lamps
-    { id: 'island', model: 'coastal-island', at: [0.45, 0, -0.45] },
-    { id: 'lemons', model: 'coastal-lemons', at: [0.9, COUNTER, -0.5], on: 'island' },
-    { id: 'carafe', model: 'coastal-carafe', at: [-0.2, COUNTER, -0.45], on: 'island' },
-    { id: 'stool-1', model: 'coastal-bar-stool', at: [-0.2, 0, 0.15], turn: 172 },
-    { id: 'stool-2', model: 'coastal-bar-stool', at: [0.45, 0, 0.19], turn: 184 },
-    { id: 'stool-3', model: 'coastal-bar-stool', at: [1.1, 0, 0.15], turn: 190 },
-    { id: 'pendant-1', model: 'coastal-pendant', at: [0, 2.95, -0.45] },
-    { id: 'pendant-2', model: 'coastal-pendant', at: [1.12, 2.95, -0.45] },
+    { id: 'island', model: 'coastal-island', at: [0.75, 0, -0.45] },
+    { id: 'lemons', model: 'coastal-lemons', at: [1.2, COUNTER, -0.5], on: 'island' },
+    { id: 'carafe', model: 'coastal-carafe', at: [0.1, COUNTER, -0.45], on: 'island' },
+    { id: 'stool-1', model: 'coastal-bar-stool', at: [0.1, 0, 0.15], turn: 172 },
+    { id: 'stool-2', model: 'coastal-bar-stool', at: [0.75, 0, 0.19], turn: 184 },
+    { id: 'stool-3', model: 'coastal-bar-stool', at: [1.4, 0, 0.15], turn: 190 },
+    { id: 'pendant-1', model: 'coastal-pendant', at: [0.4, 2.95, -0.45] },
+    { id: 'pendant-2', model: 'coastal-pendant', at: [1.3, 2.95, -0.45] },
     // The niche
     { id: 'shelves', model: 'coastal-niche-shelves', at: [2.8, 0, -1.75], turn: -90 },
     { id: 'basket', model: 'coastal-basket', at: [2.93, 0.5, -1.75], turn: -80 },
@@ -71,14 +71,15 @@ export const kitchenGrandCoastal: Room = {
 
   downlights: [[-2.24, -1.4], [0, -1.4], [2.24, -1.4], [-2.24, 1.3], [0, 1.3], [2.24, 1.3]],
 
-  light: { ...coastal.light, bounce: 3 },
+  light: { ...coastal.light, bounce: 4.2 },
+  lampColor: '#e4ebfb', // makes up for two woven lamps and a lot of wood, so the floor isn't yellow in the evening
   exposure: 1.15,
   sun: { direction: [-0.6, -0.78, -0.12], target: [1.4, 0, 0.5] },
 
   // From the front left: over the island to the hob, with the doors on the right.
   camera: {
     eye: [-2.2, 1.6, 2.15],
-    lookAt: [0.35, 0.45, -1.35],
-    portrait: { eye: [-1.9, 1.6, 2.15], lookAt: [0.2, 0.4, -1.4] },
+    lookAt: [0.45, 0.45, -1.35],
+    portrait: { eye: [-1.9, 1.6, 2.15], lookAt: [0.4, 0.4, -1.4] },
   },
 };

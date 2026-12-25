@@ -5,7 +5,7 @@ import type { MaterialChange, Model } from './types';
 
 /** Washed linen catches a little light at its edges. */
 const LINEN: MaterialChange[] = [{ match: 'linen', sheenColor: '#77746c', sheenRoughness: 0.65 }];
-const WARM = '#ffeedb';
+const WARM = '#fff3e6';
 
 const file = (id: string) => `assets/models/${id}.glb`;
 const model = (id: string, label: string, more: Partial<Model> = {}): Model => ({ id, file: file(id), label, ...more });

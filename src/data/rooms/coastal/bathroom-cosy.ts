@@ -47,8 +47,9 @@ export const bathroomCosyCoastal: Room = {
 
   downlights: [[0, -0.75], [0, 0.6]],
 
-  light: { sun: 0.3, sky: 0.7, bounce: 3.6, sunColor: '#f6f7ff' },
+  light: { sun: .3, sky: .95, bounce: 5, sunColor: '#f6f7ff' },
   exposure: 1.35,
+  viewTurn: 180, // keeps the low, yellow sun of the light photo off the white walls
   sun: { direction: [0.22, -0.74, 0.6], target: [0, 0, -0.4] },
 
   // From the front-right corner
