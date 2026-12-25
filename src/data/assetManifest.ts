@@ -98,7 +98,7 @@ export const ASSETS: { url: string; bytes: number }[] = [
   },
   {
     "url": "assets/models/coastal-books.glb",
-    "bytes": 307416
+    "bytes": 292920
   },
   {
     "url": "assets/models/coastal-bowl.glb",
@@ -114,7 +114,7 @@ export const ASSETS: { url: string; bytes: number }[] = [
   },
   {
     "url": "assets/models/coastal-dining-chair.glb",
-    "bytes": 403952
+    "bytes": 389456
   },
   {
     "url": "assets/models/coastal-dining-table.glb",
@@ -126,7 +126,7 @@ export const ASSETS: { url: string; bytes: number }[] = [
   },
   {
     "url": "assets/models/coastal-lounge-chair.glb",
-    "bytes": 665696
+    "bytes": 651200
   },
   {
     "url": "assets/models/coastal-niche-shelves.glb",
@@ -166,11 +166,11 @@ export const ASSETS: { url: string; bytes: number }[] = [
   },
   {
     "url": "assets/models/coastal-sofa-small.glb",
-    "bytes": 1132564
+    "bytes": 1087080
   },
   {
     "url": "assets/models/coastal-sofa.glb",
-    "bytes": 1279288
+    "bytes": 1222072
   },
   {
     "url": "assets/models/coastal-succulent.glb",
@@ -414,15 +414,15 @@ export const ASSETS: { url: string; bytes: number }[] = [
   },
   {
     "url": "assets/tiles/terrazzo-atlas.webp",
-    "bytes": 296938
+    "bytes": 375754
   },
   {
     "url": "assets/tiles/terrazzo-face1-original.webp",
-    "bytes": 52126
+    "bytes": 68474
   },
   {
     "url": "assets/tiles/terrazzo-thumb.webp",
-    "bytes": 5376
+    "bytes": 5802
   },
   {
     "url": "assets/tiles/travertine-atlas.webp",
@@ -445,4 +445,4 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 2772
   }
 ];
-export const ASSET_BYTES = 30567427;
+export const ASSET_BYTES = 30516829;

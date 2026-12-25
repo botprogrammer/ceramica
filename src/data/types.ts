@@ -234,6 +234,10 @@ export type Room = {
   colors: { wall: string; ceiling: string; wood: string; brass: string; trim: string; sheer: string };
   /** How far the camera's exposure is opened up: 1 in a room with big windows, more in a darker one. */
   exposure: number;
+  /** Softer or stronger parts of the light, as times the usual: direct sun, the sky in the windows, and light reflected round the room. Missing = 1. */
+  light?: { sun?: number; sky?: number; bounce?: number; /** The sun's colour. */ sunColor?: string };
+  /** The colour of the ceiling lights in the evening. Missing = the usual warm white. */
+  lampColor?: string;
   sun: {
     /** Direction the sunlight travels. */
     direction: Vec3;

@@ -17,7 +17,7 @@ const LENS = 14; // how bright a ceiling light looks when you look into it
 
 function spotlight(room: Room, [x, z]: [number, number]) {
   const area = (room.width * room.depth) / room.downlights.length;
-  const light = new THREE.SpotLight(WARM, POWER * area * room.exposure, 0, HALF_ANGLE, 1, 2);
+  const light = new THREE.SpotLight(room.lampColor ?? WARM, POWER * area * room.exposure, 0, HALF_ANGLE, 1, 2);
   light.position.set(x, room.height - 0.02, z);
   light.target.position.set(x, 0, z);
   light.shadow.mapSize.set(1024, 1024);

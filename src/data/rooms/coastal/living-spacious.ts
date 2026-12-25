@@ -57,6 +57,7 @@ export const livingSpaciousCoastal: Room = {
 
   downlights: [[-2.14, -1.5], [0, -1.5], [2.14, -1.5], [-2.14, 1.5], [0, 1.5], [2.14, 1.5]],
 
+  light: { ...coastal.light, bounce: 3.3 },
   exposure: 1.2,
   // The sun stands over the sea on the right, so its light lies far across the floor.
   sun: { direction: [-0.6, -0.78, -0.12], target: [1.6, 0, 0.2] },

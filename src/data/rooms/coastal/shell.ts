@@ -8,8 +8,12 @@ export const coastal = {
   plaster: { round: 0.045 },
   mouldings: false,
   mirrors: [],
-  colors: { wall: '#f6f3ec', ceiling: '#f8f6f0', wood: '#f3f0e8', brass: '#e6dfd0', trim: '#f7f4ee', sheer: '#fbf8f1' },
+  colors: { wall: '#f4f3f0', ceiling: '#f5f4f1', wood: '#f3f0e8', brass: '#e6dfd0', trim: '#f7f4ee', sheer: '#fbf8f1' },
   exposure: 1.1,
+  // Less light straight from the doors and more of it reflected round the room: bright
+  // everywhere, and a pale tile still shows its pattern right by the glass.
+  light: { sun: 0.2, sky: 0.36, bounce: 2.5, sunColor: '#f6f7ff' },
+  lampColor: '#f4f5f8',
   viewTurn: 126,
 } satisfies Partial<Room>;
 

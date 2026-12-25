@@ -129,7 +129,9 @@ if (wanted('coastal-sea')) {
 
 /* ----------------------------------------------------------------- the tile */
 // "Terrazzo": 600 x 600 mm, four faces cut from one 4096 x 4096 scan (ambientCG Terrazzo013),
-// taken as 1.2 x 1.2 m. A face of 1024 px is 0.59 mm per pixel, like the other tiles.
+// taken as 0.6 x 0.6 m, which gives chips of up to 3 cm. The scan repeats without a seam, so
+// each face is the whole scan, started from another point and turned. Its chips are made
+// lighter: anything darker than the base keeps only part of its distance to it.
 if (wanted('terrazzo')) {
   const dir = path.join(SRC, 'ambientcg'), zip = path.join(dir, 'Terrazzo013_4K-JPG.zip'), colour = path.join(dir, 'Terrazzo013_4K-JPG_Color.jpg');
   if (!fs.existsSync(colour)) {
@@ -137,8 +139,15 @@ if (wanted('terrazzo')) {
     execFileSync('unzip', ['-o', '-q', zip, '-d', dir]);
     fs.rmSync(zip);
   }
-  const faces = await Promise.all([[0, 0], [1, 0], [0, 1], [1, 1]].map(([x, y]) => sharp(colour)
-    .extract({ left: x * 2048, top: y * 2048, width: 2048, height: 2048 }).resize(1024, 1024).png().toBuffer()));
+  const BASE = [234, 229, 222], KEEP_DARK = 0.62, SHADE = 0.95; // a touch darker all over, to stand out from white walls
+  const { data, info } = await sharp(colour).resize(1024, 1024).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  for (let i = 0; i < data.length; i++) if (data[i] < BASE[i % 3]) data[i] = Math.round(BASE[i % 3] + (data[i] - BASE[i % 3]) * KEEP_DARK);
+  for (let i = 0; i < data.length; i++) data[i] = Math.round(data[i] * SHADE);
+  const scan = await sharp(data, { raw: { width: info.width, height: info.height, channels: 3 } }).png().toBuffer();
+  const four = await sharp({ create: { width: 2048, height: 2048, channels: 3, background: '#ffffff' } })
+    .composite([[0, 0], [1024, 0], [0, 1024], [1024, 1024]].map(([left, top]) => ({ input: scan, left, top }))).png().toBuffer();
+  const faces = await Promise.all([[0, 0, 0], [530, 300, 90], [250, 700, 180], [780, 480, 270]].map(async ([left, top, turn]) => sharp(
+    await sharp(four).extract({ left, top, width: 1024, height: 1024 }).png().toBuffer()).rotate(turn).png().toBuffer()));
   const tiles = path.join(OUT, 'tiles');
   await sharp({ create: { width: 2048, height: 2048, channels: 3, background: '#ffffff' } })
     .composite(faces.map((input, i) => ({ input, left: (i % 2) * 1024, top: Math.floor(i / 2) * 1024 })))

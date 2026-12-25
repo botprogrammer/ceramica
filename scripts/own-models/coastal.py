@@ -71,7 +71,7 @@ def pictures():
             image.save(f'{OUT}/c-{name}.png')
     put(('pale', 'pale-n', 'pale-orm'), textures.wood(1024, 47, ((158, 130, 98), (208, 184, 150), (232, 214, 186)), .60, .62, .16, .62))
     put(('rattan', 'rattan-n', 'rattan-orm'), textures.wood(512, 53, ((146, 108, 70), (197, 163, 117), (223, 195, 152)), .56, .80, .10, .48))
-    put(('linen', 'linen-n'), textures.chunky(768, 46, 71, (246, 243, 236), .95))
+    put(('linen', 'linen-n'), textures.chunky(768, 46, 71, (246, 243, 236), .6))
     put(('blue', 'blue-n'), textures.chunky(512, 48, 72, (160, 179, 192), .9))
     put(('deep', 'deep-n'), textures.chunky(512, 48, 73, (112, 138, 157), .9))
     put(('stripe', 'stripe-n'), stripes())
@@ -179,8 +179,8 @@ def skirt(name, hx0, hx1, hy0, hy1, top, mat, step=.022, seed=3, corner=.03):
 def sofa(k, width, seats, seed=0, throw=True):
     """A deep, low sofa in a loose cover of white linen that hangs to the floor.
 
-    Everything soft is blown up or let fall by the cloth simulation, a little too large
-    for its filling, so it creases the way washed linen does.
+    Everything soft is blown up or let fall by the cloth simulation. The cushions are filled
+    full, so they are round and smooth; the cover under them is a little looser.
     """
     D, ARM, BACK, SEAM = 1.00, .22, .22, .285   # depth, thickness of arms and back, height of the skirt's seam
     front, back = -D / 2, D / 2
@@ -192,23 +192,23 @@ def sofa(k, width, seats, seed=0, throw=True):
     core.modifiers.clear()
     bpy.data.objects.remove(core, do_unlink=True)
 
-    def soft(name, w, d, h, at, fill, give, n, mat=k.linen, tilt=0, spin=0, roll=0, corner=.05, bend=.9, stiff=26, step=.022, welt=.0038):
-        for ob in box_cushion(name, w, d, h, mat, fill=fill, seed=seed + n, corner=corner, give=give, bend=bend, stiff=stiff, step=step, frames=34, welt=welt):
+    def soft(name, w, d, h, at, fill, give, n, mat=k.linen, tilt=0, spin=0, roll=0, corner=.05, bend=.9, stiff=26, step=.022, welt=.0038, smooth=0):
+        for ob in box_cushion(name, w, d, h, mat, fill=fill, seed=seed + n, corner=corner, give=give, bend=bend, stiff=stiff, step=step, frames=34, welt=welt, smooth=smooth):
             move(ob, at, tilt=tilt, spin=spin, roll=roll)
 
     # The deck, the back and the arms, each in its own part of the cover.
     soft('deck', 2 * W - .03, D - .03, .10, (0, 0, SEAM + .045), .3, 0, 1, bend=3, stiff=60, step=.04, welt=.0042)
-    soft('back', 2 * W - .02, BACK, .50, (0, back - BACK / 2 - .005, SEAM + .245), .75, -.018, 2, corner=.07, step=.026)
+    soft('back', 2 * W - .02, BACK, .50, (0, back - BACK / 2 - .005, SEAM + .245), .9, 0, 2, corner=.07, bend=3, stiff=50, step=.026)
     for s in (-1, 1):
-        soft(f'arm{s}', ARM, D - .02, .33, (s * (W - ARM / 2 - .004), 0, SEAM + .165), .9, -.022, 5 + s, corner=.07, step=.024)
+        soft(f'arm{s}', ARM, D - .02, .33, (s * (W - ARM / 2 - .004), 0, SEAM + .165), 1.0, 0, 5 + s, corner=.07, bend=3, stiff=50, step=.024)
     # Loose cushions.
     inner = 2 * W - 2 * ARM - .03
     w = inner / seats
     for i in range(seats):
         x = -inner / 2 + w * (i + .5)
         lean = (-1, .6, -.4)[i % 3]
-        soft(f'seat{i}', w - .002, D - BACK - .035, .165, (x, front + (D - BACK) / 2 + .002, SEAM + .155), 1.0, -.026, 10 + i, corner=.055, bend=.6, stiff=20, step=.019)
-        soft(f'cushion{i}', w - .015, .50, .17, (x + .004 * lean, back - BACK - .115, SEAM + .455), 1.5, -.050, 20 + i, tilt=76, spin=lean * 1.3, roll=lean * 1.1, corner=.07, bend=.3, stiff=16, step=.019)
+        soft(f'seat{i}', w - .002, D - BACK - .035, .165, (x, front + (D - BACK) / 2 + .002, SEAM + .155), 1.7, .004, 10 + i, corner=.06, bend=5, stiff=60, step=.02, smooth=14)
+        soft(f'cushion{i}', w - .012, .50, .16, (x + .004 * lean, back - BACK - .115, SEAM + .455), 2.6, .004, 20 + i, tilt=76, spin=lean * .8, roll=lean * .5, corner=.08, bend=5, stiff=55, step=.02, smooth=14)
     # Cushions somebody left there.
     top = SEAM + .25
     x0 = -inner / 2

@@ -76,6 +76,7 @@ export const livingGrandCoastal: Room = {
     [-3.125, 2.4], [0.625, 2.4], [3.125, 2.4],
   ],
 
+  light: { ...coastal.light, bounce: 3 },
   exposure: 0.95,
   // High sun from the sea: long patches of light through the doors.
   sun: { direction: [-0.25, -0.78, 0.58], target: [-1.6, 0, -2.2] },
@@ -84,6 +85,6 @@ export const livingGrandCoastal: Room = {
   camera: {
     eye: [3.1, 1.55, 3.35],
     lookAt: [-0.6, 0.5, -3.0],
-    portrait: { eye: [3.9, 1.55, 3.3], lookAt: [-0.6, 0.35, -3.2] },
+    portrait: { eye: [2.2, 1.55, 3.35], lookAt: [-2.9, 0.35, -1.9] },
   },
 };

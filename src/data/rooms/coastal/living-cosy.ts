@@ -56,6 +56,6 @@ export const livingCosyCoastal: Room = {
   camera: {
     eye: [-1.55, 1.5, 2.05],
     lookAt: [0.7, 0.6, -1.75],
-    portrait: { eye: [-1.9, 1.5, 2.05], lookAt: [0.75, 0.4, -1.6] },
+    portrait: { eye: [-2.1, 1.5, 1.95], lookAt: [1.35, 0.4, -0.95] },
   },
 };

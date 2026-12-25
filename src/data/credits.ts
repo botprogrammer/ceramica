@@ -42,7 +42,7 @@ export const credits: Credit[] = [
   { what: 'Potted Plant 04', usedAs: 'Small plant (Coastal)', author: 'James Ray Cock, Poly Haven', licence: 'CC0 1.0', source: PH + 'potted_plant_04', changes: WEBP },
   { what: 'Pachira Aquatica 01', usedAs: 'Large plant (Coastal)', author: 'Rob Tuytel, Rico Cilliers, Poly Haven', licence: 'CC0 1.0', source: PH + 'pachira_aquatica_01', changes: 'One of its four plants kept, and put in a pot of our own. ' + WEBP },
   { what: 'Thompsons Beach Overlook HDRI', usedAs: 'The sea outside the windows (Coastal)', author: 'Dario Barresi, Poly Haven', licence: 'CC0 1.0', source: PH + 'thompsons_beach_overlook', changes: 'Tonemapped image cropped to the band round the horizon and resized to 4096 px.' },
-  { what: 'Terrazzo 013', usedAs: 'Sample tile (four faces cut from one scan)', author: 'Lennart Demes, ambientCG', licence: 'CC0 1.0', source: 'https://ambientcg.com/view?id=Terrazzo013', changes: 'Cut into four 600 × 600 mm faces and converted to WebP. Colour not changed.' },
+  { what: 'Terrazzo 013', usedAs: 'Sample tile (four faces made from one scan)', author: 'Lennart Demes, ambientCG', licence: 'CC0 1.0', source: 'https://ambientcg.com/view?id=Terrazzo013', changes: 'Four 600 × 600 mm faces made from one scan, its dark chips lightened and the whole a little darker, converted to WebP.' },
   { what: 'Ninomaru Teien HDRI', usedAs: 'Garden outside the window and its light', author: 'Greg Zaal, Poly Haven', licence: 'CC0 1.0', source: PH + 'ninomaru_teien', changes: 'HDR halved to 512 × 256 for light; tonemapped image resized to 2048 px for the view.' },
 ];
 

@@ -16,7 +16,7 @@ const SKY_LIGHT = 7.0; // brightness of the sky seen through an opening
 // Plain white, not the windows' faint blue: a room tiled all over has no cream walls to
 // warm the light, and white marble must still read neutral.
 function skylight({ x, z, width, depth }: NonNullable<Room['skylight']>, room: Room) {
-  const light = new THREE.RectAreaLight('#f7f7f7', SKY_LIGHT * room.exposure, width, depth);
+  const light = new THREE.RectAreaLight('#f7f7f7', SKY_LIGHT * room.exposure * (room.light?.sky ?? 1), width, depth);
   light.position.set(x, room.height - 0.01, z);
   light.lookAt(x, 0, z);
   return light;
@@ -24,7 +24,7 @@ function skylight({ x, z, width, depth }: NonNullable<Room['skylight']>, room: R
 
 export function Lights({ room }: { room: Room }) {
   const sun = useMemo(() => {
-    const light = new THREE.DirectionalLight('#fff4e2', 7.5 * room.exposure);
+    const light = new THREE.DirectionalLight(room.light?.sunColor ?? '#fff4e2', 7.5 * room.exposure * (room.light?.sun ?? 1));
     const dir = new THREE.Vector3(...room.sun.direction).normalize();
     light.target.position.set(...room.sun.target);
     light.position.copy(light.target.position).addScaledVector(dir, -12);
@@ -42,7 +42,7 @@ export function Lights({ room }: { room: Room }) {
 
   const sky = useMemo(() => [...room.openings.map((o) => {
     const f = wallFrame(room, o.wall);
-    const light = new THREE.RectAreaLight('#f4f6fb', SKY_LIGHT * room.exposure, o.width, o.head - o.sill);
+    const light = new THREE.RectAreaLight('#f4f6fb', SKY_LIGHT * room.exposure * (room.light?.sky ?? 1), o.width, o.head - o.sill);
     const at = wallToRoom(f, o.center, -0.02);
     const inward = wallToRoom(f, o.center, 1);
     light.position.set(at.x, (o.sill + o.head) / 2, at.z);

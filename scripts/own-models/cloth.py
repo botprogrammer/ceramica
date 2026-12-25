@@ -118,9 +118,9 @@ def pillow(name, w, h, mat, fill=5.0, seed=1, uv=.10, frames=34):
     return simulate(ob, frames, mass=.18, stiff=9, bend=.12, air=3, pressure=fill, gravity=0, shrink=-.02)
 
 
-def box_cushion(name, w, d, h, mat, fill=1.0, seed=1, uv=.16, corner=.05, step=.022, frames=30, welt=.0042, stiff=60, bend=3.0, give=0.0):
+def box_cushion(name, w, d, h, mat, fill=1.0, seed=1, uv=.16, corner=.05, step=.022, frames=30, welt=.0042, stiff=60, bend=3.0, give=0.0, smooth=0):
     """A sewn box cushion (top, bottom and a side strip) that is blown up, with piping along its seams.
-    Lies flat, its middle at the origin."""
+    Lies flat, its middle at the origin. `smooth` irons out the small creases afterwards, that many times over."""
     rng = random.Random(seed)
     n = [max(3, round(s / step)) for s in (w, d, h)]
     v, at, rest = [], {}, []
@@ -165,6 +165,11 @@ def box_cushion(name, w, d, h, mat, fill=1.0, seed=1, uv=.16, corner=.05, step=.
             q = rest[ob.data.loops[li].vertex_index]
             lay.data[li].uv = (q[a] / uv + du, q[b] / uv + dv)
     simulate(ob, frames, mass=.3, stiff=stiff, bend=bend, air=3, pressure=fill, gravity=0, shrink=give)
+    if smooth:
+        iron = ob.modifiers.new('iron', 'SMOOTH')
+        iron.factor, iron.iterations = .5, smooth
+        apply(ob)
+        ob.data.shade_smooth()
     parts = [ob]
     if welt:
         for m, loop in enumerate(seams):
