@@ -154,8 +154,8 @@ def shower(k):
     return cake
 
 
-def shower_screen(k, L=1.10):
-    """A glazed screen of black steel bars, 1100 x 2150 mm. The wall is at y = 0; it stands along -y."""
+def shower_screen(k, L=1.10, n=2, m=4):
+    """A glazed screen of black steel bars, 2150 mm high and L long, n panes wide and m high. The wall is at y = 0; it stands along -y."""
     kit(k)
     glass = material('clear_glass', '#f3f8f6', .02, alpha=.09)
     H, f = 2.15, .036
@@ -163,7 +163,6 @@ def shower_screen(k, L=1.10):
         box('post', (-.016, y - f / 2, 0), (.016, y + f / 2, H), k.steel, .0018, 1)
     for z in (f / 2, H - f / 2):
         bar('rail', (0, -L + f, z), (0, -f, z), .032, f, k.steel, .0018)
-    n, m = 2, 4
     for i in range(1, n):
         y = -L * i / n
         box('bar', (-.011, y - .010, f), (.011, y + .010, H - f), k.steel, .0012, 1)
@@ -284,6 +283,7 @@ MODELS = {
     'industrial-basin-tap': basin_tap,
     'industrial-shower': shower,
     'industrial-shower-screen': shower_screen,
+    'industrial-shower-screen-short': lambda k: shower_screen(k, .74, 1, 3),
     'industrial-bathtub': bathtub,
     'industrial-tub-filler': tub_filler,
     'industrial-towel-ladder': towel_ladder,

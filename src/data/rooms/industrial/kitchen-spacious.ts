@@ -62,7 +62,7 @@ export const kitchenSpaciousIndustrial: Room = {
 
   sun: { direction: [0.2, -0.62, 0.62], target: [0.1, 0, 0.2] },
   exposure: 1.35,
-  light: { sun: 0.22, sky: 0.42, bounce: 1.7, fill: 1.1, lampColor },
+  light: { sun: 0.22, sky: 0.42, bounce: 1.7, fill: 1.1, lampColor, lamps: 1.35, eveningBounce: 2.3 },
   viewTurn: 126,
 
   camera: {

@@ -29,12 +29,12 @@ export const bedroomSpaciousDarkLuxury: Room = {
     { id: 'drape-right', model: 'dark-drape-290', at: [2.11, 0, -2.18], turn: 180 },
     // Left wall: walnut, and the bed between its two bedside tables and wall lamps
     { id: 'walnut', model: 'dark-wall-bedroom-spacious', at: [-2.4, 0, 0], turn: 90 },
-    { id: 'bed', model: 'dark-bed-king', at: [-2.35, 0, -0.35], turn: 90 },
-    { id: 'nightstand-back', model: 'dark-nightstand', at: [-2.29, 0, -1.6], turn: 90 },
-    { id: 'nightstand-front', model: 'dark-nightstand', at: [-2.29, 0, 0.9], turn: 90 },
-    { id: 'goblets', model: 'dark-goblets', at: [-2.08, 0.52, 0.9], turn: 60, scale: 0.6, on: 'nightstand-front' },
-    { id: 'sconce-back', model: 'dark-sconce', at: [-2.36, 1.62, -1.6], turn: 90 },
-    { id: 'sconce-front', model: 'dark-sconce', at: [-2.36, 1.62, 0.9], turn: 90 },
+    { id: 'bed', model: 'dark-bed-king', at: [-2.35, 0, -0.76], turn: 90 },
+    { id: 'nightstand-back', model: 'dark-nightstand', at: [-2.29, 0, -2.01], turn: 90 },
+    { id: 'nightstand-front', model: 'dark-nightstand', at: [-2.29, 0, 0.49], turn: 90 },
+    { id: 'goblets', model: 'dark-goblets', at: [-2.08, 0.52, 0.49], turn: 60, scale: 0.6, on: 'nightstand-front' },
+    { id: 'sconce-back', model: 'dark-sconce', at: [-2.36, 1.62, -2.01], turn: 90 },
+    { id: 'sconce-front', model: 'dark-sconce', at: [-2.36, 1.62, 0.49], turn: 90 },
     { id: 'art', model: 'dark-art', at: [-1.3, 1.72, -2.285] },
     // By the glass
     { id: 'armchair', model: 'dark-barrel-chair', at: [1.62, 0, -1.4], turn: -36 },
@@ -60,8 +60,8 @@ export const bedroomSpaciousDarkLuxury: Room = {
 
   // From the front right, across the open floor to the bed and the glass
   camera: {
-    eye: [1.42, 1.55, 1.95],
-    lookAt: [-0.42, 0.3, -1.25],
-    portrait: { eye: [1.42, 1.55, 1.95], lookAt: [-0.85, 0.22, -0.95] },
+    eye: [1.3, 1.55, 2.0],
+    lookAt: [-0.1, 0.1, -0.8],
+    portrait: { eye: [1.1, 1.55, 2.0], lookAt: [-0.5, 0.02, -0.85] },
   },
 };

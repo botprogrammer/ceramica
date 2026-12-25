@@ -29,7 +29,8 @@ export const bathroomCosyIndustrial: Room = {
     // Shower, back left
     { id: 'shower', model: 'industrial-shower', at: [-0.62, 0, -1.35] },
     { id: 'drain', model: 'industrial-drain', at: [-0.62, 0.001, -1.22] },
-    { id: 'screen', model: 'industrial-shower-screen', at: [-0.06, 0, -1.35] },
+    // A short, open screen: the long one stood between the visitor and the floor.
+    { id: 'screen', model: 'industrial-shower-screen-short', at: [-0.06, 0, -1.35] },
     // Washstand, right of the screen
     { id: 'washstand', model: 'industrial-washstand-small', at: [0.56, 0, -1.35] },
     { id: 'basin', model: 'industrial-basin', at: [0.56, 0.78, -1.06], on: 'washstand' },
@@ -55,8 +56,8 @@ export const bathroomCosyIndustrial: Room = {
   viewTurn: 126,
 
   camera: {
-    eye: [-0.7, 1.55, 1.02],
-    lookAt: [0.1, 0.62, -1.05],
-    portrait: { eye: [-0.6, 1.55, 1.02], lookAt: [0.1, 0.75, -1.3] },
+    eye: [-0.15, 1.55, 1.1],
+    lookAt: [0.08, 0.4, -0.85],
+    portrait: { eye: [0.1, 1.55, 1.1], lookAt: [0.05, 0.3, -0.9] },
   },
 };

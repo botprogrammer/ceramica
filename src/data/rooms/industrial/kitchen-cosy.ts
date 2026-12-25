@@ -57,7 +57,7 @@ export const kitchenCosyIndustrial: Room = {
 
   sun: { direction: [-0.72, -0.62, 0.2], target: [-0.2, 0, 0.1] },
   exposure: 1.55,
-  light: { sun: 0.2, sky: 0.4, bounce: 1.8, fill: 1.3, lampColor },
+  light: { sun: 0.2, sky: 0.4, bounce: 1.8, fill: 1.3, lampColor, lamps: 1.5, eveningBounce: 2.3 },
   viewTurn: 126,
 
   camera: {

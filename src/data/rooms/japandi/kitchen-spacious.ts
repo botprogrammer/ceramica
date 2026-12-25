@@ -61,7 +61,7 @@ export const kitchenSpaciousJapandi: Room = {
 
   sun: { direction: [0.62, -0.74, -0.12], target: [-0.4, 0, 0] },
   exposure: 1.02,
-  light: { ...light, sun: 0.42, sky: 0.7 },
+  light: { ...light, sun: 0.42, sky: 0.7, lamps: 1.7, eveningBounce: 1.2 },
   viewTurn: 126,
 
   camera: {

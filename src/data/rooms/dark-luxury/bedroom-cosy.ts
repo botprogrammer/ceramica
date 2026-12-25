@@ -26,13 +26,11 @@ export const bedroomCosyDarkLuxury: Room = {
 
   furniture: [
     { id: 'drape', model: 'dark-drape-270', at: [-0.06, 0, -1.98] },
-    // Right wall: walnut, and the bed between its two bedside tables
+    // Right wall: walnut, and the bed far back with one bedside table, so that the floor in front stays open
     { id: 'walnut', model: 'dark-wall-bedroom-cosy', at: [1.8, 0, 0], turn: -90 },
-    { id: 'bed', model: 'dark-bed-queen', at: [1.75, 0, -0.62], turn: -90 },
-    { id: 'nightstand-back', model: 'dark-nightstand', at: [1.69, 0, -1.72], turn: -90 },
-    { id: 'lamp-back', model: 'dark-table-lamp', at: [1.5, 0.52, -1.72], turn: -90, on: 'nightstand-back' },
-    { id: 'nightstand-front', model: 'dark-nightstand', at: [1.69, 0, 0.48], turn: -90 },
-    { id: 'lamp-front', model: 'dark-table-lamp', at: [1.5, 0.52, 0.48], turn: -90, on: 'nightstand-front' },
+    { id: 'bed', model: 'dark-bed-queen', at: [1.75, 0, -1.08], turn: -90 },
+    { id: 'nightstand', model: 'dark-nightstand', at: [1.69, 0, 0.02], turn: -90 },
+    { id: 'lamp', model: 'dark-table-lamp', at: [1.5, 0.52, 0.02], turn: -90, on: 'nightstand' },
     { id: 'art', model: 'dark-art', at: [0.85, 1.6, -2.085], scale: 0.8 },
     // Behind the visitor
     { id: 'planter', model: 'dark-planter', at: [1.45, 0, 1.75] },
@@ -51,8 +49,8 @@ export const bedroomCosyDarkLuxury: Room = {
 
   // From the front-left corner, across the open floor to the bed and the glass
   camera: {
-    eye: [-1.1, 1.55, 1.78],
-    lookAt: [0.12, 0.3, -1.1],
-    portrait: { eye: [-1.2, 1.55, 1.78], lookAt: [0.3, 0.15, -1.0] },
+    eye: [-1.3, 1.55, 1.85],
+    lookAt: [0.35, 0.1, -0.7],
+    portrait: { eye: [-0.9, 1.55, 1.85], lookAt: [0.1, 0, -0.6] },
   },
 };

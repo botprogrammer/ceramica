@@ -84,6 +84,7 @@ export const industrialModels: Model[] = [
   model('basin-tap', 'Tap'),
   model('shower', 'Shower'),
   model('shower-screen', 'Shower screen'),
+  model('shower-screen-short', 'Shower screen'),
   model('bathtub', 'Bath tub'),
   model('tub-filler', 'Bath tap'),
   model('towel-ladder', 'Towel warmer'),
