@@ -10,9 +10,14 @@ const metres = (r: Room) => `${r.width} × ${r.depth} m`;
 
 export function RoomPicker({ rooms, current, onPick }: Props) {
   const row = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => { // cheap, so after every change
-    const r = row.current, on = r?.querySelector<HTMLElement>('.on');
-    if (r && on) r.scrollLeft = on.offsetLeft - (r.clientWidth - on.offsetWidth) / 2;
+  useLayoutEffect(() => { // after every change (it is cheap), and when the phone is turned
+    const centre = () => {
+      const r = row.current, on = r?.querySelector<HTMLElement>('.on');
+      if (r && on) r.scrollLeft = on.offsetLeft - (r.clientWidth - on.offsetWidth) / 2;
+    };
+    centre();
+    addEventListener('resize', centre);
+    return () => removeEventListener('resize', centre);
   });
   return (
     <div className="rooms" role="group" aria-label="Room" ref={row}>

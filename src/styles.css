@@ -267,6 +267,16 @@ p.choices { color: var(--muted); padding-left: 10px; }
   .compare { top: calc(218px + var(--safe-t)); }
   .hint { bottom: calc(24px + var(--safe-b)); }
 }
+/* Tablets, small windows and phones held sideways: the rooms sit between the name on the
+   left and the corner buttons on the right (238 px), and scroll sideways if they don't fit. */
+@media (min-width: 601px) and (max-width: 1000px) {
+  .rooms {
+    --from: calc(148px + env(safe-area-inset-left, 0px));
+    left: var(--from); transform: none; max-width: calc(100vw - var(--from) - 238px - env(safe-area-inset-right, 0px));
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .rooms button { flex: none; }
+}
 /* Phones, sideways: a wide view with one slim row of controls along the top. */
 @media (max-height: 500px) and (orientation: landscape) {
   .stage::after { height: calc(80px + var(--safe-t)); }
@@ -274,7 +284,7 @@ p.choices { color: var(--muted); padding-left: 10px; }
   .brand .word { font-size: 18px; }
   .brand .sub { display: none; }
   .corner { top: 8px; }
-  .rooms { top: 8px; }
+  .rooms { top: 8px; --from: calc(104px + env(safe-area-inset-left, 0px)); }
   .rooms button { font-size: 13px; min-height: 32px; padding: 0 12px; }
   .card {
     top: 54px; bottom: auto; left: auto; right: calc(14px + env(safe-area-inset-right, 0px));

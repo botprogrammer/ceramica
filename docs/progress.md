@@ -23,7 +23,21 @@ Built in the same night after the kitchen, because it is the next step in the pl
 - The green cabinets get quite dark in the evening.
 
 ### Checks (software graphics)
-CHECKS_4C
+This is the complete run for the whole night's work (wall tiles, bathroom, kitchen and evening), on the final build, with software graphics, two browsers at a time and longer time limits than the project's own.
+- **Type check, lint and 197 unit tests** pass.
+- **Phone** (390 × 844, density 1): 42 passed, 1 failed. The failure is "every finish looks different": at density 1 Carving differs too little from Matt, as in earlier parts. At density 2, which the project uses, the same test passes. The limit was not changed.
+- **Laptop** (1440 × 900): 54 passed, none failed.
+- **Graphics memory** (in a 700 × 440 window, because these take too long at full size here): 5 of 5 passed. It stays flat over finishes, tiles, photos, all five rooms, painting and tiling the wall, and day and evening.
+- TABLET_RESULT
+- **The approved living rooms are unharmed:** the first view of Cosy, Spacious and Grand by day is the same as in the approved 4B-2 build, every pixel of 504,000, in high mode (900 × 560). The same was true in light mode, checked on the kitchen build.
+- Going to evening and back gives the same daylight (difference under 0.02 of 255).
+- White marble by day, average of the colour check's patch: bathroom #e9eaed, kitchen #bfbebd (in shade), both neutral.
+
+**Not checked:** the frame rate, any real phone or tablet, Safari, and `npm run check` on the owner's laptop.
+
+Screenshots in `shots/p4c/`, drawn in high mode, on phone, tablet and laptop: the tiled wall in Spacious, and the living room, bathroom and kitchen by day and in the evening. `scripts/screenshots.mjs` was extended for the new rooms but not run, as it needs a graphics card.
+
+The preview link holds this build.
 
 ## Part 6: kitchen (branch `part-6`, built overnight 25 Dec 2026, waiting for the owner's OK)
 
@@ -45,7 +59,9 @@ Built in a chat session, not in Claude Code, while the owner slept; he waived th
 - The hood hides the tile's best spot, right above the hob, from a standing visitor.
 - On a phone held sideways, "Statuario Bianco" is cut to "Statuario …" on the card.
 
-CHECKS_ALL
+### Checks (software graphics)
+- 197 unit tests, type check and lint pass. All 40 browser tests that ran on phone passed, and so did the 26 laptop tests that finished before the run was moved to the evening build.
+- The complete run is under Part 4C, whose branch holds this part too.
 
 ## Part 5: bathroom (branch `part-5`, built overnight 25 Dec 2026, waiting for the owner's OK)
 
