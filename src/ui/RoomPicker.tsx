@@ -1,6 +1,6 @@
 // The room switch: which kind of room, then how big. On a wide screen all four rooms are
 // in view, one click each. On a narrower one they fold into a button that opens a short
-// menu, and the sizes stay beside it. styles.css decides which, at 1100 px.
+// menu, and the sizes stay beside it. styles.css decides which, at 1200 px.
 import { useEffect, useRef, useState } from 'react';
 import { places, roomOf, sizes } from '../data/rooms';
 import type { Place, Room } from '../data/types';

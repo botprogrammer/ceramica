@@ -200,7 +200,7 @@ export function App() {
       <div className={`hud${hidden ? ' hud-hidden' : ''}`}>
         <header className="brand">
           <span className="word">Ceramica</span>
-          <span className="sub">{room.width} × {room.depth} m · preview</span>
+          <span className="sub">{room.width} × {room.depth} m<span className="note"> · preview</span></span>
         </header>
 
         {ready && (

@@ -34,9 +34,10 @@ Each was checked against its source's own licence file (the Khronos `LICENSE.md`
 | Travertine 014 (ambientCG) | Sample tile, textured | Lennart Demes | CC0 1.0 | Yes |
 | Ninomaru Teien HDRI (Poly Haven) | Garden view and its light | Greg Zaal | CC0 1.0 | Yes |
 | Artwork in the picture frame | Art | Made for Ceramica | Ours | Yes |
-| 15 bathroom models: toilet, vanity, basin, basin tap, mirror frame, wall lamp, shower, shower glass, shower shelf, drain, towel rail, folded towels, soap set, teak door, bath mat | Bathroom (soap set and door also in the kitchen) | Made for Ceramica (`scripts/own-models/bathroom.py`) | Ours | Yes |
-| 13 kitchen models: two runs of cabinets, tap, hob, hood, shelf, tall units, spice jars, crockery, chopping boards, utensils, fruit bowl, kettle | Kitchen | Made for Ceramica (`scripts/own-models/kitchen.py`) | Ours | Yes |
-| Teak grain and towel pile textures | On our own models | Made for Ceramica (`scripts/own-models/textures.py`, drawn from numbers) | Ours | Yes |
+| 6 bedroom models: two beds, bedside table, table lamp, wardrobe, bench; the bed linen is a cloth simulation | Bedroom | Made for Ceramica (`scripts/own-models/bedroom.py`, `cloth.py`) | Ours | Yes |
+| 20 bathroom models: toilet, three vanities, bath, bath tap, teak stool, basin, basin tap, mirror frame, wall lamp, shower, shower glass, shower shelf, drain, towel rail, folded towels, soap set, teak door, bath mat | Bathroom (soap set and door also in other rooms) | Made for Ceramica (`scripts/own-models/bathroom.py`) | Ours | Yes |
+| 20 kitchen models: four runs of cabinets, two sets of tall units, oven tower, island, bar stool, pendant lamp, tap, hob, hood, shelf, tall units, spice jars, crockery, chopping boards, utensils, fruit bowl, kettle | Kitchen | Made for Ceramica (`scripts/own-models/kitchen.py`) | Ours | Yes |
+| Teak grain, cane weave, linen and towel pile textures | On our own models | Made for Ceramica (`scripts/own-models/textures.py`, drawn from numbers) | Ours | Yes |
 
 Our own models are written as Python scripts and built with Blender's Python package, `bpy`. Blender is GPL, but what you make with it is yours, and no part of Blender ships with the app. They are generic designs: no brand, logo or copied product.
 

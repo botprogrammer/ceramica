@@ -62,13 +62,13 @@ export const bathroomGrand: Room = {
 
   // Through the skylight onto the floor before the vanity, and through the window onto the bath.
   sun: { direction: [0.3, -0.9, -0.16], target: [-0.6, 0, -0.5] },
-  exposure: 1.1,
+  exposure: 1,
   viewTurn: 40,
 
   // From the front right: the bath under the window, and the two mirrors
   camera: {
     eye: [1.95, 1.55, 1.85],
     lookAt: [-1.0, 0.72, -1.7],
-    portrait: { eye: [1.5, 1.55, 1.85], lookAt: [-0.62, 0.72, -1.9] },
+    portrait: { eye: [1.55, 1.55, 1.9], lookAt: [-1.45, 0.55, -0.85] },
   },
 };

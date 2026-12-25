@@ -35,7 +35,7 @@ test('another room opens in the size you were in', async ({ page }) => {
 });
 
 test('the room menu opens, closes with Escape or a tap beside it, and works from the keyboard', async ({ page, viewport }) => {
-  test.skip(viewport!.width > 1100, 'on a wide screen all four rooms are in view');
+  test.skip(viewport!.width > 1200, 'on a wide screen all four rooms are in view');
   await openRoom(page);
   const menu = page.getByRole('button', { name: 'Change room: Living room' });
   const list = page.getByRole('group', { name: 'Room', exact: true });
@@ -108,7 +108,7 @@ test.describe('upright phone', () => {
 test('the top row never overlaps itself, on any screen', async ({ page, hasTouch }) => {
   test.skip(!hasTouch, 'with a touch screen the corner is at its widest: it has the full-screen button');
   await openRoom(page);
-  for (const [width, height] of [[390, 844], [360, 740], [844, 390], [667, 375], [768, 1024], [820, 1180], [1024, 768], [1101, 800], [1280, 800]]) {
+  for (const [width, height] of [[390, 844], [360, 740], [844, 390], [667, 375], [768, 1024], [820, 1180], [1024, 768], [1201, 800], [1280, 800]]) {
     await page.setViewportSize({ width, height });
     await page.waitForTimeout(500);
     const [name, row, corner] = await Promise.all(['.brand', '.rooms', '.corner'].map(async (c) => (await page.locator(c).boundingBox())!));
