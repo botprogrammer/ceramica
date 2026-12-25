@@ -9,8 +9,9 @@ import bpy
 import numpy as np
 from mathutils import Vector
 from PIL import Image
-from shapes import add, apply, box, lathe, loft, material, tube, wood_uv
-from cloth import box_cushion, collide, move, pillow, simulate, thicken
+from shapes import add, apply, box, flat_uv, lathe, loft, material, tube, wood_uv
+from bedroom import channels
+from cloth import box_cushion, collide, move, pillow, sheet, simulate, thicken
 from textures import noise, normal_map, wood
 
 TAU = 2 * math.pi
@@ -456,25 +457,27 @@ def art(k):
 
 # --------------------------------------------------------------- cabinets
 
-def console(k):
-    """A low walnut sideboard, 1.6 m wide: ribbed doors with rounded ends, an ivory marble top, a gold foot."""
+def cabinet(k, W, D, H, r=.13, foot=.085, pulls=(), pull=(.36, .53), stone=.034):
+    """A walnut cabinet with ribbed fronts, rounded at both ends, under a slab of ivory marble.
+    It stands on a gold foot, or hangs on the wall if `foot` is 0. `pulls`: where its doors meet."""
     materials(k)
-    W, D, H = 1.60, .42, .74
-    r = .13
+    quarter = lambda m: [math.pi / 2 * q / m for q in range(m + 1)]
     outline = lambda grow, m=10: [(-W / 2 - grow, 0), (W / 2 + grow, 0)] + \
-        [(W / 2 - r + (r + grow) * math.cos(a), -D + r - (r + grow) * math.sin(a)) for a in [math.pi / 2 * q / m for q in range(m + 1)]] + \
-        [(-W / 2 + r - (r + grow) * math.sin(a), -D + r - (r + grow) * math.cos(a)) for a in [math.pi / 2 * q / m for q in range(m + 1)]]
-    loft('foot', [[(x * .95, y * .90 - .012, z) for x, y in outline(0)][::-1] for z in (0, .085)], k.gold)
-    wood_uv(loft('body', [[(x, y, z) for x, y in outline(-.016)][::-1] for z in (.085, H - .034)], k.walnut), 'z', seed=2)
-    loft('band', [[(x, y, z) for x, y in outline(.004)][::-1] for z in (.085, .105)], k.gold)
-    top = loft('top', [[(x, y, z) for x, y in outline(g)][::-1] for z, g in ((H - .034, .004), (H - .031, .010), (H - .004, .010), (H, .005))], k.ivory, sharp=60)
-    picture_uv(top, 1.1, at=(.2, .3))
+        [(W / 2 - r + (r + grow) * math.cos(a), -D + r - (r + grow) * math.sin(a)) for a in quarter(m)] + \
+        [(-W / 2 + r - (r + grow) * math.sin(a), -D + r - (r + grow) * math.cos(a)) for a in quarter(m)]
+    flat = lambda grow, z, k_=1.0, dy=0.0: [(x * k_, y * (.90 if dy else 1) - dy, z) for x, y in outline(grow)][::-1]
+    if foot:
+        loft('foot', [flat(0, z, .95, .012) for z in (0, foot)], k.gold)
+    wood_uv(loft('body', [flat(-.016, z) for z in (foot, H - stone)], k.walnut), 'z', seed=2)
+    loft('band', [flat(.004, z) for z in (foot, foot + .020)], k.gold)
+    top = loft('top', [flat(g, z) for z, g in ((H - stone, .004), (H - stone + .003, .010), (H - .004, .010), (H, .005))], k.ivory, sharp=60)
+    picture_uv(top, 1.1, at=(.2 + W, .3))
     # The ribs, following the front and its rounded ends.
-    path = [(-W / 2, 0), (-W / 2, -D + r)] + [(-W / 2 + r - r * math.cos(a), -D + r - r * math.sin(a)) for a in [math.pi / 2 * q / 12 for q in range(1, 13)]]
+    path = [(-W / 2, 0), (-W / 2, -D + r)] + [(-W / 2 + r - r * math.cos(a), -D + r - r * math.sin(a)) for a in quarter(12)[1:]]
     path += [(-x, y) for x, y in path[::-1]]
     run = [0.0]
-    for a, b in zip(path, path[1:]):
-        run.append(run[-1] + math.dist(a, b))
+    for p, q in zip(path, path[1:]):
+        run.append(run[-1] + math.dist(p, q))
     n = round(run[-1] / .030)
     for i in range(n):
         d = run[-1] * (i + .5) / n
@@ -484,13 +487,23 @@ def console(k):
         dx, dy = path[j + 1][0] - path[j][0], path[j + 1][1] - path[j][1]
         ln = math.hypot(dx, dy)
         tx, ty, ox, oy = dx / ln, dy / ln, dy / ln, -dx / ln
-        if abs(x) < .003 or any(abs(abs(x) - q) < .002 and y < -D + .01 for q in ()):
-            continue
-        prof = [(x + tx * .0142 * math.cos(math.pi * q / 7) + -ox * (.016 - .015 * math.sin(math.pi * q / 7)), y + ty * .0142 * math.cos(math.pi * q / 7) - oy * (.016 - .015 * math.sin(math.pi * q / 7))) for q in range(8)]
-        wood_uv(loft(f'rib{i}', [[(px, py, z) for px, py in prof] for z in (.106, H - .035)], k.walnut, sharp=50), 'z', seed=i // 5)
-    for x in (-.40, .40):
+        out = lambda q: .016 - .015 * math.sin(math.pi * q / 7)
+        prof = [(x + tx * .0142 * math.cos(math.pi * q / 7) - ox * out(q), y + ty * .0142 * math.cos(math.pi * q / 7) - oy * out(q)) for q in range(8)]
+        wood_uv(loft(f'rib{i}', [[(px, py, z) for px, py in prof] for z in (foot + .021, H - stone - .001)], k.walnut, sharp=50), 'z', seed=i // 5)
+    lo, hi = pull
+    for x in pulls:
         for s in (-1, 1):
-            tube('pull', [(x + s * .022, -D - .004, .36), (x + s * .022, -D - .020, .37), (x + s * .022, -D - .020, .52), (x + s * .022, -D - .004, .53)], .0045, k.gold, 10)
+            tube('pull', [(x + s * .022, -D - .004, lo), (x + s * .022, -D - .020, lo + .01), (x + s * .022, -D - .020, hi - .01), (x + s * .022, -D - .004, hi)], .0045, k.gold, 10)
+
+
+def console(k):
+    """A low walnut sideboard, 1.6 m wide."""
+    cabinet(k, 1.60, .42, .74, pulls=(-.40, .40))
+
+
+def nightstand(k):
+    """A bedside table, 520 mm wide and high: one ribbed drum of walnut with a marble top."""
+    cabinet(k, .52, .42, .52, r=.15, foot=.07, pulls=(0,), pull=(.26, .38), stone=.028)
 
 
 def planter(k):
@@ -596,13 +609,477 @@ def barrel_chair(k):
     move(ob, (.02, .150, .435 + .125), tilt=66, spin=4, roll=3)
 
 
+# ----------------------------------------------------------------- bedroom
+
+def bed(k, w, width):
+    """A bed in velvet with a tall channelled headboard that reaches past both sides (`width`), on a gold
+    plinth. The bedding falls on it in the cloth simulation: ivory sheets, a taupe cover, a charcoal throw."""
+    materials(k)
+    linen = lambda name, colour: material(name, colour, .88, maps=(None, f'{k.tex}/linen-n.png', None), bump=.35)
+    ivory, taupe = linen('ivory_cotton', '#efe8dc'), linen('taupe_satin', '#a3927e')
+    L, y0 = 2.0, -.135
+    foot = y0 - L
+    X = w / 2 + .050
+    uv = lambda ob: flat_uv(ob, .30)
+    # Headboard: channels in three parts, the middle one higher, edged in gold.
+    HT = 1.32
+    channels('head', w + .10, .10, HT, k.velvet, depth=.070, bulge=.026, pitch=.118)
+    side = (width - w - .10) / 2
+    for s in (-1, 1):
+        ob = channels(f'wing{s}', side - .004, .012, HT - .16, k.velvet, depth=.040, bulge=.020, pitch=.118)
+        move(ob, (s * (w / 2 + .05 + side / 2), 0, 0))
+        box('edge', (s * (width / 2) - (.008 if s > 0 else 0), -.052, .0), (s * (width / 2) + (0 if s > 0 else .008), 0, HT - .155), k.gold, .001)
+        a, b = sorted((s * (w / 2 + .052), s * width / 2))
+        box('edge', (a, -.052, HT - .163), (b, 0, HT - .155), k.gold, .001)
+    for o in bpy.context.scene.collection.objects:   # the channels' cloth is laid at 0.1 m; the velvet's picture is 0.3 m
+        if o.name.startswith(('head', 'wing')):
+            for d in o.data.uv_layers.active.data:
+                d.uv = (d.uv[0] / 3, d.uv[1] / 3)
+    box('head_back', (-w / 2 - .05, -.022, .06), (w / 2 + .05, 0, HT - .02), k.bronze, 0)
+    # The frame, upholstered, and the plinth under it.
+    uv(box('rail_l', (-X, foot - .010, .085), (-X + .062, y0 + .03, .335), k.velvet, .022, 5))
+    uv(box('rail_r', (X - .062, foot - .010, .085), (X, y0 + .03, .335), k.velvet, .022, 5))
+    uv(box('rail_f', (-X, foot - .050, .085), (X, foot + .012, .335), k.velvet, .022, 5))
+    box('plinth', (-X + .05, foot + .02, 0), (X - .05, y0 + .05, .090), k.satin_gold, .002)
+    top = .545
+    mattress = box('mattress', (-w / 2, foot + .012, .20), (w / 2, y0, top), ivory, .055, 6)
+    ground = box('hit_frame', (-X, foot - .050, .02), (X, y0, .345), k.black, .02, 3)
+    floor = box('hit_floor', (-3, -4, -.1), (3, 1, .012), k.black, 0)
+    for ob in (mattress, ground, floor):
+        collide(ob, .012)
+    duvet = sheet('duvet', -w / 2 - .155, w / 2 + .155, foot - .115, y0 - .56, top + .05, .028, taupe, wave=.012, seed=13, corner=.20)
+    simulate(duvet, 60, mass=.45, stiff=45, bend=2.2, shrink=-.02, distance=.012, self_distance=.008)
+    thicken(duvet, .026, 0)
+    collide(duvet, .006)
+    cuff = sheet('cuff', -w / 2 - .150, w / 2 + .150, y0 - .92, y0 - .54, top + .13, .026, ivory, wave=.006, seed=15)
+    simulate(cuff, 55, mass=.35, stiff=35, bend=.9, shrink=-.02, distance=.006)
+    thicken(cuff, .011, 0)
+    throw = sheet('throw', -w / 2 - .27, w / 2 + .27, -.34, .34, 0, .024, k.night, uv=.30, wave=.020, seed=18)
+    move(throw, (0, foot + .48, top + .19), spin=2)
+    simulate(throw, 60, mass=.45, stiff=18, bend=1.4, shrink=-.08, distance=.006, self_distance=.008)
+    thicken(throw, .010, 0)
+    for ob in (ground, floor):
+        bpy.data.objects.remove(ob, do_unlink=True)
+    for ob in (mattress, duvet):
+        ob.modifiers.clear()
+    big = w > 1.6
+    pw, ph = (.82, .54) if big else (.69, .50)
+    cx = w / 4 + .008
+    back = y0 + .005
+    for s in (-1, 1):
+        move(pillow(f'back{s}', pw, ph, ivory, fill=1.8, seed=22 + s), (s * cx, back - .110, top + ph * .47), tilt=74, spin=s * -1.5)
+        move(pillow(f'front{s}', pw * .90, ph * .90, taupe, fill=1.7, seed=26 + s), (s * (cx - .012), back - .275, top + ph * .40), tilt=60, spin=s * 2, roll=s * 1.2)
+    for i, x in enumerate((-.27, .27) if big else (-.22, .22)):
+        move(pillow(f'square{i}', .46, .46, k.night, fill=1.6, seed=31 + i, uv=.30), (x, back - .430, top + .188), tilt=58, spin=-3 + 6 * i, roll=2 - 4 * i)
+    move(pillow('long', .60, .30, k.ochre, fill=1.6, seed=35, uv=.30), (.01, back - .575, top + .130), tilt=54, spin=1)
+
+
+def bench(k):
+    """A velvet bench for the foot of the bed, 1.35 m long, on two gold hoops."""
+    materials(k)
+    for ob in box_cushion('seat', 1.35, .44, .13, k.velvet, fill=.6, seed=71, corner=.10, uv=.30, welt=.0045):
+        move(ob, (0, 0, .385))
+    box('tray', (-.62, -.185, .300), (.62, .185, .322), k.bronze, .003)
+    for x in (-.45, .45):
+        hoop = [(x, .195 * math.cos(a), .150 + .150 * math.sin(a)) for a in [math.pi / 2 + TAU * i / 60 for i in range(61)]]
+        tube('hoop', [(x, y, max(.011, z)) for _, y, z in hoop], .011, k.gold, 14)
+
+
+def wardrobe(k):
+    """Two doors of a wardrobe, 1.0 m wide and 2.4 m high: smoked bronze glass in thin gold frames, walnut sides."""
+    materials(k)
+    smoked = material('smoked_glass', '#2b231d', .10, metal=.55)
+    w, d, h = 1.0, .60, 2.40
+    box('plinth', (0, -d + .04, 0), (w, -.02, .07), k.bronze, 0)
+    for x, s in ((0, 1), (w - .022, 2)):
+        wood_uv(box(f'side{s}', (x, -d, 0), (x + .022, 0, h), k.walnut, .002), 'z', seed=s)
+    wood_uv(box('lid', (0, -d, h - .022), (w, 0, h), k.walnut, .002), 'x', seed=3)
+    box('inside', (.022, -d + .006, .07), (w - .022, -.01, h - .022), k.black, 0)
+    for i in range(2):
+        a, b = .002 + i * w / 2, w / 2 - .002 + i * w / 2
+        lo, hi, r = .074, h - .004, .014
+        for x0, x1, z0, z1 in ((a, a + r, lo, hi), (b - r, b, lo, hi), (a + r, b - r, lo, lo + r), (a + r, b - r, hi - r, hi)):
+            box('frame', (x0, -d - .024, z0), (x1, -d, z1), k.gold, .0012)
+        box('glass', (a + r - .001, -d - .016, lo + r - .001), (b - r + .001, -d - .004, hi - r + .001), smoked, .0008)
+        x = w / 2 + (-.045 if i == 0 else .045)
+        tube('pull', [(x, -d - .014, .80), (x, -d - .046, .815), (x, -d - .046, 1.485), (x, -d - .014, 1.50)], .006, k.gold, 12)
+
+
+def door(k):
+    """A walnut door, 900 x 2200 mm, with two gold lines, in a bronze frame. The wall is at y = 0."""
+    materials(k)
+    W, H = .90, 2.20
+    for lo, hi in (((-W / 2 - .06, -.030, 0), (-W / 2, 0, H + .06)), ((W / 2, -.030, 0), (W / 2 + .06, 0, H + .06)), ((-W / 2, -.030, H), (W / 2, 0, H + .06))):
+        box('frame', lo, hi, k.bronze, .002)
+    wood_uv(box('leaf', (-W / 2 + .003, -.018, .005), (W / 2 - .003, 0, H - .003), k.walnut, .0015), 'z', size=.9, seed=4)
+    for x in (-.27, .27):
+        box('line', (x - .004, -.0195, .005), (x + .004, -.016, H - .003), k.gold, .0005)
+    lathe('rose', [(0, .012), (.024, .012), (.026, .010), (.026, 0)], k.gold, (-W / 2 + .075, -.018, 1.03), 36, axis='y')
+    tube('lever', [(-W / 2 + .075, -.020, 1.03), (-W / 2 + .075, -.062, 1.03), (-W / 2 + .083, -.070, 1.03), (-W / 2 + .205, -.070, 1.03)], .0085, k.gold, 14)
+
+
+def pendant(k):
+    """An opal globe in a gold ring, hanging 1.15 m from the ceiling (z = 0)."""
+    materials(k)
+    disc('rose', .050, -.022, 0, k.gold, edge=.004)
+    tube('cord', [(0, 0, -.02), (0, 0, -.86)], .0028, k.black, 8)
+    tube('stem', [(0, 0, -.86), (0, 0, -.925)], .008, k.gold, 14)
+    globe('opal', (0, 0, -1.02), .100, k.opal)
+    tube('ring', [(.150 * math.cos(a), 0, -1.02 + .150 * math.sin(a)) for a in [TAU * i / 72 for i in range(73)]], .006, k.gold, 12, caps=False)
+    lathe('cup', [(0, -.918), (.018, -.918), (.040, -.928), (.052, -.938), (.040, -.934), (0, -.926)], k.gold, steps=36)
+
+
+# ----------------------------------------------------------------- kitchen
+# As in kitchen.py: a run starts at x = 0 (its left end, seen from the front), the wall is at
+# y = 0 and the counter top is at 900 mm.
+
+TOP, FACE = .900, .600
+
+
+def front(k, x0, x1, z0, z1, seed, y=FACE):
+    """A flat walnut front, 2 mm from the next one."""
+    wood_uv(box('front', (x0 + .0015, -y, z0 + .0015), (x1 - .0015, -y + .020, z1 - .0015), k.walnut, .0014), 'z', size=.8, seed=seed)
+
+
+def channel(k, x0, x1, z, y=FACE):
+    """A gold finger channel instead of handles."""
+    box('channel', (x0, -y + .006, z - .016), (x1, -y + .030, z + .016), k.gold, .001)
+
+
+def base(k, x0, units, end=True):
+    """Base cabinets: (kind, where it ends) for each. Kinds: door, drawers, sink."""
+    x1 = units[-1][1]
+    box('plinth', (x0, -FACE + .055, 0), (x1, -.02, .10), k.bronze, 0)
+    a = x0
+    for i, (kind, b) in enumerate(units):
+        low = kind == 'sink'
+        box('inside', (a + .001, -FACE + .022, .10), (b - .001, -.01, .60 if low else TOP - .042), k.black, 0)
+        if kind == 'drawers':
+            front(k, a, b, .10, .455, i)
+            channel(k, a, b, .472)
+            front(k, a, b, .489, .822, i)
+        else:
+            n = max(1, round((b - a) / .5))
+            for q in range(n):
+                front(k, a + (b - a) * q / n, a + (b - a) * (q + 1) / n, .10, .822, i)
+        a = b
+    channel(k, x0, x1, .840)
+    if end:
+        for x in (x0, x1):
+            wood_uv(box('end', (x - .009, -FACE, 0), (x + .009, 0, TOP - .040), k.walnut, .001), 'z', seed=5)
+
+
+def slab(k, x0, x1, y0, y1, hole=None, mat=None, t=.040):
+    """A stone counter; `hole` = (x0, x1, y0, y1) for the sink."""
+    mat = mat or k.ivory
+    parts = [(x0, x1, y0, y1)] if not hole else [(x0, hole[0], y0, y1), (hole[1], x1, y0, y1), (hole[0], hole[1], y0, hole[2]), (hole[0], hole[1], hole[3], y1)]
+    for a, b, c, d in parts:
+        # Only the outer edges are eased, so the joints round the sink don't show.
+        ob = box('counter', (a, c, TOP - t), (b, d, TOP), mat, .0012 if hole else .003)
+        picture_uv(ob, 1.15, at=(.15, .4))
+
+
+def sunk_sink(k, x0, x1, y0, y1):
+    """An undermounted sink of brushed gold steel."""
+    rect = lambda g, z, r=.03, n=6: [(cx + sx * 0 + r * math.cos(math.pi / 2 * (s + i / n)), cy + r * math.sin(math.pi / 2 * (s + i / n)), z)
+                                    for s, (cx, cy, sx) in enumerate(((x1 - g - r, y1 - g - r, 1), (x0 + g + r, y1 - g - r, 1), (x0 + g + r, y0 + g + r, 1), (x1 - g - r, y0 + g + r, 1))) for i in range(n + 1)]
+    rows = [rect(-.012, TOP - .040), rect(.002, TOP - .040), rect(.004, TOP - .060), rect(.008, TOP - .22), rect(.020, TOP - .236), rect(.060, TOP - .242), rect(.150, TOP - .246)]
+    loft('sink', rows, k.satin_gold, cap_start=False, sharp=60)
+    lathe('waste', [(0, .003), (.038, .003), (.042, 0), (.042, -.002)], k.bronze, ((x0 + x1) / 2, (y0 + y1) / 2, TOP - .2455), 40)
+
+
+def kitchen_run(k, units, sink, end=True):
+    """Walnut base cabinets in one line under a counter of ivory marble, with the sink let in."""
+    materials(k)
+    base(k, 0, units, end)
+    L = units[-1][1]
+    hole = (sink - .30, sink + .30, -.50, -.13)
+    slab(k, -.009 if end else 0, L + (.009 if end else 0), -.625, 0, hole)
+    sunk_sink(k, *hole)
+
+
+def oven(k, a, b, z0, z1, clock=True):
+    glass = material('black_glass', '#0b0b0c', .05, coat=.5)
+    box('oven_body', (a + .002, -FACE + .004, z0 + .002), (b - .002, -FACE + .03, z1 - .002), k.bronze, .001)
+    box('oven_door', (a + .006, -FACE - .006, z0 + .006), (b - .006, -FACE + .010, z1 - .112), glass, .003)
+    box('oven_panel', (a + .006, -FACE - .006, z1 - .106), (b - .006, -FACE + .010, z1 - .006), glass, .003)
+    tube('oven_bar', [(a + .06, -FACE - .044, z1 - .150), (b - .06, -FACE - .044, z1 - .150)], .007, k.gold, 16)
+    for x in (a + .085, b - .085):
+        tube('oven_post', [(x, -FACE - .004, z1 - .150), (x, -FACE - .044, z1 - .150)], .0055, k.gold, 12)
+        lathe('dial', [(0, .020), (.017, .020), (.019, .018), (.019, 0)], k.gold, (x, -FACE - .006, z1 - .056), 36, axis='y')
+    if clock:
+        lit = material('display', '#101010', .2, emit='#ffcf8a', emit_strength=.55)
+        for i, x in enumerate((-.036, -.018, .010, .028)):
+            box('digit', ((a + b) / 2 + x, -FACE - .0068, z1 - .067), ((a + b) / 2 + x + .010, -FACE - .0058, z1 - .045), lit, 0)
+
+
+def tall(k, kinds, H, panel=0.0):
+    """A wall of tall walnut units, 600 mm each, to the ceiling: 'oven' (two ovens) or 'door'. Gold lines between
+    them, and `panel` metres of ribbed walnut on the wall at the right."""
+    materials(k)
+    w, W = .60, .60 * len(kinds)
+    box('plinth', (0, -FACE + .055, 0), (W, -.02, .10), k.bronze, 0)
+    box('core', (.003, -FACE + .024, .10), (W - .003, 0, H), k.black, 0)
+    for x, s in ((.009, 1), (W - .009, 2)):
+        wood_uv(box('side', (x - .009, -FACE, 0), (x + .009, 0, H), k.walnut, .001), 'z', seed=s)
+    for i, kind in enumerate(kinds):
+        a, b = w * i + (.018 if i == 0 else .003), w * (i + 1) - (.018 if i == len(kinds) - 1 else .003)
+        if kind == 'oven':
+            front(k, a, b, .10, .52, i)
+            channel(k, a + .002, b - .002, .537)
+            oven(k, a, b, .555, 1.150)
+            oven(k, a, b, 1.155, 1.610, clock=False)
+            front(k, a, b, 1.612, H - .004, i)
+        else:
+            front(k, a, b, .10, H - .004, i)
+            x = b - .040 if i % 2 == 0 else a + .040
+            tube('pull', [(x, -FACE + .002, .85), (x, -FACE - .036, .865), (x, -FACE - .036, 1.735), (x, -FACE + .002, 1.75)], .0065, k.gold, 12)
+        if i:
+            box('line', (w * i - .003, -FACE - .001, .10), (w * i + .003, -FACE + .03, H - .004), k.gold, .0006)
+    box('cap', (0, -FACE - .002, H - .004), (W, 0, H), k.gold, .0008)
+    if panel:
+        box('panel_plinth', (W, -.030, 0), (W + panel, 0, .070), k.bronze, .002)
+        box('panel_back', (W, -.014, .070), (W + panel, 0, H), k.bronze, 0)
+        reeds('panel_reed', W + .004, W + panel, -.014, .076, H - .004, k.walnut, seed=3)
+        box('panel_cap', (W, -.036, H - .004), (W + panel, 0, H), k.gold, .0008)
+
+
+def kitchen_hood(k):
+    """A ribbed column of gold from the hob to the ceiling, 700 mm wide, on a lip of bronze."""
+    materials(k)
+    W, D, H = .70, .40, 1.40
+    r = .10
+    quarter = [math.pi / 2 * q / 10 for q in range(11)]
+    outline = lambda g: ([(-W / 2 - g, 0), (W / 2 + g, 0)] + [(W / 2 - r + (r + g) * math.cos(a), -D + r - (r + g) * math.sin(a)) for a in quarter]
+                         + [(-W / 2 + r - (r + g) * math.sin(a), -D + r - (r + g) * math.cos(a)) for a in quarter])[::-1]
+    loft('lip', [[(x, y, z) for x, y in outline(g)] for z, g in ((0, .010), (.003, .014), (.037, .014), (.040, .010))], k.bronze)
+    loft('body', [[(x, y, z) for x, y in outline(-.004)] for z in (.040, H)], k.satin_gold)
+    path = [(-W / 2, 0), (-W / 2, -D + r)] + [(-W / 2 + r - r * math.cos(a), -D + r - r * math.sin(a)) for a in quarter[1:]]
+    path += [(-x, y) for x, y in path[::-1]]
+    run = [0.0]
+    for p, q in zip(path, path[1:]):
+        run.append(run[-1] + math.dist(p, q))
+    n = round(run[-1] / .040)
+    for i in range(n):
+        d = run[-1] * (i + .5) / n
+        j = max(q for q in range(len(path) - 1) if run[q] <= d)
+        f = (d - run[j]) / (run[j + 1] - run[j])
+        x, y = (path[j][q] + (path[j + 1][q] - path[j][q]) * f for q in (0, 1))
+        tx, ty = [(path[j + 1][q] - path[j][q]) / (run[j + 1] - run[j]) for q in (0, 1)]
+        prof = [(x + tx * .018 * math.cos(math.pi * q / 8) + ty * (.012 * math.sin(math.pi * q / 8) - .004), y + ty * .018 * math.cos(math.pi * q / 8) - tx * (.012 * math.sin(math.pi * q / 8) - .004)) for q in range(9)]
+        loft('rib', [[(px, py, z) for px, py in prof] for z in (.041, H)], k.satin_gold, sharp=50)
+    box('filter', (-.29, -.34, -.003), (.29, -.05, .004), k.black, .001)
+    glow = material('bar_glow', '#ffe9c8', .5, emit='#ffcf8e', emit_strength=2.5)
+    for x in (-.20, .20):
+        lathe('spot', [(0, -.004), (.024, -.004), (.024, .002), (0, .002)], glow, (x, -.365, 0), 28)
+
+
+def lit_shelf(k, W):
+    """A walnut shelf with a gold rail and a strip of light under it."""
+    materials(k)
+    glow = material('bar_glow', '#ffe9c8', .5, emit='#ffcf8e', emit_strength=2.5)
+    wood_uv(box('plank', (-W / 2, -.230, 0), (W / 2, 0, .034), k.walnut, .002), 'x')
+    box('edge', (-W / 2 - .003, -.234, .012), (W / 2 + .003, -.229, .022), k.gold, .0008)
+    box('light', (-W / 2 + .03, -.052, -.006), (W / 2 - .03, -.036, .001), glow, .001)
+    for x in (-W / 2 + .02, W / 2 - .02):
+        tube('post', [(x, -.215, .034), (x, -.215, .070)], .0035, k.gold, 10)
+    tube('rail', [(-W / 2 + .02, -.215, .070), (W / 2 - .02, -.215, .070)], .0035, k.gold, 10)
+
+
+def glassware(k):
+    """Wine glasses, tumblers and a stack of black plates with a gold edge, 560 mm in a row."""
+    materials(k)
+    crystal = material('crystal', '#ffffff', .03, alpha=.26)
+    for i in range(3):
+        x = -.23 + .085 * i
+        lathe('wine', [(0, 0), (.034, 0), (.034, .002), (.004, .006), (.0035, .085), (.016, .095), (.036, .125), (.038, .150), (.032, .195), (.0305, .195), (.0355, .150), (.034, .127), (.014, .099), (0, .095)], crystal, (x, -.115 - .02 * (i % 2), 0), 28)
+    for i in range(5):
+        z = .0085 * i
+        lathe('plate', [(0, z + .002), (.060, z + .002), (.066, z), (.098, z + .010), (.105, z + .013), (.104, z + .015), (.096, z + .013), (.064, z + .004), (0, z + .004)], k.black, (.06, -.118, 0), 56)
+        lathe('gilt', [(.1035, z + .0125), (.1058, z + .013), (.1050, z + .0155), (.1030, z + .0150)], k.gold, (.06, -.118, 0), 56, closed=True)
+    for i in range(2):
+        lathe('tumbler', [(0, 0), (.036, 0), (.040, .005), (.041, .088), (.0385, .088), (.0365, .020), (0, .017)], crystal, (.215 + .02 * i, -.075 - .085 * i, 0), 24)
+
+
+def island(k):
+    """An island, 2400 x 950 mm: black marble that folds down both ends, ribbed walnut on your side with
+    room for knees, drawers with gold channels on the cook's side (+y)."""
+    materials(k)
+    W, y0, y1, t = 2.40, -.475, .475, .040
+    picture_uv(box('top', (-W / 2, y0, TOP - t), (W / 2, y1, TOP), k.nero, .003, 3), 1.6, at=(.35, .2))
+    for s in (-1, 1):
+        a, b = sorted((s * W / 2, s * (W / 2 - t)))
+        picture_uv(box('leg', (a, y0, 0), (b, y1, TOP - t + .002), k.nero, .003, 3), 1.6, axes=(1, 2), at=(.6, .1))
+    X = W / 2 - t
+    box('plinth', (-X, -.10, 0), (X, y1 - .055, .10), k.bronze, 0)
+    box('body', (-X, -.150, .10), (X, y1 - .022, TOP - t), k.black, 0)
+    reeds('rib', -X, X, -.146, .100, TOP - t - .004, k.walnut, pitch=.034, depth=.014, seed=2)
+    box('strip', (-X, -.166, TOP - t - .016), (X, -.140, TOP - t), k.gold, .001)
+    box('kick', (-X, -.160, .085), (X, -.140, .100), k.gold, .001)
+    before = {o.name for o in bpy.context.scene.collection.objects}
+    for i in range(3):
+        a, b = -X + 2 * X * i / 3, -X + 2 * X * (i + 1) / 3
+        front(k, a, b, .10, .455, i)
+        front(k, a, b, .489, .822, i)
+    channel(k, -X, X, .472)
+    channel(k, -X, X, .840)
+    for o in bpy.context.scene.collection.objects:
+        if o.name not in before:
+            for v in o.data.vertices:
+                v.co.x, v.co.y = -v.co.x, -v.co.y - FACE + y1
+
+
+def counter_stool(k):
+    """A counter stool, seat at 660 mm: a velvet tub with a low channelled back on a gold column."""
+    materials(k)
+    chans, reach = 12, math.radians(105)
+    rows = []
+    for i in range(chans * 8 + 1):
+        a = -reach + 2 * reach * i / (chans * 8)
+        u = abs(a) / reach
+        end = min(1, (1 - u) * reach * .20 / .035)
+        shut = math.sqrt(max(0, 1 - (1 - end) ** 2))
+        q_ = max(0, (u - .25) / .75)
+        h = .930 - .090 * q_ * q_ * (3 - 2 * q_)
+        puff, foot, r1 = .008 * abs(math.sin(math.pi * i / 8)) ** .55, .600, .228
+        ring = [(r1 + .010 * t, foot + (h - .032 - foot) * t, 0) for t in [q / 5 for q in range(6)]]
+        ring += [(r1 - .020 + .030 * math.cos(b), h - .032 + .032 * math.sin(b), q / 8) for q, b in [(q, math.pi * q / 8) for q in range(1, 8)]]
+        ring += [(r1 - .050 - .006 * math.sin(math.pi * t), h - .032 + (.640 - h + .032) * t, 1) for t in [q / 7 for q in range(8)]]
+        ring += [(r1 - .055, foot, 0)]
+        cr, cz = r1 - .02, foot + (h - foot) * .5
+        rows.append([((cr + (r - puff * p - cr) * (.2 + .8 * shut)) * math.sin(a), (cr + (r - puff * p - cr) * (.2 + .8 * shut)) * math.cos(a), cz + (z - cz) * (.7 + .3 * shut if z > cz else 1)) for r, z, p in ring])
+    skin('back', rows, k.night)
+    lathe('shell', [(0, .560), (.170, .560), (.215, .585), (.226, .612), (.222, .632), (0, .634)], k.night, steps=64)
+    for ob in box_cushion('seat', .385, .385, .075, k.night, fill=.8, seed=81, corner=.165, uv=.30, welt=.0035, step=.018):
+        move(ob, (0, -.012, .634 + .030))
+    lathe('column', [(0, 0), (.205, 0), (.208, .004), (.205, .011), (.050, .020), (.030, .034), (.026, .06), (.026, .54), (.060, .556), (0, .560)], k.gold, steps=64)
+    tube('footrest', [(.165 * math.cos(a), .165 * math.sin(a), .235) for a in [TAU * i / 60 for i in range(61)]], .008, k.gold, 12, caps=False)
+    for a in (math.pi / 2, math.pi * 7 / 6, math.pi * 11 / 6):
+        tube('spoke', [(.02 * math.cos(a), .02 * math.sin(a), .235), (.165 * math.cos(a), .165 * math.sin(a), .235)], .006, k.gold, 10)
+
+
+def dining_table(k):
+    """A round table for two to four, 950 mm: ivory marble on a ribbed gold column."""
+    materials(k)
+    disc('foot', .270, 0, .018, k.gold, edge=.006)
+    fluted('column', .105, .018, .690, k.gold, 22, .007)
+    disc('neck', .200, .690, .706, k.bronze)
+    disc('top', .475, .706, .738, k.ivory, edge=.009, size=1.1, seed=6)
+
+
+# ---------------------------------------------------------------- bathroom
+
+def basin(k):
+    """A round bowl for the counter, 400 mm: gold outside, white glaze inside."""
+    materials(k)
+    outside = [(0, 0), (.095, 0), (.110, .004), (.150, .030), (.180, .070), (.196, .120), (.199, .135)]
+    lathe('bowl', outside, k.satin_gold, steps=88)
+    lathe('rim', [(.1985, .134), (.2010, .137), (.1995, .1405), (.1960, .1405), (.1940, .137)], k.gold, steps=88)
+    lathe('inside', [(.1945, .1385), (.191, .118), (.174, .070), (.144, .033), (.100, .016), (.040, .012), (0, .0115)], k.ceramic, steps=88)
+    lathe('waste', [(0, .018), (.022, .018), (.026, .016), (.028, .0125)], k.gold, steps=36)
+
+
+def vanity(k, W, n):
+    """A wall-hung walnut vanity with rounded ends under ivory marble, top at 780 mm. The floor is at z = 0."""
+    cabinet(k, W, .50, .40, r=.12, foot=0, pulls=[W * ((i + .5) / n - .5) for i in range(n)], pull=(.13, .27), stone=.036)
+    glow = material('bar_glow', '#ffe9c8', .5, emit='#ffcf8e', emit_strength=2.5)
+    box('light', (-W / 2 + .10, -.30, -.006), (W / 2 - .10, -.28, .001), glow, .001)   # light on the floor under it
+    for ob in list(bpy.context.scene.collection.objects):
+        for v in ob.data.vertices:
+            v.co.z += .38
+
+
+def mirror_frame(k):
+    """A gold ring round a mirror of 900 mm, with a halo of light behind it; the mirror itself is drawn by the app."""
+    materials(k)
+    r = .450
+    lathe('ring', [(r - .004, .030), (r + .010, .030), (r + .013, .027), (r + .013, .010), (r - .002, .010), (r - .004, .012)], k.gold, steps=128, axis='y', closed=True)
+    glow = material('halo', '#fff1dc', .5, emit='#ffd9a2', emit_strength=2.2)
+    lathe('halo', [(r - .010, .008), (r + .030, .008), (r + .030, .002), (r - .010, .002)], glow, steps=96, axis='y', closed=True)
+
+
+def bathtub(k):
+    """A freestanding oval bath, 1700 x 800 mm, 580 mm high: white, ribbed outside, on a gold foot."""
+    materials(k)
+    X, Y, H, T = .85, .40, .58, .026
+    ribs = 120
+    def oval(rx, ry, z, rib=0.0, n=ribs * 6, p=2.3):
+        out = []
+        for i in range(n):
+            a = TAU * i / n
+            c, s = math.cos(a), math.sin(a)
+            x, y = math.copysign(abs(c) ** (2 / p), c) * rx, math.copysign(abs(s) ** (2 / p), s) * ry
+            d = math.hypot(x / rx ** 2, y / ry ** 2) or 1
+            f = rib * (1 - abs(math.sin(i / 6 * math.pi)) ** .7)
+            out.append((x - x / rx ** 2 / d * f, y - y / ry ** 2 / d * f, z))
+        return out
+    loft('foot', [oval(X * .80, Y * .76, z, n=160) for z in (0, .045)], k.gold)
+    shape = lambda t: .82 + .18 * t ** .55                 # a gentle belly, narrower at the floor
+    rows = [oval(X * shape(0) - .01, Y * shape(0) - .01, .045)]
+    for i in range(13):
+        t = i / 12
+        rows.append(oval(X * shape(t) - .012, Y * shape(t) - .012, .050 + (H - .085) * t, .008))
+    loft('ribs', rows, k.ceramic, cap_end=False, sharp=70)
+    m = 160
+    rim = [oval(X - .016, Y - .016, H - .040, n=m), oval(X - .002, Y - .002, H - .032, n=m), oval(X, Y, H - .022, n=m), oval(X, Y, H - .008, n=m), oval(X - .003, Y - .003, H - .002, n=m), oval(X - .009, Y - .009, H, n=m),
+           oval(X - T + .007, Y - T + .007, H, n=m), oval(X - T, Y - T, H - .004, n=m)]
+    for sx, sy, z in ((.985, .98, .47), (.955, .955, .37), (.905, .915, .27), (.83, .85, .19), (.72, .75, .145), (.55, .56, .128), (.30, .30, .122), (.05, .05, .120)):
+        rim.append(oval((X - T) * sx, (Y - T) * sy, z, n=m))
+    loft('tub', rim, k.ceramic, cap_start=False, sharp=70)
+    lathe('waste', [(0, .126), (.026, .126), (.031, .124), (.033, .120)], k.gold, steps=40)
+    # A walnut tray across it, with a glass, a candle and a folded towel.
+    wood_uv(box('tray', (.16, -.44, H + .002), (.38, .44, H + .020), k.walnut, .004, 3), 'y')
+    for y in (-.425, .425):
+        box('grip', (.16, y - .004, H + .019), (.38, y + .004, H + .026), k.gold, .001)
+    amber = material('amber_glass', '#7a3d12', .08, coat=.5)
+    lathe('candle', [(0, 0), (.036, 0), (.039, .003), (.039, .090), (.0365, .090), (.0365, .062), (0, .062)], amber, (.27, .20, H + .020), 44)
+    lathe('wax', [(0, .064), (.036, .064)], material('wax', '#f3e9d4', .6), (.27, .20, H + .020), 32)
+    crystal = material('crystal', '#ffffff', .03, alpha=.26)
+    lathe('coupe', [(0, 0), (.032, 0), (.032, .002), (.004, .007), (.0035, .080), (.020, .092), (.046, .125), (.048, .132), (.0465, .132), (.043, .125), (.018, .096), (0, .092)], crystal, (.27, .02, H + .020), 28)
+    towel = material('towel', '#f1ebdf', .95, maps=(None, f'{k.tex}/terry-n.png', None), bump=.8)
+    for i in range(3):
+        flat_uv(box('towel', (.185 + .003 * i, -.34 + .004 * i, H + .021 + .026 * i), (.355 - .003 * i, -.12 - .004 * i, H + .046 + .026 * i), towel, .011, 4), .10)
+
+
+def tub_filler(k):
+    """A slim standing tap for the bath, 960 mm high, with a hand shower."""
+    materials(k)
+    disc('rose', .055, 0, .012, k.gold, edge=.004)
+    arc = [(0, 0, .010), (0, 0, .84)] + [(0, -.085 + .085 * math.cos(math.pi * i / 20), .84 + .085 * math.sin(math.pi * i / 20)) for i in range(1, 21)] + [(0, -.170, .80)]
+    tube('column', arc, .0135, k.gold, 22)
+    tube('cross', [(-.085, 0, .70), (.085, 0, .70)], .0125, k.gold, 18)
+    for s in (-1, 1):
+        lathe('knob', [(0, .034), (.019, .034), (.021, .031), (.021, .004), (.018, 0), (0, 0)], k.gold, (s * .085 - (.034 if s < 0 else 0), 0, .70), 32, axis='x')
+    tube('hand', [(.050, -.030, .56), (.050, -.034, .79)], .0105, k.gold, 16)
+    tube('hold', [(.050, 0, .70), (.050, -.032, .70)], .008, k.gold, 12)
+    tube('hose', [(.050 - .11 * math.sin(math.pi * i / 30) * (1 - .4 * i / 30), -.030 * (1 - i / 30) - .02 * math.sin(math.pi * i / 30), .56 - .40 * math.sin(math.pi * i / 30) + .10 * i / 30) for i in range(31)], .0058, k.gold, 10)
+
+
 MODELS = {
     'dark-sofa': sofa, 'dark-sofa-small': sofa_small, 'dark-barrel-chair': barrel_chair,
     'dark-coffee-table': coffee_table, 'dark-side-table': side_table, 'dark-console': console, 'dark-bar-cabinet': bar_cabinet,
     'dark-floor-lamp': floor_lamp, 'dark-table-lamp': table_lamp, 'dark-sconce': sconce, 'dark-chandelier': chandelier,
     'dark-art': art, 'dark-planter': planter,
+    'dark-bed-queen': lambda k: bed(k, 1.52, 2.60), 'dark-bed-king': lambda k: bed(k, 1.83, 3.10), 'dark-nightstand': nightstand, 'dark-bench': bench,
+    'dark-wardrobe': wardrobe, 'dark-door': door, 'dark-pendant': pendant,
+    'dark-run-cosy': lambda k: kitchen_run(k, [('door', .35), ('sink', 1.15), ('drawers', 2.05), ('door', 2.30)], .75),
+    'dark-run-spacious': lambda k: kitchen_run(k, [('drawers', .55), ('drawers', 1.45), ('sink', 2.25), ('door', 2.80)], 1.85),
+    'dark-run-grand': lambda k: kitchen_run(k, [('sink', .85), ('drawers', 1.35), ('drawers', 2.25), ('door', 2.83)], .42),
+    'dark-tall-cosy': lambda k: tall(k, ['oven'], 2.70), 'dark-tall-spacious': lambda k: tall(k, ['door', 'oven'], 2.70),
+    'dark-tall-grand': lambda k: tall(k, ['door', 'oven', 'door', 'door'], 2.95, 2.60),
+    'dark-wall-kitchen-cosy': lambda k: feature_wall(k, 3.0, 2.76, (.45, 2.55), 7), 'dark-wall-kitchen-spacious': lambda k: feature_wall(k, 3.8, 2.76, (.70, 3.10), 8),
+    'dark-hood': kitchen_hood, 'dark-shelf': lambda k: lit_shelf(k, .70), 'dark-shelf-long': lambda k: lit_shelf(k, 1.0), 'dark-glassware': glassware,
+    'dark-island': island, 'dark-stool': counter_stool, 'dark-dining-table': dining_table,
+    'dark-basin': basin, 'dark-vanity-small': lambda k: vanity(k, .85, 1), 'dark-vanity': lambda k: vanity(k, 1.20, 2), 'dark-vanity-double': lambda k: vanity(k, 2.0, 2),
+    'dark-mirror-frame': mirror_frame, 'dark-bathtub': bathtub, 'dark-tub-filler': tub_filler,
+    'dark-wall-bathroom-cosy': lambda k: feature_wall(k, 1.70, 2.66, (.0, 1.70), 9), 'dark-wall-bathroom-spacious': lambda k: feature_wall(k, 2.55, 2.76, (.42, 2.13), 10), 'dark-wall-bathroom-grand': lambda k: feature_wall(k, 4.4, 2.96, (.75, 3.65), 11),
+    'dark-drape-280': lambda k: drape(k, 2.8, seed=10), 'dark-drape-260': lambda k: drape(k, 2.6, seed=8), 'dark-drape-285': lambda k: drape(k, 2.85, seed=9),
+    'dark-drape-270': lambda k: drape(k, 2.7, seed=6), 'dark-drape-320': lambda k: drape(k, 3.2, seed=7),
     'dark-drape-290': lambda k: drape(k, 2.9, seed=3), 'dark-drape-310': lambda k: drape(k, 3.1, seed=4), 'dark-drape-350': lambda k: drape(k, 3.5, .62, 6, seed=5),
     'dark-wall-living-cosy': lambda k: feature_wall(k, 4.8, 3.0, (.75, 3.55), 1),
     'dark-wall-living-spacious': lambda k: feature_wall(k, 6.0, 3.2, (.95, 4.85), 2),
     'dark-wall-living-grand': lambda k: feature_wall(k, 10.0, 3.6, (1.80, 6.75), 3),
+    'dark-wall-bedroom-cosy': lambda k: feature_wall(k, 4.2, 2.8, (.20, 2.90), 4),
+    'dark-wall-bedroom-spacious': lambda k: feature_wall(k, 4.6, 3.0, (1.05, 4.25), 5),
+    'dark-wall-bedroom-grand': lambda k: feature_wall(k, 5.6, 3.3, (.80, 4.00), 6),
 }

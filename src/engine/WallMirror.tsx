@@ -34,7 +34,8 @@ export function WallMirror({ room, mirror, quality }: { room: Room; mirror: Roun
   const { gl, scene, camera, size } = useThree();
   const mesh = useRef<THREE.Mesh>(null);
   const f = useMemo(() => wallFrame(room, mirror.wall), [room, mirror.wall]);
-  const at = wallToRoom(f, mirror.along, OUT);
+  const out = mirror.out ?? OUT;
+  const at = wallToRoom(f, mirror.along, out);
 
   const image = useMemo(() => new PlanarReflection(
     new THREE.Vector3(at.x, mirror.height, at.z),
@@ -54,9 +55,9 @@ export function WallMirror({ room, mirror, quality }: { room: Room; mirror: Roun
 
   const edge = useMemo(() => Array.from({ length: 16 }, (_, i) => {
     const a = (i / 16) * Math.PI * 2, r = mirror.radius * 1.03;
-    const { x, z } = wallToRoom(f, mirror.along + Math.cos(a) * r, OUT);
+    const { x, z } = wallToRoom(f, mirror.along + Math.cos(a) * r, out);
     return new THREE.Vector3(x, mirror.height + Math.sin(a) * r, z);
-  }), [f, mirror]);
+  }), [f, mirror, out]);
 
   useFrame(() => {
     const m = mesh.current;

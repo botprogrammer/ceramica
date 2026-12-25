@@ -93,6 +93,26 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 272312
   },
   {
+    "url": "assets/models/dark-basin.glb",
+    "bytes": 49924
+  },
+  {
+    "url": "assets/models/dark-bathtub.glb",
+    "bytes": 616204
+  },
+  {
+    "url": "assets/models/dark-bed-king.glb",
+    "bytes": 817192
+  },
+  {
+    "url": "assets/models/dark-bed-queen.glb",
+    "bytes": 713856
+  },
+  {
+    "url": "assets/models/dark-bench.glb",
+    "bytes": 187628
+  },
+  {
     "url": "assets/models/dark-bottles.glb",
     "bytes": 390320
   },
@@ -113,12 +133,40 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 241588
   },
   {
+    "url": "assets/models/dark-dining-table.glb",
+    "bytes": 163412
+  },
+  {
+    "url": "assets/models/dark-door.glb",
+    "bytes": 72384
+  },
+  {
+    "url": "assets/models/dark-drape-260.glb",
+    "bytes": 228244
+  },
+  {
+    "url": "assets/models/dark-drape-270.glb",
+    "bytes": 235720
+  },
+  {
+    "url": "assets/models/dark-drape-280.glb",
+    "bytes": 242636
+  },
+  {
+    "url": "assets/models/dark-drape-285.glb",
+    "bytes": 242184
+  },
+  {
     "url": "assets/models/dark-drape-290.glb",
     "bytes": 248148
   },
   {
     "url": "assets/models/dark-drape-310.glb",
     "bytes": 259140
+  },
+  {
+    "url": "assets/models/dark-drape-320.glb",
+    "bytes": 264808
   },
   {
     "url": "assets/models/dark-drape-350.glb",
@@ -129,20 +177,64 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 207316
   },
   {
+    "url": "assets/models/dark-glassware.glb",
+    "bytes": 163932
+  },
+  {
     "url": "assets/models/dark-goblets.glb",
     "bytes": 375276
+  },
+  {
+    "url": "assets/models/dark-hood.glb",
+    "bytes": 45424
   },
   {
     "url": "assets/models/dark-horse.glb",
     "bytes": 215256
   },
   {
+    "url": "assets/models/dark-island.glb",
+    "bytes": 212668
+  },
+  {
+    "url": "assets/models/dark-mirror-frame.glb",
+    "bytes": 52912
+  },
+  {
+    "url": "assets/models/dark-nightstand.glb",
+    "bytes": 196968
+  },
+  {
+    "url": "assets/models/dark-pendant.glb",
+    "bytes": 69772
+  },
+  {
     "url": "assets/models/dark-planter.glb",
     "bytes": 57808
   },
   {
+    "url": "assets/models/dark-run-cosy.glb",
+    "bytes": 188400
+  },
+  {
+    "url": "assets/models/dark-run-grand.glb",
+    "bytes": 193664
+  },
+  {
+    "url": "assets/models/dark-run-spacious.glb",
+    "bytes": 193108
+  },
+  {
     "url": "assets/models/dark-sconce.glb",
     "bytes": 13776
+  },
+  {
+    "url": "assets/models/dark-shelf-long.glb",
+    "bytes": 64180
+  },
+  {
+    "url": "assets/models/dark-shelf.glb",
+    "bytes": 64152
   },
   {
     "url": "assets/models/dark-side-table.glb",
@@ -157,12 +249,76 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 784028
   },
   {
+    "url": "assets/models/dark-stool.glb",
+    "bytes": 185164
+  },
+  {
     "url": "assets/models/dark-table-lamp.glb",
     "bytes": 88884
   },
   {
+    "url": "assets/models/dark-tall-cosy.glb",
+    "bytes": 108448
+  },
+  {
+    "url": "assets/models/dark-tall-grand.glb",
+    "bytes": 240140
+  },
+  {
+    "url": "assets/models/dark-tall-spacious.glb",
+    "bytes": 115572
+  },
+  {
     "url": "assets/models/dark-tree.glb",
     "bytes": 631392
+  },
+  {
+    "url": "assets/models/dark-tub-filler.glb",
+    "bytes": 53212
+  },
+  {
+    "url": "assets/models/dark-vanity-double.glb",
+    "bytes": 263472
+  },
+  {
+    "url": "assets/models/dark-vanity-small.glb",
+    "bytes": 216588
+  },
+  {
+    "url": "assets/models/dark-vanity.glb",
+    "bytes": 233076
+  },
+  {
+    "url": "assets/models/dark-wall-bathroom-cosy.glb",
+    "bytes": 70216
+  },
+  {
+    "url": "assets/models/dark-wall-bathroom-grand.glb",
+    "bytes": 143064
+  },
+  {
+    "url": "assets/models/dark-wall-bathroom-spacious.glb",
+    "bytes": 106024
+  },
+  {
+    "url": "assets/models/dark-wall-bedroom-cosy.glb",
+    "bytes": 136280
+  },
+  {
+    "url": "assets/models/dark-wall-bedroom-grand.glb",
+    "bytes": 178004
+  },
+  {
+    "url": "assets/models/dark-wall-bedroom-spacious.glb",
+    "bytes": 138196
+  },
+  {
+    "url": "assets/models/dark-wall-kitchen-cosy.glb",
+    "bytes": 110720
+  },
+  {
+    "url": "assets/models/dark-wall-kitchen-spacious.glb",
+    "bytes": 131928
   },
   {
     "url": "assets/models/dark-wall-living-cosy.glb",
@@ -175,6 +331,10 @@ export const ASSETS: { url: string; bytes: number }[] = [
   {
     "url": "assets/models/dark-wall-living-spacious.glb",
     "bytes": 170720
+  },
+  {
+    "url": "assets/models/dark-wardrobe.glb",
+    "bytes": 86468
   },
   {
     "url": "assets/models/dining-chair.glb",
@@ -433,4 +593,4 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 2772
   }
 ];
-export const ASSET_BYTES = 27105245;
+export const ASSET_BYTES = 34901189;

@@ -7,6 +7,15 @@ import { bathroomSpacious } from './bathroom-spacious';
 import { bedroomCosy } from './bedroom-cosy';
 import { bedroomGrand } from './bedroom-grand';
 import { bedroomSpacious } from './bedroom-spacious';
+import { bathroomCosyDarkLuxury } from './dark-luxury/bathroom-cosy';
+import { bathroomGrandDarkLuxury } from './dark-luxury/bathroom-grand';
+import { bathroomSpaciousDarkLuxury } from './dark-luxury/bathroom-spacious';
+import { bedroomCosyDarkLuxury } from './dark-luxury/bedroom-cosy';
+import { bedroomGrandDarkLuxury } from './dark-luxury/bedroom-grand';
+import { bedroomSpaciousDarkLuxury } from './dark-luxury/bedroom-spacious';
+import { kitchenCosyDarkLuxury } from './dark-luxury/kitchen-cosy';
+import { kitchenGrandDarkLuxury } from './dark-luxury/kitchen-grand';
+import { kitchenSpaciousDarkLuxury } from './dark-luxury/kitchen-spacious';
 import { livingCosyDarkLuxury } from './dark-luxury/living-cosy';
 import { livingGrandDarkLuxury } from './dark-luxury/living-grand';
 import { livingSpaciousDarkLuxury } from './dark-luxury/living-spacious';
@@ -38,7 +47,12 @@ export const rooms: Room[] = [
 ];
 
 /** Design 3, Dark Luxury. */
-export const darkLuxuryRooms: Room[] = [livingCosyDarkLuxury, livingSpaciousDarkLuxury, livingGrandDarkLuxury];
+export const darkLuxuryRooms: Room[] = [
+  bedroomCosyDarkLuxury, bedroomSpaciousDarkLuxury, bedroomGrandDarkLuxury,
+  livingCosyDarkLuxury, livingSpaciousDarkLuxury, livingGrandDarkLuxury,
+  kitchenCosyDarkLuxury, kitchenSpaciousDarkLuxury, kitchenGrandDarkLuxury,
+  bathroomCosyDarkLuxury, bathroomSpaciousDarkLuxury, bathroomGrandDarkLuxury,
+];
 
 /** The room that opens first. */
 export const defaultRoom = livingSpacious;

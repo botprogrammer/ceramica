@@ -2,7 +2,7 @@
 // with the sofa and a bar cabinet in front of it; a wall of glass on the left has a
 // second place to sit in the sun. The middle of the floor stays open.
 import type { Room } from '../../types';
-import { darkPalette, daylight, slimWindows } from './palette';
+import { darkPalette, sideLight, slimWindows } from './palette';
 
 export const livingGrandDarkLuxury: Room = {
   id: 'living-grand-dark-luxury',
@@ -71,7 +71,7 @@ export const livingGrandDarkLuxury: Room = {
   // The sun comes in low through the glass and lies across the open floor.
   sun: { direction: [0.68, -0.62, -0.16], target: [-2.6, 0, 0.4] },
   exposure: 2,
-  daylight: { ...daylight, onBlack: { ...daylight.onBlack, bounce: 2.2, fill: 3 } }, // the glass is on one side only, and leaves its own wall in the shade
+  daylight: sideLight,
   viewTurn: 36,
 
   // From the front-right corner, across the open floor to the sofa and the seats by the glass.

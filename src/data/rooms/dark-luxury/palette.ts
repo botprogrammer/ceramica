@@ -19,3 +19,6 @@ export const daylight: NonNullable<Room['daylight']> = {
   onBlack: { exposure: 2, sun: 0.6, fill: 1.1, bounce: 1.5, evening: 1.9, view: 6 },
   onWhite: { exposure: 0.95, sun: 0.9, fill: 0.5, bounce: 0.8, evening: 0.9, view: 8 },
 };
+
+/** The same for a room with glass on one side only, which leaves the walls beside it in the shade. */
+export const sideLight: typeof daylight = { ...daylight, onBlack: { ...daylight.onBlack, bounce: 2.2, fill: 3 } };

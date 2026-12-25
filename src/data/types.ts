@@ -173,7 +173,7 @@ export type Design = 'warm-modern' | 'japandi' | 'dark-luxury' | 'coastal' | 'in
 export type RoomSize = 'cosy' | 'spacious' | 'grand';
 
 /** A round mirror hanging on a wall. Its brass ring is a model (mirror-frame); this is the glass in it. */
-export type RoundMirror = { wall: Wall; /** Along the wall from its middle, as for openings. */ along: number; /** Height of its middle. */ height: number; radius: number };
+export type RoundMirror = { wall: Wall; /** Along the wall from its middle, as for openings. */ along: number; /** Height of its middle. */ height: number; radius: number; /** How far the glass stands out from the bare wall, if it hangs on panelling: 0.024 without it. */ out?: number };
 
 /** A wall, or the part of it, that gets tiles. Without the other numbers it is the whole wall. */
 export type TiledWall = {
