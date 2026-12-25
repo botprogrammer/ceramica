@@ -8,7 +8,7 @@ const file = (id: string) => `assets/models/${id}.glb`;
 const SCREEN: MaterialChange[] = [{ match: 'washi_paper', daylight: 0.6 }];
 /** The paper of the lamps, off by day: only a little light comes through it. */
 const SHADE: MaterialChange[] = [{ match: 'washi_paper', daylight: 0.22 }];
-const lamp = (at: Lamp['at'], glow: number, power: number): Lamp => ({ glass: 'washi_paper', glow, at, color: '#ffe2c2', power });
+const lamp = (at: Lamp['at'], glow: number, power: number): Lamp => ({ glass: 'washi_paper', glow, at, color: '#fff1e2', power });
 
 /** Undyed wool and linen catch a little light at their edges. */
 const CLOTH: MaterialChange[] = [

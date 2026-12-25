@@ -174,11 +174,11 @@ export const ASSETS: { url: string; bytes: number }[] = [
   },
   {
     "url": "assets/models/japandi-slats-32.glb",
-    "bytes": 72024
+    "bytes": 31500
   },
   {
     "url": "assets/models/japandi-slats-36.glb",
-    "bytes": 72004
+    "bytes": 31500
   },
   {
     "url": "assets/models/japandi-tea-set.glb",
@@ -378,15 +378,15 @@ export const ASSETS: { url: string; bytes: number }[] = [
   },
   {
     "url": "assets/tiles/oak-atlas.webp",
-    "bytes": 588570
+    "bytes": 417206
   },
   {
     "url": "assets/tiles/oak-face1-original.webp",
-    "bytes": 70186
+    "bytes": 45072
   },
   {
     "url": "assets/tiles/oak-thumb.webp",
-    "bytes": 1968
+    "bytes": 1426
   },
   {
     "url": "assets/tiles/statuario-atlas.webp",
@@ -425,4 +425,4 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 2772
   }
 ];
-export const ASSET_BYTES = 24228399;
+export const ASSET_BYTES = 23950351;

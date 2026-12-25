@@ -98,6 +98,32 @@ def chunky(size=768, threads=36, seed=33, tint=(224, 212, 191), depth=1.0):
     return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)), normal_map(h + .10 * twist * h + .16 * fuzz, 1.1)
 
 
+def slat_wall(oak, width=1.25, height=1.2, count=16, slat=.044, size=1024, seed=91):
+    """A picture of a slat wall, colour and normal map: `count` oak slats across `width` on dark felt.
+
+    From across a large room a slat is only a few pixels wide. Real ones then break up into
+    waves on a phone's screen; a picture is averaged by the graphics card and stays calm.
+    """
+    rng = np.random.default_rng(seed)
+    wood = np.asarray(oak.convert('RGB'), float)
+    n = wood.shape[0]                              # shows 0.6 m
+    y = (np.arange(size) / size * height / .6 * n).astype(int)
+    rgb = np.zeros((size, size, 3)) + np.array((52, 46, 39), float)
+    lift = np.zeros(size)
+    x = (np.arange(size) + .5) / size * width
+    pitch = width / count
+    for i in range(count):
+        d = np.abs(x - pitch * (i + .5))
+        on = d < slat / 2
+        cols = ((x[on] + rng.random() * .6) / .6 * n).astype(int) % n
+        rows = (y + int(rng.random() * n)) % n
+        near = np.clip((slat / 2 - d[on]) / .004, 0, 1)          # darker just at its edge
+        rgb[:, on] = wood[cols][:, rows].transpose(1, 0, 2) * (.72 + .28 * near)[None, :, None] * (.95 + .08 * rng.random())
+        lift[on] = np.sqrt(near)
+    height_map = np.repeat(lift[None, :], size, 0)
+    return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)), normal_map(height_map, 1.6)
+
+
 def washi(size=512, seed=71):
     """Handmade paper (0.5 m of it): cloudy pulp with long, pale fibres in it. Colour and normal map."""
     rng = np.random.default_rng(seed)

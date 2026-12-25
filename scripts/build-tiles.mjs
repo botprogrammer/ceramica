@@ -88,7 +88,10 @@ const jobs = {
       const parts = [{ input: await cut(left, first), left: 0, top: 0 }];
       if (first < long) parts.push({ input: await cut(0, long - first), left: first, top: 0 });
       const plank = await sharp({ create: { width: long, height: board - 2 * edge, channels: 3, background: '#ffffff' } }).composite(parts).png().toBuffer();
-      return sharp(plank).rotate(90).resize(w, h, { fit: 'fill' }).png().toBuffer();
+      const upright = await sharp(plank).rotate(90).resize(w, h, { fit: 'fill' }).png().toBuffer();
+      // Smoked grey: a good deal darker than the scan and with little of its yellow, so the
+      // floor never looks like the pale oak furniture.
+      return sharp(upright).modulate({ saturation: 0.42 }).linear(0.78, -2).png().toBuffer();
     }));
     await swatches('oak', faces[0], 256, 1536);
     await pack(faces, 10, w, h).webp({ quality: 84, effort: 6 }).toFile(path.join(OUT, 'oak-atlas.webp'));

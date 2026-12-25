@@ -19,7 +19,7 @@ Same metres as Warm Modern. Each opens with `?room=<id>`.
 - **Sofas:** paler oak, browner clay cushion. Same shape.
 
 ### Optional engine settings (missing = as before)
-- `Room.design`, `Room.plaster` (cloudy hand-made plaster), `Room.bounce` (more bounce light), `Room.sun.strength`, `mouldings: 'skirting'` (no cornice)
+- `Room.design`, `Room.cloudy` (walls finished by hand, faintly cloudy), `Room.bounce` (more bounce light), `Room.sun.strength`, `mouldings: 'skirting'` (no cornice)
 - `MaterialChange.daylight`: paper that glows with the sun behind it, and not in the evening
 - `Start.pattern`: how a tile is laid when the room opens
 

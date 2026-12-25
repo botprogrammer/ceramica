@@ -6,6 +6,7 @@ As everywhere here: a model's front faces -y, and what stands against a wall has
 import math
 import random
 from mathutils import Vector
+from PIL import Image
 import textures
 from shapes import add, box, flat_uv, lathe, loft, material, tube, wood_uv
 from cloth import box_cushion
@@ -18,6 +19,9 @@ DOOR_W, DOOR_H = .92, 2.40  # one sliding screen
 
 def pictures(out):
     """The pictures only these pieces use."""
+    slat, slat_n = textures.slat_wall(Image.open(f'{out}/oak.png'))
+    slat.save(f'{out}/slats.png')
+    slat_n.save(f'{out}/slats-n.png')
     paper, paper_n = textures.washi()
     paper.save(f'{out}/washi.png')
     paper_n.save(f'{out}/washi-n.png')
@@ -89,6 +93,20 @@ def slats(width, height):
         for i in range(SLATS):
             x = -width / 2 + pitch * (i + .5)
             bar(k, (x - .022, -.036, .004), (x + .022, -.009, height - .004), 'z', 100 + i, .0025)
+    return make
+
+
+def slats_far(width, height):
+    """The same slat wall as a picture on a thin panel, for a wall that is seen from across a large room (see textures.slat_wall)."""
+    def make(k):
+        more(k)
+        mat = material('slat_picture', '#b09a7c', .6, maps=(f'{k.tex}/slats.png', f'{k.tex}/slats-n.png', None), bump=1.0)
+        ob = box('panel', (-width / 2, -.034, .004), (width / 2, 0, height - .004), mat, 0)
+        ob.data.shade_flat()
+        uv = ob.data.uv_layers.new(name='UVMap')
+        for l in ob.data.loops:
+            c = ob.data.vertices[l.vertex_index].co
+            uv.data[l.index].uv = (c.x / width + .5, c.z / 1.2)
     return make
 
 
@@ -384,7 +402,7 @@ def branch(k):
 
 MODELS = {
     'japandi-screen': screen, 'japandi-track-28': track(2.76), 'japandi-track-37': track(3.68), 'japandi-track-46': track(4.60),
-    'japandi-slats-30': slats(1.20, 3.0), 'japandi-slats-32': slats(1.20, 3.2), 'japandi-slats-36': slats(1.25, 3.6),
+    'japandi-slats-30': slats(1.20, 3.0), 'japandi-slats-32': slats_far(1.20, 3.2), 'japandi-slats-36': slats_far(1.25, 3.6),
     'japandi-globe': lamp_globe, 'japandi-globes': lamp_cluster, 'japandi-lantern': lamp_floor,
     'japandi-tea-table': tea_table, 'japandi-round-table': round_table, 'japandi-cabinet': cabinet,
     'japandi-cushion': cushion_oat, 'japandi-cushion-clay': cushion_clay,

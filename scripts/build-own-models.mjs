@@ -23,7 +23,7 @@ Object.assign(SIMPLIFY, { 'japandi-cushion': 0.4, 'japandi-cushion-clay': 0.4, '
 
 // Small pieces need smaller pictures, which saves graphics memory. The others get 768 pixels.
 const PICTURES = {
-  'japandi-track-28': 256, 'japandi-track-37': 256, 'japandi-track-46': 256, 'japandi-ceramics': 384, 'japandi-moon-jar': 384, 'japandi-branch': 256,
+  'japandi-slats-32': 1024, 'japandi-slats-36': 1024, 'japandi-track-28': 256, 'japandi-track-37': 256, 'japandi-track-46': 256, 'japandi-ceramics': 384, 'japandi-moon-jar': 384, 'japandi-branch': 256,
   'japandi-tea-set': 384, 'japandi-globe': 384, 'japandi-globes': 384, 'japandi-lantern': 384, 'japandi-cushion': 512, 'japandi-cushion-clay': 512, 'japandi-round-table': 512, 'japandi-screen': 512,
 };
 

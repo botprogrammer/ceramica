@@ -207,8 +207,8 @@ export type Room = {
   opensWith: { floor: Start; wall: Start | null };
   /** Wood skirting and a cornice, or the skirting alone. A room tiled from floor to ceiling has neither. */
   mouldings: boolean | 'skirting';
-  /** Walls of hand-trowelled plaster: faintly cloudy instead of evenly painted. */
-  plaster?: boolean;
+  /** Walls finished by hand: faintly cloudy instead of evenly painted. */
+  cloudy?: boolean;
   /** A window in the ceiling, for rooms with little wall to spare: its middle and its size. */
   skylight?: { x: number; z: number; width: number; depth: number };
   mirrors: RoundMirror[];
@@ -220,6 +220,10 @@ export type Room = {
   exposure: number;
   /** How strongly light bounces about by day: 1 if missing, more for pale walls and light spread by paper. */
   bounce?: number;
+  /** How much of the sky's soft light comes in through the openings: 1 if missing, less behind paper screens. */
+  sky?: number;
+  /** After sunset: the colour of the ceiling lights and how strongly the light bounces about. Missing = as everywhere. */
+  evening?: { light: string; bounce: number };
   sun: {
     /** Direction the sunlight travels. */
     direction: Vec3;
