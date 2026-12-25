@@ -57,7 +57,7 @@ export const kitchenCosyJapandi: Room = {
   colors: palette,
 
   sun: { direction: [-0.62, -0.74, -0.12], target: [0, 0, 0.1], strength: 0.42 },
-  exposure: 1.3,
+  exposure: 1.0,
   sky: 0.7, // part of the glass is behind paper
   bounce: 2.2, // which spreads the daylight
   evening,
@@ -65,7 +65,7 @@ export const kitchenCosyJapandi: Room = {
 
   camera: {
     eye: [0.98, 1.5, 1.18],
-    lookAt: [-0.5, 0.72, -1.35],
-    portrait: { eye: [0.9, 1.5, 1.18], lookAt: [-0.3, 0.66, -1.4] },
+    lookAt: [-0.38, 0.4, -1.0],
+    portrait: { eye: [0.9, 1.5, 1.18], lookAt: [-0.22, 0.42, -1.1] },
   },
 };

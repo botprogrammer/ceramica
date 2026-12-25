@@ -44,8 +44,6 @@ export const bathroomCosyJapandi: Room = {
     { id: 'shower-glass', model: 'japandi-shower-glass', at: [-0.1, 0, -1.34] },
     // Back wall, beside the shower
     { id: 'toilet', model: 'japandi-toilet', at: [-0.58, 0, -1.34] },
-    // Right wall
-    { id: 'ladder', model: 'japandi-ladder', at: [1.09, 0, 0.02], turn: -90 },
     // Behind the visitor, and in the mirror
     { id: 'stool', model: 'japandi-stool-low', at: [-0.78, 0, 1.05] },
     { id: 'towels', model: 'japandi-towels', at: [-0.78, 0.4, 1.05], turn: 15, scale: 0.8, on: 'stool' },
@@ -57,15 +55,15 @@ export const bathroomCosyJapandi: Room = {
   colors: palette,
 
   sun: { direction: [-0.3, -0.86, -0.2], target: [-0.1, 0, -0.2], strength: 0.5 },
-  exposure: 1.5,
+  exposure: 1.4,
   sky: 0.7, // part of the glass is behind paper
   bounce: 2.2, // which spreads the daylight
   evening,
   viewTurn: 126,
 
   camera: {
-    eye: [0.7, 1.5, 0.98],
-    lookAt: [-0.4, 0.78, -1.25],
-    portrait: { eye: [0.7, 1.5, 1.0], lookAt: [-0.25, 0.75, -1.3] },
+    eye: [0.74, 1.5, 1.02],
+    lookAt: [-0.36, 0.62, -0.95],
+    portrait: { eye: [0.7, 1.5, 1.02], lookAt: [-0.26, 0.5, -1.0] },
   },
 };

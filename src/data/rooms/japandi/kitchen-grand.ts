@@ -68,15 +68,15 @@ export const kitchenGrandJapandi: Room = {
   colors: palette,
 
   sun: { direction: [-0.62, -0.74, -0.14], target: [0.9, 0, 0], strength: 0.42 },
-  exposure: 1.35,
+  exposure: 1.12,
   sky: 0.7, // part of the glass is behind paper
   bounce: 2.2, // which spreads the daylight
   evening,
   viewTurn: 216,
 
   camera: {
-    eye: [2.15, 1.58, 2.0],
-    lookAt: [-1.05, 0.6, -1.75],
-    portrait: { eye: [2.1, 1.58, 2.05], lookAt: [-0.5, 0.5, -2.0] },
+    eye: [2.15, 1.58, 2.05],
+    lookAt: [-0.85, 0.42, -1.5],
+    portrait: { eye: [2.05, 1.58, 2.1], lookAt: [-0.5, 0.35, -1.6] },
   },
 };

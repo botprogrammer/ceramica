@@ -66,15 +66,15 @@ export const bedroomGrandJapandi: Room = {
   colors: palette,
 
   sun: { direction: [0.3, -0.72, 0.64], target: [-0.6, 0, -1.0], strength: 0.42 },
-  exposure: 1.45,
+  exposure: 1.25,
   sky: 0.7, // part of the glass is behind paper
   bounce: 2.2, // which spreads the daylight
   evening,
   viewTurn: 126,
 
   camera: {
-    eye: [-2.35, 1.55, 2.2],
-    lookAt: [1.0, 0.45, -1.5],
-    portrait: { eye: [-2.3, 1.55, 2.3], lookAt: [0.2, 0.35, -1.7] },
+    eye: [-2.35, 1.55, 2.25],
+    lookAt: [0.75, 0.25, -1.2],
+    portrait: { eye: [-2.2, 1.55, 2.3], lookAt: [0.45, 0.2, -1.3] },
   },
 };

@@ -70,15 +70,15 @@ export const bathroomGrandJapandi: Room = {
   colors: palette,
 
   sun: { direction: [-0.55, -0.8, 0.12], target: [0.4, 0, 0], strength: 0.45 },
-  exposure: 1.35,
+  exposure: 1.12,
   sky: 0.7, // part of the glass is behind paper
   bounce: 2.2, // which spreads the daylight
   evening,
   viewTurn: 36,
 
   camera: {
-    eye: [-1.55, 1.55, 1.85],
-    lookAt: [0.75, 0.62, -1.6],
-    portrait: { eye: [-1.45, 1.55, 1.9], lookAt: [0.65, 0.5, -1.4] },
+    eye: [-1.6, 1.55, 1.88],
+    lookAt: [0.6, 0.4, -1.2],
+    portrait: { eye: [-1.35, 1.55, 1.9], lookAt: [0.45, 0.35, -1.1] },
   },
 };

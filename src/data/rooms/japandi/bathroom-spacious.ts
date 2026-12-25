@@ -64,15 +64,15 @@ export const bathroomSpaciousJapandi: Room = {
   colors: palette,
 
   sun: { direction: [-0.3, -0.86, -0.12], target: [0, 0, -0.3], strength: 0.5 },
-  exposure: 1.4,
+  exposure: 1.2,
   sky: 0.7, // part of the glass is behind paper
   bounce: 2.2, // which spreads the daylight
   evening,
   viewTurn: 126,
 
   camera: {
-    eye: [-1.15, 1.5, 1.2],
-    lookAt: [0.6, 0.78, -1.55],
-    portrait: { eye: [-1.05, 1.5, 1.2], lookAt: [0.5, 0.72, -1.55] },
+    eye: [-1.15, 1.5, 1.35],
+    lookAt: [0.5, 0.5, -1.2],
+    portrait: { eye: [-1.05, 1.5, 1.35], lookAt: [0.35, 0.45, -1.2] },
   },
 };

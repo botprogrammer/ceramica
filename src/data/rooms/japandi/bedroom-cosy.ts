@@ -52,15 +52,15 @@ export const bedroomCosyJapandi: Room = {
   colors: palette,
 
   sun: { direction: [-0.34, -0.72, 0.62], target: [0.2, 0, -0.8], strength: 0.42 },
-  exposure: 1.35,
+  exposure: 1.2,
   sky: 0.7, // part of the glass is behind paper
   bounce: 2.2, // which spreads the daylight
   evening,
   viewTurn: 126,
 
   camera: {
-    eye: [1.36, 1.5, 1.72],
-    lookAt: [-0.65, 0.45, -1.25],
-    portrait: { eye: [1.3, 1.5, 1.78], lookAt: [-0.35, 0.35, -1.4] },
+    eye: [1.36, 1.5, 1.74],
+    lookAt: [-0.42, 0.1, -0.95],
+    portrait: { eye: [1.3, 1.5, 1.78], lookAt: [-0.2, 0.1, -1.2] },
   },
 };
