@@ -32,7 +32,8 @@ Rooms of the other designs are in `otherDesigns` in `rooms/index.ts`; each branc
 
 `src/data/assetManifest.ts` will conflict: keep either side, then run `node -e "import('./scripts/manifest.mjs').then((m) => m.writeManifest())"`.
 
-The preview is a build of this branch with two temporary changes that are not committed: the line above, and `findRoom` answering `living-cosy` with the Japandi room, so the room buttons reach it before the design picker exists.
+### The preview
+Its own private page: https://claude.ai/artifact/D3VtUKNCDjANsy8soSCPev (keep updating this one, never the main Ceramica preview). It is a build of this branch with temporary changes that are not committed: the `App.tsx` line above; `findRoom` tries `<id>-japandi` first; the Japandi living room opens first; only kinds of room that exist in Japandi are listed. Models no Japandi room uses are left out.
 
 ### Checks (25 Dec 2026, software graphics only)
 - Type check, lint and all 278 unit tests pass. The room tests cover the Japandi rooms too.
