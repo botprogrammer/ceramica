@@ -61,8 +61,8 @@ export const kitchenGrandIndustrial: Room = {
     { id: 'stool-1', model: 'industrial-bar-stool', at: [-0.25, 0, 0.38], turn: 172 },
     { id: 'stool-2', model: 'industrial-bar-stool', at: [0.4, 0, 0.42], turn: 196 },
     { id: 'stool-3', model: 'industrial-bar-stool', at: [1.05, 0, 0.36], turn: 184 },
-    { id: 'pendant-1', model: 'industrial-pendant', at: [-0.15, 2.95, -0.4] },
-    { id: 'pendant-2', model: 'industrial-pendant', at: [0.95, 2.95, -0.4] },
+    { id: 'pendant-1', model: 'industrial-pendant-kitchen', at: [-0.15, 2.95, -0.4] },
+    { id: 'pendant-2', model: 'industrial-pendant-kitchen', at: [0.95, 2.95, -0.4] },
     // Around it
     { id: 'big-plant', model: 'industrial-big-plant', at: [2.25, 0, 2.0], turn: 250 },
     { id: 'door', model: 'industrial-door', at: [-2.8, 0, -0.55], turn: 90 },

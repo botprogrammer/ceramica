@@ -41,6 +41,7 @@ export const kitchenCosyIndustrial: Room = {
     { id: 'utensils', model: 'industrial-utensils', at: [-0.26, 0.9, -1.3], on: 'drawers' },
     { id: 'boards', model: 'chopping-boards', at: [-1.15, 0.9, -1.49], on: 'bench' },
     { id: 'aloe', model: 'industrial-aloe', at: [1.2, 0.9, -1.22], turn: 30, on: 'corner' },
+    { id: 'lamp', model: 'industrial-wall-lamp', at: [-1.45, 1.85, -0.6], turn: 90 },
     // Right wall: the sink under the window
     { id: 'sink', model: 'industrial-bench-sink', at: [1.45, 0, -0.85], turn: -90 },
     { id: 'tap', model: 'industrial-kitchen-tap', at: [1.375, 0.9, -0.17], turn: -90, on: 'sink' },
@@ -50,7 +51,7 @@ export const kitchenCosyIndustrial: Room = {
     { id: 'door', model: 'industrial-door', at: [0, 0, 1.5], turn: 180 },
   ],
 
-  downlights: [[-0.6, -0.45], [0.45, -0.45], [0, 0.85]],
+  downlights: [[-0.75, -0.7], [0.45, -0.7], [-0.3, 0.8]],
 
   colors: industrialPalette,
 

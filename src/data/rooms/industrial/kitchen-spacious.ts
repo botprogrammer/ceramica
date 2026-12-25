@@ -52,6 +52,7 @@ export const kitchenSpaciousIndustrial: Room = {
     { id: 'pans', model: 'industrial-pan-rail', at: [-1.42, 1.95, -1.9] },
     // Left wall, and behind the visitor
     { id: 'big-plant', model: 'industrial-big-plant', at: [-1.72, 0, 0.1], turn: 60 },
+    { id: 'lamp', model: 'industrial-wall-lamp', at: [-2, 1.85, -0.75], turn: 90 },
     { id: 'door', model: 'industrial-door', at: [-0.3, 0, 1.9], turn: 180 },
   ],
 

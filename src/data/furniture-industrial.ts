@@ -1,5 +1,5 @@
 // The models of design 5, Industrial: black steel, worn leather, old wood. Our own
-// come from scripts/own-models/industrial.py, the others from Poly Haven (credits.ts).
+// come from scripts/own-models/industrial*.py, the others from Poly Haven (credits.ts).
 import type { MaterialChange, Model } from './types';
 
 const model = (id: string, label: string, more: Partial<Model> = {}): Model => ({ id: `industrial-${id}`, file: `assets/models/industrial-${id}.glb`, label, ...more });
@@ -16,6 +16,14 @@ const DARK: MaterialChange[] = [
 
 const WARM = '#ffcf9a'; // the light of an old filament bulb
 
+/** Black enamel instead of green; its scratches stay. */
+const pendant = (id: string, color: string, power: number): Model => ({
+  ...model('pendant', 'Hanging lamp'),
+  id: `industrial-${id}`,
+  changes: [{ match: 'hanging_industrial_lamp', exact: true, color: '#4a4744' }],
+  lamp: { glass: 'hanging_industrial_lamp_glass', glow: 10, at: [0, -1.4, 0], color, power },
+});
+
 export const industrialModels: Model[] = [
   // Not furniture: it carries the pictures of the concrete and brick walls (`skins`), hidden in a wall.
   model('shell', 'Wall'),
@@ -26,11 +34,7 @@ export const industrialModels: Model[] = [
   model('sling-chair', 'Leather chair'),
   model('coffee-table', 'Coffee table'),
   model('floor-lamp', 'Floor lamp', { lamp: { glass: 'bulb_glass', glow: 16, at: [-0.63, 1.44, 0], color: WARM, power: 3.2 } }),
-  model('pendant', 'Hanging lamp', {
-    // Black enamel instead of green; its scratches stay.
-    changes: [{ match: 'hanging_industrial_lamp', exact: true, color: '#4a4744' }],
-    lamp: { glass: 'hanging_industrial_lamp_glass', glow: 10, at: [0, -1.4, 0], color: WARM, power: 2.4 },
-  }),
+  pendant('pendant', WARM, 2.4),
   model('shelf', 'Steel shelf'),
   model('stool', 'Stool'),
   model('chest', 'Wooden chest'),
@@ -70,6 +74,7 @@ export const industrialModels: Model[] = [
   model('pan-rail', 'Pans'),
   model('island', 'Kitchen island'),
   model('bar-stool', 'Bar stool'),
+  pendant('pendant-kitchen', '#ffe9d2', 0.9), // two hang low over the work table: whiter and weaker, or the floor turns yellow
 
   // The bathroom
   model('washstand-small', 'Washstand'),
