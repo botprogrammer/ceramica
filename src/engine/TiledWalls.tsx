@@ -4,7 +4,7 @@
 //
 // All walls share one tile and finish; only where the layout starts differs. For
 // finishes that shine they share one picture of the room (RoomReflection).
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { finishes } from '../data/finishes';
@@ -25,6 +25,10 @@ type Props = {
   /** The floor's tile: shiny walls show it, so a new one means a new picture of the room. */
   floor: Cover;
   time: Time;
+  /** The furniture is in and the room is lit: worth a picture. */
+  lit: boolean;
+  /** Set to true while the walls still have to take their picture of the room. */
+  picturing: RefObject<boolean>;
 };
 
 /** How far the tiles stand out from the painted wall, metres. */
@@ -35,7 +39,7 @@ function slab({ a0, a1, y0, y1 }: Piece) {
   return new THREE.BoxGeometry(a1 - a0, y1 - y0, TILE_DEPTH).translate((a0 + a1) / 2, (y0 + y1) / 2, TILE_DEPTH / 2);
 }
 
-export function TiledWalls({ room, cover, atlas, relief, quality, floor, time }: Props) {
+export function TiledWalls({ room, cover, atlas, relief, quality, floor, time, lit, picturing }: Props) {
   const { tile, laying, finish } = cover;
   const uniforms = useMemo(() => newTileUniforms(), []);
 
@@ -55,7 +59,7 @@ export function TiledWalls({ room, cover, atlas, relief, quality, floor, time }:
   }, [walls, tile, laying, atlas]);
   useLayoutEffect(() => layRelief(uniforms, tile, laying.size, relief), [uniforms, tile, laying, relief]);
   useFinish(uniforms, cover, quality);
-  useRoomPicture(uniforms, room, finishes[finish].mirror === 1, quality, cover, floor, time);
+  useRoomPicture(uniforms, room, finishes[finish].mirror === 1, quality, cover, floor, time, lit, picturing);
 
   return (
     <>
@@ -73,7 +77,7 @@ export function TiledWalls({ room, cover, atlas, relief, quality, floor, time }:
  * the room, the light or one of the tiles changes: once the new bounce light
  * is there, and again when a change of finish has glided to its end.
  */
-function useRoomPicture(uniforms: TileUniforms, room: Room, wanted: boolean, quality: Quality, wall: Cover, floor: Cover, time: Time) {
+function useRoomPicture(uniforms: TileUniforms, room: Room, wanted: boolean, quality: Quality, wall: Cover, floor: Cover, time: Time, lit: boolean, picturing: RefObject<boolean>) {
   const { gl, scene } = useThree();
   const picture = useMemo(() => (wanted ? new RoomReflection(quality === 'high' ? 512 : 256) : null), [wanted, quality]);
   useEffect(() => () => {
@@ -82,15 +86,17 @@ function useRoomPicture(uniforms: TileUniforms, room: Room, wanted: boolean, qua
   }, [uniforms, picture]);
 
   const since = useRef({ frames: 0, seconds: 0, taken: 0 });
-  useEffect(() => {
+  useLayoutEffect(() => {
     since.current = { frames: 0, seconds: 0, taken: 0 };
+    picturing.current = !!picture;
+    return () => { picturing.current = false; };
     // eslint-disable-next-line react/exhaustive-effect-dependencies -- the picture shows the room, its light and both tiles
-  }, [picture, room, wall, floor, time]);
+  }, [picturing, picture, room, wall, floor, time]);
 
   useFrame((_, dt) => {
     const s = since.current;
     if (!uniforms.uRoom.value) uniforms.uReflOn.value = 0; // until there is a picture: the room's soft light
-    if (!picture || s.taken === 2) return;
+    if (!picture || !lit || s.taken === 2) return;
     s.frames++;
     s.seconds += dt;
     if (s.frames < (s.taken ? 8 : 4) || (s.taken && s.seconds < 0.8)) return;
@@ -101,5 +107,6 @@ function useRoomPicture(uniforms: TileUniforms, room: Room, wanted: boolean, qua
     picture.capture(gl, scene, uniforms.uRoomFrom.value);
     uniforms.uRoom.value = picture.texture;
     uniforms.uReflLod.value = picture.maxLod;
+    picturing.current = s.taken < 2;
   }, -1);
 }

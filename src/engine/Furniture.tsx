@@ -1,9 +1,14 @@
 // Places the room's furniture, as listed in its data file. Each placement is a
 // light copy (clone) of a loaded model: copies share geometry and materials, so
 // two armchairs cost little more than one.
-import { useEffect, useMemo } from 'react';
+//
+// A new room is put together one model at a time, one a frame. Drawing a model for
+// the first time is slow (its pictures go to the graphics chip and its shaders are
+// built), and doing it all in one frame froze the page. The loader covers this.
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import type { Placement } from '../data/types';
+import type { Placement, Room } from '../data/types';
 import type { Footprint } from '../controls/collision';
 import type { Solid } from '../controls/pick';
 
@@ -55,14 +60,63 @@ function solidOf(p: Placement, object: THREE.Object3D): Solid {
   };
 }
 
+/**
+ * Frees the models of the room the visitor has left, except those the new room uses too:
+ * their shapes and pictures before the new ones arrive, so the graphics memory never
+ * holds two rooms. Their materials wait until the new room is ready: shaders are shared,
+ * and would otherwise be thrown away and built again.
+ */
+function useFreeOldModels(models: Map<string, THREE.Object3D>, ready: boolean) {
+  const before = useRef(models);
+  const materials = useRef(new Set<THREE.Material>());
+  useLayoutEffect(() => {
+    for (const [id, root] of before.current) {
+      if (models.has(id)) continue;
+      root.traverse((o) => {
+        if (!(o instanceof THREE.Mesh)) return;
+        (o.geometry as THREE.BufferGeometry).dispose();
+        for (const m of [o.material].flat() as THREE.Material[]) { // one material, or a list
+          for (const value of Object.values(m)) if (value instanceof THREE.Texture) value.dispose();
+          materials.current.add(m);
+        }
+      });
+    }
+    before.current = models;
+  }, [models]);
+  useEffect(() => {
+    if (!ready) return;
+    materials.current.forEach((m) => m.dispose());
+    materials.current.clear();
+  }, [ready]);
+}
+
 type Props = {
-  placements: Placement[];
+  room: Room;
   models: Map<string, THREE.Object3D>;
+  /** The room is lit and smooth. */
+  ready: boolean;
   onLayout: (layout: FurnitureLayout) => void;
+  /** Called as models are put in place; `done` === `total` at the end. */
+  onBuild: (done: number, total: number) => void;
 };
 
-export function Furniture({ placements, models, onLayout }: Props) {
-  const items = useMemo(() => placements.map((p) => ({ p, object: place(p, models) })), [placements, models]);
+export function Furniture({ room, models, ready, onLayout, onBuild }: Props) {
+  const items = useMemo(() => room.furniture.map((p) => ({ p, object: place(p, models) })), [room, models]);
+  useFreeOldModels(models, ready);
+
+  // Everything starts hidden. Each frame shows all copies of one more model.
+  const waiting = useRef<string[]>([]);
+  useLayoutEffect(() => {
+    items.forEach(({ object }) => { object.visible = false; });
+    waiting.current = [...new Set(items.map(({ p }) => p.model))];
+  }, [items]);
+  useFrame(() => {
+    const next = waiting.current.shift();
+    if (!next) return;
+    for (const { p, object } of items) if (p.model === next) object.visible = true;
+    const total = new Set(items.map(({ p }) => p.model)).size;
+    onBuild(total - waiting.current.length, total);
+  }, -3); // before anything is drawn
 
   useEffect(() => {
     const solids = items.map(({ p, object }) => solidOf(p, object));
@@ -73,8 +127,6 @@ export function Furniture({ placements, models, onLayout }: Props) {
     });
   }, [items, onLayout]);
 
-  // Clones share the loaded model's geometry and materials, which stay loaded
-  // for the whole visit; nothing here needs freeing.
   return (
     <group>
       {items.map(({ p, object }) => <primitive key={p.id} object={object} />)}

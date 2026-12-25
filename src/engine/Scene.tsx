@@ -1,6 +1,6 @@
 // Everything inside the 3D view: the room, its furniture and floor, the light,
 // the camera and input, the rings on the floor, and the finishing effects.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { Cover, Room, Surface, Time } from '../data/types';
@@ -22,6 +22,7 @@ import { Lights } from './Lights';
 import { LampLight } from './LampLight';
 import { BounceLight } from './BounceLight';
 import { Effects } from './Effects';
+import { WhenSmooth } from './WhenSmooth';
 
 export type FrameListener = (gl: THREE.WebGLRenderer, camera: THREE.Camera, layout: FurnitureLayout) => void;
 
@@ -36,7 +37,10 @@ type Props = {
   assets: Assets;
   quality: Quality;
   pixelRatio: number;
-  onReady: () => void;
+  /** Called as the furniture of a new room is put in place. */
+  onBuild: (done: number, total: number) => void;
+  /** The room is lit: for a new room, and after a change of tile or light. A new room is also smooth by then. */
+  onReady: (room: string) => void;
   /** Called after every frame is drawn (the colour check reads pixels here). */
   onFrame: FrameListener;
 };
@@ -53,7 +57,7 @@ function useFreeWhenHidden(shown: (THREE.Texture | null | undefined)[]) {
   });
 }
 
-export function Scene({ room, floor, wall, facing, time, assets, quality, pixelRatio, onReady, onFrame }: Props) {
+export function Scene({ room, floor, wall, facing, time, assets, quality, pixelRatio, onBuild, onReady, onFrame }: Props) {
   const gl = useThree((s) => s.gl);
   const m = useRoomMaterials(room);
   const [layout, setLayout] = useState<FurnitureLayout>(EMPTY);
@@ -68,6 +72,30 @@ export function Scene({ room, floor, wall, facing, time, assets, quality, pixelR
     return { atlas, relief: assets.reliefs.get(tile.id) ?? null };
   };
   const onFloor = pictures(floor), onWall = wall && pictures(wall);
+  // How far this room is: furniture in place, then lit, then ready. Each holds the id of the
+  // last room that got there, so a new room starts again by itself.
+  const [builtRoom, setBuiltRoom] = useState('');
+  const [litRoom, setLitRoom] = useState('');
+  const [readyRoom, setReadyRoom] = useState('');
+  const picturing = useRef(false);
+  const ready = readyRoom === room.id;
+  const isReady = useRef(ready); // for `lit`, which must stay the same function: BounceLight lights the room again for a new one
+  useLayoutEffect(() => {
+    isReady.current = ready;
+  }, [ready]);
+  const build = useCallback((done: number, total: number) => {
+    onBuild(done, total);
+    if (done === total) setBuiltRoom(room.id);
+  }, [onBuild, room.id]);
+  const lit = useCallback(() => {
+    if (isReady.current) onReady(room.id); // only another tile or light
+    else setLitRoom(room.id);
+  }, [onReady, room.id]);
+  const smooth = useCallback(() => {
+    setReadyRoom(room.id);
+    onReady(room.id);
+  }, [onReady, room.id]);
+
   useFreeWhenHidden([onFloor, onWall].flatMap((p) => [p?.atlas, p?.relief?.heights, p?.relief?.roughness]));
 
   useEffect(() => {
@@ -96,12 +124,13 @@ export function Scene({ room, floor, wall, facing, time, assets, quality, pixelR
       {time === 'day' ? <Lights room={room} /> : <LampLight room={room} m={m} models={assets.models} quality={quality} />}
       <RoomShell room={room} m={m} />
       <Openings room={room} m={m} />
-      <Furniture placements={room.furniture} models={assets.models} onLayout={onLayout} />
+      <Furniture room={room} models={assets.models} ready={ready} onLayout={onLayout} onBuild={build} />
       {room.mirrors.map((mirror, i) => <WallMirror key={`${room.id}-${i}`} room={room} mirror={mirror} quality={quality} />)}
       <Marks marks={marks} />
       <TileFloor room={room} cover={floor} quality={quality} {...onFloor} />
-      {wall && onWall && <TiledWalls room={room} cover={wall} floor={floor} time={time} quality={quality} {...onWall} />}
-      <BounceLight room={room} time={time} floorTile={floor.tile} wallTile={wall?.tile ?? null} gardenView={assets.gardenView} gardenLight={assets.gardenLight} onReady={onReady} />
+      {wall && onWall && <TiledWalls room={room} cover={wall} floor={floor} time={time} quality={quality} lit={litRoom === room.id} picturing={picturing} {...onWall} />}
+      <BounceLight room={room} time={time} floorTile={floor.tile} wallTile={wall?.tile ?? null} gardenView={assets.gardenView} gardenLight={assets.gardenLight} built={builtRoom === room.id} onLit={lit} />
+      <WhenSmooth waiting={litRoom === room.id && !ready} picturing={picturing} onSmooth={smooth} />
       <Effects quality={quality} pixelRatio={pixelRatio} />
     </>
   );

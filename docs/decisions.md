@@ -170,3 +170,15 @@ The owner asked for four rooms (bedroom, living room, kitchen, bathroom) and thr
 ## Bed linen is simulated, not modelled
 A duvet drawn as a rounded slab looks like a mattress. So the duvet, sheet, throw and pillows are flat cloths that Blender's cloth simulation drops on the bed (`scripts/own-models/cloth.py`); the result is saved as an ordinary model. The app does no simulation.
 
+## The loader goes when the room is smooth, not when it is downloaded
+The download was the short part. Then the first frame sent every picture to the graphics chip and built every shader at once, and the page froze with no loader on it.
+- **One model a frame.** Everything in a new room starts hidden, and each frame shows all copies of one more model. The work is the same but comes in small pieces, and the loader can count them.
+- **"Ready" is measured:** four quick frames in a row after the light is in. A slow device never gets there, so after 1.5 seconds the loader goes anyway.
+- **It covers the whole page.** A loader over the 3D view alone would leave buttons that look alive and do nothing.
+- **Shaders are built once.** Before a room was lit, its materials had no light picture, and after it they had one: three.js builds a separate shader for each. Now they start with a black picture, which looks the same.
+
+## Only the room on screen stays on the graphics chip
+With 60 rooms, keeping every model for the whole visit would fill a phone's graphics memory. When the room changes, the old room's shapes and pictures are freed first and the new ones uploaded after, so the memory never holds both. Models that both rooms use stay. Coming back downloads the models again, which the browser normally answers from its own store.
+
+## Another design brings its own tile, but never takes yours away
+Each design opens with a tile that suits it. But people come to see one tile in several rooms. So a tile the visitor picked stays when they change the design, and only the design's own tile is swapped.

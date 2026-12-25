@@ -182,13 +182,18 @@ export type TiledWall = {
   to?: number;
 };
 
+/** The look of a room. Each design has its own layout, furniture, lamps and walls. */
+export type Design = 'warm-modern' | 'japandi' | 'dark-luxury' | 'coastal' | 'industrial';
+
 /** What a surface wears when the room is first opened. */
 export type Start = { tile: string; finish: Finish };
 
 export type Room = {
-  id: string; // `${place}-${size}`, e.g. "bedroom-grand"
+  id: string; // `${place}-${size}`, e.g. "bedroom-grand"; other designs add theirs: "bedroom-grand-japandi"
   place: Place;
   size: RoomSize;
+  /** Missing: Warm Modern. */
+  design?: Design;
   width: number; // x
   depth: number; // z
   height: number;
@@ -224,6 +229,9 @@ export type Room = {
     portrait: { eye: Vec3; lookAt: Vec3 };
   };
 };
+
+/** What the visitor wants to see: a room, and what covers its floor and wall (`null` is a painted wall). */
+export type Choice = { room: Room; floor: Cover; wall: Cover | null };
 
 /* --------------------------------------------------------------- credits */
 
