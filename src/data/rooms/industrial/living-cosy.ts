@@ -1,7 +1,7 @@
 // Cosy, Industrial: 5.4 × 4.8 m under a 3.0 m ceiling. The right wall is old brick with one
 // large steel window; the low sun comes through it and draws its panes on the floor.
 import type { Room } from '../../types';
-import { brick, concrete, industrialPalette, shell } from './palette';
+import { brick, concrete, industrialPalette, lampColor, shell } from './palette';
 
 export const livingCosyIndustrial: Room = {
   id: 'living-cosy-industrial',
@@ -47,9 +47,12 @@ export const livingCosyIndustrial: Room = {
 
   colors: industrialPalette,
 
-  sun: { direction: [-0.72, -0.62, 0.26], target: [0.6, 0, 0.3], strength: 0.6 },
-  exposure: 1.65,
-  bounce: 1.9,
+  sun: { direction: [-0.72, -0.62, 0.26], target: [0.6, 0, 0.3], strength: 0.17 },
+  exposure: 1.5,
+  bounce: 2.2,
+  sky: 0.3,
+  fill: 1.2,
+  lampColor,
   viewTurn: 126,
 
   // From the front-left corner, across the open floor at the corner between concrete and brick.

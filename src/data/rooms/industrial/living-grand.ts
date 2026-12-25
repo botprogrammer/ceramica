@@ -2,7 +2,7 @@
 // tall steel windows in the brick wall on the right, a second seating spot between them and you,
 // and a tall steel shelf with books and plants beside the sofa.
 import type { Room } from '../../types';
-import { brick, concrete, industrialPalette, shell } from './palette';
+import { brick, concrete, industrialPalette, lampColor, shell } from './palette';
 
 const steel = { rows: 6, vent: { col: 1, row: 1, cols: 3, rows: 2 } };
 
@@ -72,9 +72,12 @@ export const livingGrandIndustrial: Room = {
 
   colors: industrialPalette,
 
-  sun: { direction: [-0.72, -0.62, 0.26], target: [2.4, 0, 0.3], strength: 0.4 },
-  exposure: 2.15,
-  bounce: 2.2,
+  sun: { direction: [-0.72, -0.62, 0.26], target: [2.4, 0, 0.3], strength: 0.15 },
+  exposure: 1.75,
+  bounce: 2.6,
+  sky: 0.45,
+  fill: 1.4,
+  lampColor,
   viewTurn: 126,
 
   camera: {

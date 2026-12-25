@@ -1,7 +1,7 @@
 // Spacious, Industrial: 7.5 × 6 m under a 3.2 m ceiling. The back wall is old brick with a wide
 // band of steel windows; the sun comes in through it, towards you. The sofa stands on the right.
 import type { Room } from '../../types';
-import { brick, concrete, industrialPalette, shell } from './palette';
+import { brick, concrete, industrialPalette, lampColor, shell } from './palette';
 
 export const livingSpaciousIndustrial: Room = {
   id: 'living-spacious-industrial',
@@ -49,9 +49,12 @@ export const livingSpaciousIndustrial: Room = {
 
   colors: industrialPalette,
 
-  sun: { direction: [0.3, -0.62, 0.72], target: [-0.3, 0, -1.2], strength: 0.75 },
-  exposure: 1.25,
-  bounce: 1.6,
+  sun: { direction: [0.3, -0.62, 0.72], target: [-0.3, 0, -1.2], strength: 0.25 },
+  exposure: 1.15,
+  bounce: 1.5,
+  sky: 0.42,
+  fill: 0.95,
+  lampColor,
   viewTurn: 126,
 
   camera: {

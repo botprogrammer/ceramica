@@ -15,3 +15,6 @@ export const industrialPalette: Room['colors'] = {
 
 /** The wall pictures travel in this model; a chip of it is hidden in the back wall, at the ceiling. */
 export const shell = (depth: number, height: number) => ({ id: 'shell', model: 'industrial-shell', at: [0, height, -depth / 2] as [number, number, number] });
+
+/** White, without the usual warm tint: the brick, the leather and the lamps among them already make the evening warm. */
+export const lampColor = '#f6f7fb';

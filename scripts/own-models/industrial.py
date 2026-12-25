@@ -136,7 +136,7 @@ def sofa(k, seats, throw=True):
             box('loop', (x - .006, y - .02, 0), (x + .006, y + .02, .585), k.steel, .0015, 1)
         for z in (.018, .565):
             box('loop', (x - .006, front + .0795, z - .018), (x + .006, back - .0795, z + .02), k.steel, .0015, 1)
-        for y in (front + .20, back - .20):
+        for y in (front + .06, back - .06):  # where the rails meet it
             bolt((x + s * .006, y, .205), ('+' if s > 0 else '-') + 'x', k.bolt)
     for y in (front + .085, back - .085):
         solid.append(bar('rail', (-W / 2 + .02, y, .205), (W / 2 - .02, y, .205), .030, .050, k.steel, .002))
@@ -187,13 +187,13 @@ def sofa(k, seats, throw=True):
     if throw:
         floor = box('hit_floor', (-3, -3, -.1), (3, 3, .004), k.steel, 0)
         # It lies over the arm and the steel loop beside it: one plain, slightly larger shape for the simulation.
-        arm = box('hit_arm', (W / 2 - ARM - side - .030, front + .035, .02), (W / 2 + .010, back - .035, .603), k.steel, .030, 4)
+        arm = box('hit_arm', (W / 2 - ARM - side - .030, front + .020, .02), (W / 2 + .016, back - .020, .616), k.steel, .045, 6)
         under = [ob for ob in skin if ob.name.startswith(('seat', 'back'))] + [floor, arm]
         for ob in under:
             collide(ob, .009)
-        cloth = sheet('throw', -.62, .62, -.23, .23, 0, .019, k.cloth_dark, uv=.12, wave=.018, seed=8)
+        cloth = sheet('throw', -.62, .62, -.23, .23, 0, .0165, k.cloth_dark, uv=.12, wave=.018, seed=8)
         ends = [[v.index for v in cloth.data.vertices if abs(v.co.x - e) < 1e-4] for e in (-.62, .62)]
-        move(cloth, (W / 2 - ARM / 2 - .17, front + .40, .72), spin=-7)
+        move(cloth, (W / 2 - ARM / 2 - .30, front + .47, .72), spin=-4)
         simulate(cloth, 64, mass=.5, stiff=14, bend=.35, shrink=-.05, distance=.005, self_distance=.007)
         rng = random.Random(3)
         for e in ends:  # its fringe

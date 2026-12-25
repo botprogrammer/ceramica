@@ -8,7 +8,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { dedup, prune, quantize, simplify, textureCompress, weld } from '@gltf-transform/functions';
+import { dedup, prune, quantize, simplify, simplifyPrimitive, textureCompress, weld } from '@gltf-transform/functions';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import { writeManifest } from './manifest.mjs';
 
@@ -22,6 +22,17 @@ const SIMPLIFY = { 'towel-rail': 0.35, 'folded-towels': 0.4, 'bath-mat': 0.25, '
 // Pictures are at most this wide (768 if not listed): walls and leather are seen from close by.
 const PICTURE = { 'industrial-shell': 2048, 'industrial-sofa': 1024, 'industrial-sofa-small': 1024, 'industrial-art': 1024 };
 
+// Its throw lies close over a steel bar: thinned as much as the rest, the bar would cut through it.
+const CAREFUL = { 'industrial-sofa': 'graphite_wool', 'industrial-sofa-small': 'graphite_wool' };
+
+/** Thins a model, but one of its materials (and what is made of it) only a little. */
+const simplifyBut = (material, ratio) => (doc) => {
+  for (const mesh of doc.getRoot().listMeshes()) for (const prim of mesh.listPrimitives()) {
+    const careful = prim.getMaterial()?.getName() === material;
+    simplifyPrimitive(prim, { simplifier: MeshoptSimplifier, ratio: careful ? 0.6 : ratio, error: careful ? 0.0005 : 0.002 });
+  }
+};
+
 const only = process.argv.slice(2);
 for (const file of fs.readdirSync(SRC).filter((f) => f.endsWith('.glb')).sort()) {
   const id = file.slice(0, -4);
@@ -32,7 +43,7 @@ for (const file of fs.readdirSync(SRC).filter((f) => f.endsWith('.glb')).sort())
     dedup(),
     prune(),
     weld(),
-    ...(SIMPLIFY[id] ? [simplify({ simplifier: MeshoptSimplifier, ratio: SIMPLIFY[id], error: 0.002 })] : []),
+    ...(CAREFUL[id] ? [simplifyBut(CAREFUL[id], SIMPLIFY[id]), prune()] : SIMPLIFY[id] ? [simplify({ simplifier: MeshoptSimplifier, ratio: SIMPLIFY[id], error: 0.002 })] : []),
     textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [PICTURE[id] ?? 768, PICTURE[id] ?? 768], quality: 80 }),
     quantize({ quantizePosition: 14, quantizeNormal: 10, quantizeTexcoord: 14 }),
   );
