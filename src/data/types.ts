@@ -232,8 +232,17 @@ export type Room = {
   colors: { wall: string; ceiling: string; wood: string; brass: string; trim: string; sheer: string };
   /** How far the camera's exposure is opened up: 1 in a room with big windows, more in a darker one. */
   exposure: number;
-  /** How much of the light that bounces around the room comes back. Missing: 1; more in a room with dark walls. */
+  /** How much of the light that bounces around the room by day comes back. Missing: 1; more in a room with dark walls. */
   bounce?: number;
+  /** How bright the sky's soft light is that falls in through the windows. Missing: 1; less keeps the floor beside a big window from burning out. */
+  sky?: number;
+  /**
+   * A faint white light from everywhere, by day. Missing: 0. Light that bounces off a brick wall is orange, so a
+   * room with one is lifted with this instead of with `bounce`: tiles must keep their colour.
+   */
+  fill?: number;
+  /** The colour of the ceiling lights. Missing: warm white. Whiter where brick and leather already warm the evening. */
+  lampColor?: string;
   sun: {
     /** Direction the sunlight travels. */
     direction: Vec3;
