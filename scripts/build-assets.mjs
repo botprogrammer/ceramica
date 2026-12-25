@@ -1,7 +1,8 @@
 // Turns the models and the garden in assets-src/ into small, web-ready files in
 // public/assets/. Tiles have their own script, build-tiles.mjs.
 //
-//   npm run assets        (runs both)
+//   npm run assets                                  (runs both)
+//   node scripts/build-assets.mjs japandi-plant     just that model
 //
 // No geometry or texture compression that needs a decoder (Draco, Meshopt, KTX2)
 // is used, so nothing has to be fetched or compiled at run time: textures are
@@ -22,16 +23,18 @@ const SRC = path.resolve('assets-src');
 const OUT = path.resolve('public/assets');
 fs.mkdirSync(path.join(OUT, 'models'), { recursive: true });
 
+const only = process.argv.slice(2);
+
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 
 /* ------------------------------------------------------------ window view */
-await sharp(path.join(SRC, 'hdri/ninomaru_teien_tonemapped.jpg'))
+if (!only.length) await sharp(path.join(SRC, 'hdri/ninomaru_teien_tonemapped.jpg'))
   .resize(2048, 1024)
   .webp({ quality: 80, effort: 6 })
   .toFile(path.join(OUT, 'garden.webp'));
 // The HDR only lights the room (bounce capture), so half size is plenty: 2x2 box
 // filter in linear light, written back as flat (non-RLE) RGBE.
-{
+if (!only.length) {
   const buf = fs.readFileSync(path.join(SRC, 'hdri/ninomaru_teien_1k.hdr'));
   const loader = new HDRLoader().setDataType(FloatType);
   const { width: w, height: h, data } = loader.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
@@ -99,6 +102,10 @@ const MODELS = [
   { id: 'brass-jug', src: 'polyhaven/brass_vase_02', tex: 512 },
   { id: 'slim-vase', src: 'polyhaven/ceramic_vase_03', tex: 512 },
   { id: 'low-table', src: 'polyhaven/side_table_01', tex: 512 },
+  // Design 2, Japandi
+  { id: 'japandi-plant', src: 'polyhaven/potted_plant_01', tex: 1024, simplify: 0.12, error: 0.006 },
+  { id: 'japandi-basket', src: 'polyhaven/wicker_basket_02', tex: 512, simplify: 0.4 },
+  { id: 'japandi-vase', src: 'polyhaven/ceramic_vase_04', tex: 512, simplify: 0.5 },
 ];
 
 function srcFile(rel) {
@@ -107,7 +114,7 @@ function srcFile(rel) {
   return p;
 }
 
-for (const m of MODELS) {
+for (const m of MODELS.filter(({ id }) => !only.length || only.includes(id))) {
   const doc = await io.read(srcFile(m.src));
   const root = doc.getRoot();
 

@@ -9,7 +9,7 @@ export const asItOpens = (tile: Tile, pattern: Pattern, size = tile.sizesMm[0]):
   tile, finish: tile.finishes[0], laying: { size, pattern, grout: findGrout(tile.grout) },
 });
 
-const start = ({ tile, finish }: Start): Cover => ({ ...asItOpens(findTile(tile), patterns[0]), finish });
+const start = ({ tile, finish, pattern = 'straight' }: Start): Cover => ({ ...asItOpens(findTile(tile), patterns.find((p) => p.id === pattern)!), finish });
 
 /** A room with the tiles it opens with. */
 export const opening = (room: Room): Choice => ({ room, floor: start(room.opensWith.floor), wall: room.opensWith.wall && start(room.opensWith.wall) });

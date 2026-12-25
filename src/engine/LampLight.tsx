@@ -17,7 +17,7 @@ const LENS = 14; // how bright a ceiling light looks when you look into it
 
 function spotlight(room: Room, [x, z]: [number, number]) {
   const area = (room.width * room.depth) / room.downlights.length;
-  const light = new THREE.SpotLight(WARM, POWER * area * room.exposure, 0, HALF_ANGLE, 1, 2);
+  const light = new THREE.SpotLight(room.evening?.light ?? WARM, POWER * area * room.exposure, 0, HALF_ANGLE, 1, 2);
   light.position.set(x, room.height - 0.02, z);
   light.target.position.set(x, 0, z);
   light.shadow.mapSize.set(1024, 1024);
@@ -60,10 +60,13 @@ export function LampLight({ room, m, models, quality }: Props) {
     glow(m.lens, LENS);
     glow(m.sheer, 0);
     for (const id of new Set(room.furniture.map((p) => p.model))) {
-      const { lamp } = findModel(id);
-      if (!lamp?.glass) continue;
+      const { lamp, changes } = findModel(id);
+      const paper = changes?.find((c) => c.daylight !== undefined)?.match; // lit from behind by day, dark in the evening unless it is a lamp
+      if (!lamp?.glass && !paper) continue;
       models.get(id)?.traverse((o) => {
-        if (o instanceof THREE.Mesh && o.material instanceof THREE.MeshStandardMaterial && o.material.name.includes(lamp.glass!)) glow(o.material, lamp.glow ?? 1);
+        if (!(o instanceof THREE.Mesh && o.material instanceof THREE.MeshStandardMaterial)) return;
+        if (lamp?.glass && o.material.name.includes(lamp.glass)) glow(o.material, lamp.glow ?? 1);
+        else if (paper && o.material.name.includes(paper)) glow(o.material, 0);
       });
     }
     return () => undo.forEach((f) => f());

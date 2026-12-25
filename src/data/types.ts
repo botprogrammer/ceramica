@@ -104,6 +104,8 @@ export type MaterialChange = {
   opacity?: number;
   sheenColor?: string;
   sheenRoughness?: number;
+  /** It glows this much by day, like a paper screen with the sun behind it. In the evening it doesn't. */
+  daylight?: number;
   /** Texture slots to clear, e.g. a blotchy colour map that fights a new colour. */
   clear?: ('map' | 'metalnessMap' | 'roughnessMap')[];
 };
@@ -170,7 +172,7 @@ export type Place = 'bedroom' | 'living' | 'kitchen' | 'bathroom';
 export type RoomSize = 'cosy' | 'spacious' | 'grand';
 
 /** A round mirror hanging on a wall. Its brass ring is a model (mirror-frame); this is the glass in it. */
-export type RoundMirror = { wall: Wall; /** Along the wall from its middle, as for openings. */ along: number; /** Height of its middle. */ height: number; radius: number };
+export type RoundMirror = { wall: Wall; /** Along the wall from its middle, as for openings. */ along: number; /** Height of its middle. */ height: number; radius: number; /** How far the wall's cladding stands out, if it hangs on some. */ out?: number };
 
 /** A wall, or the part of it, that gets tiles. Without the other numbers it is the whole wall. */
 export type TiledWall = {
@@ -186,7 +188,7 @@ export type TiledWall = {
 export type Design = 'warm-modern' | 'japandi' | 'dark-luxury' | 'coastal' | 'industrial';
 
 /** What a surface wears when the room is first opened. */
-export type Start = { tile: string; finish: Finish };
+export type Start = { tile: string; finish: Finish; /** How it is laid; 'straight' if missing. */ pattern?: Pattern['id'] };
 
 export type Room = {
   id: string; // `${place}-${size}`, e.g. "bedroom-grand"; other designs add theirs: "bedroom-grand-japandi"
@@ -203,8 +205,10 @@ export type Room = {
   tileWalls: TiledWall[];
   /** The tiles it opens with; `wall: null` is a painted wall. */
   opensWith: { floor: Start; wall: Start | null };
-  /** Wood skirting and a cornice. A room tiled from floor to ceiling has neither. */
-  mouldings: boolean;
+  /** Wood skirting and a cornice, or the skirting alone. A room tiled from floor to ceiling has neither. */
+  mouldings: boolean | 'skirting';
+  /** Walls finished by hand: faintly cloudy instead of evenly painted. */
+  cloudy?: boolean;
   /** A window in the ceiling, for rooms with little wall to spare: its middle and its size. */
   skylight?: { x: number; z: number; width: number; depth: number };
   mirrors: RoundMirror[];
@@ -214,11 +218,19 @@ export type Room = {
   colors: { wall: string; ceiling: string; wood: string; brass: string; trim: string; sheer: string };
   /** How far the camera's exposure is opened up: 1 in a room with big windows, more in a darker one. */
   exposure: number;
+  /** How strongly light bounces about by day: 1 if missing, more for pale walls and light spread by paper. */
+  bounce?: number;
+  /** How much of the sky's soft light comes in through the openings: 1 if missing, less behind paper screens. */
+  sky?: number;
+  /** After sunset: the colour of the ceiling lights and how strongly the light bounces about. Missing = as everywhere. */
+  evening?: { light: string; bounce: number };
   sun: {
     /** Direction the sunlight travels. */
     direction: Vec3;
     /** Point the sun's shadow map is centred on (usually the sunlit patch). */
     target: Vec3;
+    /** Its brightness beside the sky's: 1 if missing, less for a softer sun in a bright room. */
+    strength?: number;
   };
   /** The outdoor view, turned (degrees) so the best part shows through the window. */
   viewTurn: number;

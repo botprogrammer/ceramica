@@ -14,6 +14,8 @@ const polyhaven = [
   // Part 3: the bigger rooms
   'modern_arm_chair_01', 'mid_century_lounge_chair', 'round_wooden_table_02', 'dining_chair_02',
   'potted_plant_02', 'brass_vase_02', 'ceramic_vase_03', 'side_table_01',
+  // Design 2, Japandi
+  'potted_plant_01', 'wicker_basket_02', 'ceramic_vase_04',
 ];
 
 async function get(url, file) {
@@ -41,12 +43,13 @@ for (const id of polyhaven) {
   if (!fs.existsSync(info)) fs.writeFileSync(info, await (await fetch(`https://api.polyhaven.com/info/${id}`)).text());
 }
 
-// Sample tiles: ambientCG scans (CC0), 4K. A zip holds every map of one material.
+// Sample tiles: ambientCG scans (CC0). A zip holds every map of one material.
+// The oak scan shows 3.2 m of floor, so it needs 8K for the same sharpness.
 const acg = path.join(OUT, 'ambientcg');
-for (const id of ['Marble019', 'Travertine014']) {
-  if (fs.existsSync(path.join(acg, `${id}_4K-JPG_Color.jpg`))) continue;
-  const zip = path.join(acg, `${id}_4K-JPG.zip`);
-  await get(`https://ambientcg.com/get?file=${id}_4K-JPG.zip`, zip);
+for (const [id, size] of [['Marble019', '4K'], ['Travertine014', '4K'], ['Wood083B', '8K']]) {
+  if (fs.existsSync(path.join(acg, `${id}_${size}-JPG_Color.jpg`))) continue;
+  const zip = path.join(acg, `${id}_${size}-JPG.zip`);
+  await get(`https://ambientcg.com/get?file=${id}_${size}-JPG.zip`, zip);
   // Windows' own tar.exe (bsdtar) reads zip files; GNU tar (e.g. Git Bash) does not.
   if (process.platform === 'win32') execFileSync('C:\\Windows\\System32\\tar.exe', ['-xf', zip, '-C', acg]);
   else execFileSync('unzip', ['-o', '-q', zip, '-d', acg]);

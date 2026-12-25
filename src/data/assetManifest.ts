@@ -117,6 +117,274 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 116420
   },
   {
+    "url": "assets/models/japandi-basin.glb",
+    "bytes": 87888
+  },
+  {
+    "url": "assets/models/japandi-basket.glb",
+    "bytes": 439408
+  },
+  {
+    "url": "assets/models/japandi-bed-king.glb",
+    "bytes": 732592
+  },
+  {
+    "url": "assets/models/japandi-bed-queen.glb",
+    "bytes": 658936
+  },
+  {
+    "url": "assets/models/japandi-bench.glb",
+    "bytes": 55092
+  },
+  {
+    "url": "assets/models/japandi-boards.glb",
+    "bytes": 31340
+  },
+  {
+    "url": "assets/models/japandi-bowls.glb",
+    "bytes": 317844
+  },
+  {
+    "url": "assets/models/japandi-branch.glb",
+    "bytes": 264540
+  },
+  {
+    "url": "assets/models/japandi-cabinet.glb",
+    "bytes": 122980
+  },
+  {
+    "url": "assets/models/japandi-ceramics.glb",
+    "bytes": 146724
+  },
+  {
+    "url": "assets/models/japandi-cushion-clay.glb",
+    "bytes": 102696
+  },
+  {
+    "url": "assets/models/japandi-cushion.glb",
+    "bytes": 130736
+  },
+  {
+    "url": "assets/models/japandi-door.glb",
+    "bytes": 74080
+  },
+  {
+    "url": "assets/models/japandi-duckboard.glb",
+    "bytes": 36292
+  },
+  {
+    "url": "assets/models/japandi-globe.glb",
+    "bytes": 156936
+  },
+  {
+    "url": "assets/models/japandi-globes.glb",
+    "bytes": 251736
+  },
+  {
+    "url": "assets/models/japandi-hob.glb",
+    "bytes": 15504
+  },
+  {
+    "url": "assets/models/japandi-hood.glb",
+    "bytes": 74328
+  },
+  {
+    "url": "assets/models/japandi-island-small.glb",
+    "bytes": 113868
+  },
+  {
+    "url": "assets/models/japandi-island.glb",
+    "bytes": 139952
+  },
+  {
+    "url": "assets/models/japandi-ladder.glb",
+    "bytes": 255916
+  },
+  {
+    "url": "assets/models/japandi-lantern-small.glb",
+    "bytes": 43156
+  },
+  {
+    "url": "assets/models/japandi-lantern.glb",
+    "bytes": 72416
+  },
+  {
+    "url": "assets/models/japandi-mirror.glb",
+    "bytes": 48756
+  },
+  {
+    "url": "assets/models/japandi-moon-jar.glb",
+    "bytes": 82212
+  },
+  {
+    "url": "assets/models/japandi-nightstand.glb",
+    "bytes": 37232
+  },
+  {
+    "url": "assets/models/japandi-plant.glb",
+    "bytes": 1148208
+  },
+  {
+    "url": "assets/models/japandi-round-table.glb",
+    "bytes": 47192
+  },
+  {
+    "url": "assets/models/japandi-run-cosy.glb",
+    "bytes": 100716
+  },
+  {
+    "url": "assets/models/japandi-run-grand.glb",
+    "bytes": 110040
+  },
+  {
+    "url": "assets/models/japandi-run-spacious.glb",
+    "bytes": 103444
+  },
+  {
+    "url": "assets/models/japandi-screen.glb",
+    "bytes": 88136
+  },
+  {
+    "url": "assets/models/japandi-shower-shelf.glb",
+    "bytes": 59584
+  },
+  {
+    "url": "assets/models/japandi-slats-26.glb",
+    "bytes": 71644
+  },
+  {
+    "url": "assets/models/japandi-slats-27-wide.glb",
+    "bytes": 31500
+  },
+  {
+    "url": "assets/models/japandi-slats-27.glb",
+    "bytes": 31500
+  },
+  {
+    "url": "assets/models/japandi-slats-28.glb",
+    "bytes": 31500
+  },
+  {
+    "url": "assets/models/japandi-slats-29.glb",
+    "bytes": 31496
+  },
+  {
+    "url": "assets/models/japandi-slats-295.glb",
+    "bytes": 31500
+  },
+  {
+    "url": "assets/models/japandi-slats-30-far.glb",
+    "bytes": 31500
+  },
+  {
+    "url": "assets/models/japandi-slats-30.glb",
+    "bytes": 71584
+  },
+  {
+    "url": "assets/models/japandi-slats-32.glb",
+    "bytes": 31500
+  },
+  {
+    "url": "assets/models/japandi-slats-33.glb",
+    "bytes": 31500
+  },
+  {
+    "url": "assets/models/japandi-slats-36.glb",
+    "bytes": 31500
+  },
+  {
+    "url": "assets/models/japandi-soap.glb",
+    "bytes": 66556
+  },
+  {
+    "url": "assets/models/japandi-stool-low.glb",
+    "bytes": 98792
+  },
+  {
+    "url": "assets/models/japandi-stool.glb",
+    "bytes": 54080
+  },
+  {
+    "url": "assets/models/japandi-tall-oven.glb",
+    "bytes": 69516
+  },
+  {
+    "url": "assets/models/japandi-tall-units-high.glb",
+    "bytes": 75728
+  },
+  {
+    "url": "assets/models/japandi-tall-units.glb",
+    "bytes": 75728
+  },
+  {
+    "url": "assets/models/japandi-tea-set.glb",
+    "bytes": 168776
+  },
+  {
+    "url": "assets/models/japandi-tea-table.glb",
+    "bytes": 106596
+  },
+  {
+    "url": "assets/models/japandi-towels.glb",
+    "bytes": 186176
+  },
+  {
+    "url": "assets/models/japandi-track-18.glb",
+    "bytes": 13268
+  },
+  {
+    "url": "assets/models/japandi-track-28.glb",
+    "bytes": 13432
+  },
+  {
+    "url": "assets/models/japandi-track-37.glb",
+    "bytes": 13288
+  },
+  {
+    "url": "assets/models/japandi-track-46.glb",
+    "bytes": 14128
+  },
+  {
+    "url": "assets/models/japandi-tub-grand.glb",
+    "bytes": 195996
+  },
+  {
+    "url": "assets/models/japandi-tub.glb",
+    "bytes": 178836
+  },
+  {
+    "url": "assets/models/japandi-utensils.glb",
+    "bytes": 130572
+  },
+  {
+    "url": "assets/models/japandi-vanity-double.glb",
+    "bytes": 78676
+  },
+  {
+    "url": "assets/models/japandi-vanity-small.glb",
+    "bytes": 72704
+  },
+  {
+    "url": "assets/models/japandi-vanity.glb",
+    "bytes": 75676
+  },
+  {
+    "url": "assets/models/japandi-vase.glb",
+    "bytes": 185140
+  },
+  {
+    "url": "assets/models/japandi-wall-lamp.glb",
+    "bytes": 48252
+  },
+  {
+    "url": "assets/models/japandi-wardrobe.glb",
+    "bytes": 125184
+  },
+  {
+    "url": "assets/models/japandi-window-screen.glb",
+    "bytes": 77660
+  },
+  {
     "url": "assets/models/kettle.glb",
     "bytes": 185888
   },
@@ -146,11 +414,11 @@ export const ASSETS: { url: string; bytes: number }[] = [
   },
   {
     "url": "assets/models/oak-sofa-corner.glb",
-    "bytes": 899128
+    "bytes": 896848
   },
   {
     "url": "assets/models/oak-sofa.glb",
-    "bytes": 630364
+    "bytes": 628084
   },
   {
     "url": "assets/models/pendant.glb",
@@ -289,6 +557,18 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 174244
   },
   {
+    "url": "assets/tiles/oak-atlas.webp",
+    "bytes": 417206
+  },
+  {
+    "url": "assets/tiles/oak-face1-original.webp",
+    "bytes": 45072
+  },
+  {
+    "url": "assets/tiles/oak-thumb.webp",
+    "bytes": 1426
+  },
+  {
     "url": "assets/tiles/statuario-atlas.webp",
     "bytes": 683274
   },
@@ -325,4 +605,4 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 2772
   }
 ];
-export const ASSET_BYTES = 19801343;
+export const ASSET_BYTES = 28962451;

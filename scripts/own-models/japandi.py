@@ -12,7 +12,7 @@ from cloth import box_cushion, collide, move, pillow, sheet, simulate, thicken
 def materials(k):
     k.oak = material('oak', '#c49e70', .55, maps=(f'{k.tex}/oak.png', f'{k.tex}/oak-n.png', f'{k.tex}/oak-orm.png'), bump=.5)
     k.wool = material('oatmeal_wool', '#e0d4bf', .95, maps=(f'{k.tex}/chunky.png', f'{k.tex}/chunky-n.png', None), bump=.8)
-    k.clay = material('clay_linen', '#80604c', .93, maps=(None, f'{k.tex}/charcoal-n.png', None), bump=.7)
+    k.clay = material('clay_linen', '#6d594a', .93, maps=(None, f'{k.tex}/charcoal-n.png', None), bump=.7)
     k.charcoal = material('charcoal_wool', '#5c5751', .95, maps=(f'{k.tex}/charcoal.png', f'{k.tex}/charcoal-n.png', None), bump=.9)
     return k
 

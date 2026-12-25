@@ -24,7 +24,7 @@ function skylight({ x, z, width, depth }: NonNullable<Room['skylight']>, room: R
 
 export function Lights({ room }: { room: Room }) {
   const sun = useMemo(() => {
-    const light = new THREE.DirectionalLight('#fff4e2', 7.5 * room.exposure);
+    const light = new THREE.DirectionalLight('#fff4e2', 7.5 * room.exposure * (room.sun.strength ?? 1));
     const dir = new THREE.Vector3(...room.sun.direction).normalize();
     light.target.position.set(...room.sun.target);
     light.position.copy(light.target.position).addScaledVector(dir, -12);
@@ -42,7 +42,7 @@ export function Lights({ room }: { room: Room }) {
 
   const sky = useMemo(() => [...room.openings.map((o) => {
     const f = wallFrame(room, o.wall);
-    const light = new THREE.RectAreaLight('#f4f6fb', SKY_LIGHT * room.exposure, o.width, o.head - o.sill);
+    const light = new THREE.RectAreaLight('#f4f6fb', SKY_LIGHT * room.exposure * (room.sky ?? 1), o.width, o.head - o.sill);
     const at = wallToRoom(f, o.center, -0.02);
     const inward = wallToRoom(f, o.center, 1);
     light.position.set(at.x, (o.sill + o.head) / 2, at.z);

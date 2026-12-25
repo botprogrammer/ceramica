@@ -5,7 +5,7 @@ import { checkOpenings, wallFrame } from '../../engine/walls';
 import { findModel } from '../furniture';
 import { findTile } from '../tiles';
 import type { Room, Vec3 } from '../types';
-import { defaultRoom, findRoom, placeName, places, roomOf, rooms, sizes } from './index';
+import { defaultRoom, findRoom, otherDesigns, placeName, places, roomOf, rooms, sizes } from './index';
 
 const inside = (room: Room, [x, , z]: Vec3, margin = 0) =>
   Math.abs(x) <= room.width / 2 - margin && Math.abs(z) <= room.depth / 2 - margin;
@@ -34,7 +34,18 @@ describe('rooms', () => {
     expect(sizes.map((s) => roomOf('living', s.id)).map((r) => [r.width, r.depth])).toEqual([[5.4, 4.8], [7.5, 6], [10, 7.5]]);
   });
 
-  for (const room of rooms) {
+  it('of the other designs are as big as their Warm Modern room, and only their own address opens them', () => {
+    const all = [...rooms, ...otherDesigns];
+    expect(new Set(all.map((r) => r.id)).size).toBe(all.length);
+    for (const r of otherDesigns) {
+      expect(r.id).toBe(`${r.place}-${r.size}-${r.design}`);
+      expect(findRoom(r.id)).toBe(r);
+      const same = roomOf(r.place, r.size);
+      expect([r.width, r.depth, r.height]).toEqual([same.width, same.depth, same.height]);
+    }
+  });
+
+  for (const room of [...rooms, ...otherDesigns]) {
     describe(room.id, () => {
       it('has openings that fit their walls', () => {
         expect(checkOpenings(room)).toEqual([]);

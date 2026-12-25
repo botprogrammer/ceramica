@@ -19,6 +19,20 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 // Soft cloth is modelled finely, then thinned where the eye can't tell.
 const SIMPLIFY = { 'towel-rail': 0.35, 'folded-towels': 0.4, 'bath-mat': 0.25, 'bed-king': 0.45, 'bed-queen': 0.45, 'oak-sofa': 0.25, 'oak-sofa-corner': 0.25 };
 
+Object.assign(SIMPLIFY, { 'japandi-cushion': 0.4, 'japandi-cushion-clay': 0.4, 'japandi-globe': 0.6, 'japandi-globes': 0.4, 'japandi-ceramics': 0.45, 'japandi-moon-jar': 0.5, 'japandi-tea-set': 0.6 });
+
+Object.assign(SIMPLIFY, { 'japandi-bed-queen': 0.5, 'japandi-bed-king': 0.5, 'japandi-ladder': 0.4, 'japandi-towels': 0.4, 'japandi-bowls': 0.5, 'japandi-basin': 0.6 });
+
+// Small pieces need smaller pictures, which saves graphics memory. The others get 768 pixels.
+const PICTURES = {
+  'japandi-slats-32': 1024, 'japandi-slats-36': 1024, 'japandi-track-28': 256, 'japandi-track-37': 256, 'japandi-track-46': 256, 'japandi-ceramics': 384, 'japandi-moon-jar': 384, 'japandi-branch': 256,
+  'japandi-tea-set': 384, 'japandi-globe': 384, 'japandi-globes': 384, 'japandi-lantern': 384, 'japandi-cushion': 512, 'japandi-cushion-clay': 512, 'japandi-round-table': 512, 'japandi-screen': 512,
+  'japandi-slats-27': 1024, 'japandi-slats-27-wide': 1024, 'japandi-slats-28': 1024, 'japandi-slats-29': 1024, 'japandi-slats-295': 1024, 'japandi-slats-30-far': 1024, 'japandi-slats-33': 1024,
+  'japandi-track-18': 256, 'japandi-nightstand': 512, 'japandi-lantern-small': 256, 'japandi-stool-low': 384, 'japandi-stool': 384, 'japandi-hob': 256,
+  'japandi-bowls': 256, 'japandi-boards': 384, 'japandi-utensils': 256, 'japandi-basin': 384, 'japandi-mirror': 256, 'japandi-wall-lamp': 256, 'japandi-duckboard': 384,
+  'japandi-ladder': 384, 'japandi-towels': 256, 'japandi-soap': 256, 'japandi-shower-shelf': 256, 'japandi-window-screen': 512, 'japandi-bench': 512,
+};
+
 const only = process.argv.slice(2);
 for (const file of fs.readdirSync(SRC).filter((f) => f.endsWith('.glb')).sort()) {
   const id = file.slice(0, -4);
@@ -30,7 +44,7 @@ for (const file of fs.readdirSync(SRC).filter((f) => f.endsWith('.glb')).sort())
     prune(),
     weld(),
     ...(SIMPLIFY[id] ? [simplify({ simplifier: MeshoptSimplifier, ratio: SIMPLIFY[id], error: 0.002 })] : []),
-    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [768, 768], quality: 80 }),
+    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [PICTURES[id] ?? 768, PICTURES[id] ?? 768], quality: 80 }),
     quantize({ quantizePosition: 14, quantizeNormal: 10, quantizeTexcoord: 14 }),
   );
   const out = path.join(OUT, `${id}.glb`);

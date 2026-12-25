@@ -32,12 +32,19 @@ Each was checked against its source's own licence file (the Khronos `LICENSE.md`
 | Side Table 01 (Poly Haven) | Low table | James Ray Cock | CC0 1.0 | Yes |
 | Marble 019 (ambientCG) | Sample tile; its carving veins are traced from it | Lennart Demes | CC0 1.0 | Yes |
 | Travertine 014 (ambientCG) | Sample tile, textured | Lennart Demes | CC0 1.0 | Yes |
+| Wood 083 B (ambientCG) | Sample tile Rovere Oak | Lennart Demes | CC0 1.0 | Yes |
+| Potted Plant 01 (Poly Haven) | Plant, Japandi | Rico Cilliers | CC0 1.0 | Yes |
+| Wicker Basket 02 (Poly Haven) | Basket, Japandi | Kuutti Siitonen | CC0 1.0 | Yes |
+| Ceramic Vase 04 (Poly Haven) | Vase, Japandi | James Ray Cock | CC0 1.0 | Yes |
 | Ninomaru Teien HDRI (Poly Haven) | Garden view and its light | Greg Zaal | CC0 1.0 | Yes |
 | Artwork in the picture frame | Art | Made for Ceramica | Ours | Yes |
 | 6 bedroom models: two beds, bedside table, table lamp, wardrobe, bench; the bed linen is a cloth simulation | Bedroom | Made for Ceramica (`scripts/own-models/bedroom.py`, `cloth.py`) | Ours | Yes |
 | 20 bathroom models: toilet, three vanities, bath, bath tap, teak stool, basin, basin tap, mirror frame, wall lamp, shower, shower glass, shower shelf, drain, towel rail, folded towels, soap set, teak door, bath mat | Bathroom (soap set and door also in other rooms) | Made for Ceramica (`scripts/own-models/bathroom.py`) | Ours | Yes |
 | 20 kitchen models: four runs of cabinets, two sets of tall units, oven tower, island, bar stool, pendant lamp, tap, hob, hood, shelf, tall units, spice jars, crockery, chopping boards, utensils, fruit bowl, kettle | Kitchen | Made for Ceramica (`scripts/own-models/kitchen.py`) | Ours | Yes |
 | 2 Japandi sofas: a corner sofa and one for two; the cushions and the throw are cloth simulations | Japandi living room | Made for Ceramica (`scripts/own-models/japandi.py`, `cloth.py`) | Ours | Yes |
+| 19 Japandi pieces: paper screen, three rails, three slat walls, paper lamp, cluster of paper lamps, standing lantern, tea table, round tea table, low cabinet, two floor cushions, moon jar, ceramics, tea tray, branch in a vase | Japandi rooms | Made for Ceramica (`scripts/own-models/japandi_pieces.py`) | Ours | Yes |
+| 36 more Japandi pieces: two beds, bedside table, small lantern, wardrobe, bench, low stool, three kitchen runs, oven and tall units, hob, hood, two islands, bar stool, bowls, boards, utensils, three washstands, basin, mirror frame, wall lamp, two baths, duckboard, towel ladder, towels, soap, shower shelf, door, window screen; and nine more slat walls and a longer screen rail | Japandi bedrooms, kitchens and bathrooms | Made for Ceramica (`scripts/own-models/japandi_rooms.py`, `japandi_pieces.py`) | Ours | Yes |
+| Paper and stoneware glaze textures | On the Japandi pieces | Made for Ceramica (`scripts/own-models/textures.py`, drawn from numbers) | Ours | Yes |
 | Teak and oak grain, cane weave, wool, linen and towel pile textures | On our own models | Made for Ceramica (`scripts/own-models/textures.py`, drawn from numbers) | Ours | Yes |
 
 Our own models are written as Python scripts and built with Blender's Python package, `bpy`. Blender is GPL, but what you make with it is yours, and no part of Blender ships with the app. They are generic designs: no brand, logo or copied product.
