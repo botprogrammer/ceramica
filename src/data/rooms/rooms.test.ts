@@ -5,33 +5,37 @@ import { checkOpenings, wallFrame } from '../../engine/walls';
 import { findModel } from '../furniture';
 import { findTile } from '../tiles';
 import type { Room, Vec3 } from '../types';
-import { defaultRoom, findRoom, rooms } from './index';
+import { defaultRoom, findRoom, placeName, places, roomOf, rooms, sizes } from './index';
 
 const inside = (room: Room, [x, , z]: Vec3, margin = 0) =>
   Math.abs(x) <= room.width / 2 - margin && Math.abs(z) <= room.depth / 2 - margin;
 
-const living = rooms.filter((r) => r.place === 'living');
-
 describe('rooms', () => {
-  it('come in three sizes, smallest first, and open on Spacious', () => {
-    expect(living.map((r) => r.label)).toEqual(['Cosy', 'Spacious', 'Grand']);
-    expect(living.map((r) => r.width * r.depth)).toEqual([...living.map((r) => r.width * r.depth)].sort((a, b) => a - b));
-    expect(rooms.slice(0, 3)).toEqual(living); // they come first in the row of buttons
-    expect(defaultRoom.label).toBe('Spacious');
-    expect(new Set(rooms.map((r) => r.id)).size).toBe(rooms.length);
-    expect(findRoom('grand')?.label).toBe('Grand');
+  it('are four kinds, each in three sizes, and open on the spacious living room', () => {
+    expect(rooms.map((r) => r.id)).toEqual(places.flatMap((p) => sizes.map((s) => `${p.id}-${s.id}`)));
+    for (const r of rooms) expect(roomOf(r.place, r.size)).toBe(r);
+    expect(rooms).toHaveLength(12);
+    expect(defaultRoom.id).toBe('living-spacious');
+    expect(placeName(defaultRoom)).toBe('Living room');
+    expect(findRoom('bedroom-grand')?.size).toBe('grand');
     expect(findRoom('nope')).toBeUndefined();
   });
 
-  it('have the agreed sizes, with higher ceilings as they grow', () => {
-    expect(living.map((r) => [r.width, r.depth])).toEqual([[5.4, 4.8], [7.5, 6], [10, 7.5]]);
-    const heights = living.map((r) => r.height);
-    expect(heights).toEqual([...heights].sort((a, b) => a - b));
-    expect(new Set(heights).size).toBe(3);
+  for (const { id, name } of places) {
+    it(`${name}: every size is larger than the one before, under a ceiling at least as high`, () => {
+      const three = sizes.map((s) => roomOf(id, s.id));
+      const areas = three.map((r) => r.width * r.depth), heights = three.map((r) => r.height);
+      expect(areas[1] > areas[0] * 1.2 && areas[2] > areas[1] * 1.2).toBe(true);
+      expect(heights[1] >= heights[0] && heights[2] >= heights[1]).toBe(true);
+    });
+  }
+
+  it('keep the living room in its agreed sizes', () => {
+    expect(sizes.map((s) => roomOf('living', s.id)).map((r) => [r.width, r.depth])).toEqual([[5.4, 4.8], [7.5, 6], [10, 7.5]]);
   });
 
   for (const room of rooms) {
-    describe(room.label, () => {
+    describe(room.id, () => {
       it('has openings that fit their walls', () => {
         expect(checkOpenings(room)).toEqual([]);
       });

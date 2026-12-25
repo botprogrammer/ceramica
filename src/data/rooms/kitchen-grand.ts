@@ -71,13 +71,13 @@ export const kitchenGrand: Room = {
   colors: tiledPalette,
 
   sun: { direction: [0.6, -0.76, -0.14], target: [-1.2, 0, -0.6] },
-  exposure: 1.1,
+  exposure: 1,
   viewTurn: 40,
 
   // From the front right: over the island to the hob, with the sink and window on the left
   camera: {
     eye: [2.2, 1.6, 1.75],
-    lookAt: [-0.95, 0.9, -1.95],
+    lookAt: [-0.85, 0.78, -1.95],
     portrait: { eye: [2.05, 1.6, 1.85], lookAt: [-0.62, 0.72, -2.1] },
   },
 };

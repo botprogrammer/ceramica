@@ -54,8 +54,8 @@ export const bedroomGrand: Room = {
 
   colors: palette,
 
-  sun: { direction: [0.6, -0.76, 0.14], target: [-1.6, 0, 0.0] },
-  exposure: 1,
+  sun: { direction: [0.45, -0.84, 0.2], target: [-1.6, 0, 0.0] },
+  exposure: 0.95,
   viewTurn: 40,
 
   // From the front right, across the open floor to the bed and the garden doors

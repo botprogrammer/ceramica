@@ -56,7 +56,7 @@ export const bathroomCosy: Room = {
   // From the front right corner
   camera: {
     eye: [0.74, 1.5, 0.98],
-    lookAt: [-0.28, 1.0, -1.3],
+    lookAt: [-0.36, 0.84, -1.3],
     portrait: { eye: [0.72, 1.5, 1.0], lookAt: [-0.02, 0.85, -1.3] },
   },
 };

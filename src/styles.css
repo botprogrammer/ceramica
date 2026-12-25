@@ -85,7 +85,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--green); outline
 @media (max-width: 1100px) {
   .place { position: relative; }
   .rooms .place-now { display: flex; min-height: 42px; padding: 0 10px 0 13px; }
-  .place-now:hover { background: rgba(30, 22, 14, 0.34); }
+  .rooms .place-now:hover, .rooms .place-now[aria-expanded='true'] { background: rgba(30, 22, 14, 0.52); }
   .place-now svg:last-child { width: 16px; height: 16px; transition: transform 0.2s; }
   .place-now[aria-expanded='true'] svg:last-child { transform: rotate(180deg); }
   .places {

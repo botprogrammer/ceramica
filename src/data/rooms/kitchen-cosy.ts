@@ -60,8 +60,8 @@ export const kitchenCosy: Room = {
 
   // From the front right, across the floor into the corner
   camera: {
-    eye: [1.02, 1.5, 1.12],
-    lookAt: [-0.55, 1.0, -1.4],
-    portrait: { eye: [1.0, 1.5, 1.15], lookAt: [-0.3, 0.8, -1.45] },
+    eye: [1.12, 1.55, 1.2],
+    lookAt: [-0.5, 0.74, -1.4],
+    portrait: { eye: [1.0, 1.5, 1.15], lookAt: [-0.3, 0.68, -1.45] },
   },
 };

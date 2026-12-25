@@ -3,7 +3,7 @@
 // Chrome's DevTools protocol.
 import { expect, test, type Page } from '@playwright/test';
 import { isFree, roomBounds } from '../src/controls/collision';
-import { spacious } from '../src/data/rooms/spacious';
+import { livingSpacious as spacious } from '../src/data/rooms/living-spacious';
 import { change, openRoom, settle, view } from './helpers';
 
 type Expect = Partial<Record<'turnRight' | 'tiltUp' | 'forward' | 'right', '+' | '-' | '0'>>;

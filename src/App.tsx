@@ -163,6 +163,7 @@ export function App() {
   };
   /** Another size of the same kind of room keeps the tiles on show; another kind has its own. */
   const pickRoom = (next: Room) => {
+    if (next === wanted.room) return;
     if (next.place === wanted.room.place) return setWanted((w) => ({ ...w, room: next }));
     setKept((k) => ({ ...k, [wanted.room.place]: wanted }));
     setWanted({ ...(kept[next.place] ?? opening(next)), room: next });

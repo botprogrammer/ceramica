@@ -1,7 +1,9 @@
 // Shared steps for the end-to-end tests.
 import { expect, type Page } from '@playwright/test';
 import sharp from 'sharp';
+import { placeName, places, roomOf, sizes } from '../src/data/rooms';
 import { tiles } from '../src/data/tiles';
+import type { Place, RoomSize } from '../src/data/types';
 
 export type Watch = { outside: string[]; errors: string[] };
 
@@ -86,6 +88,18 @@ export async function blockChange(a: Buffer, b: Buffer) {
   blocks.sort((p, q) => q - p);
   const top = blocks.slice(0, Math.max(1, Math.round(blocks.length / 10)));
   return { strong: top.reduce((s, v) => s + v, 0) / top.length, mean: blocks.reduce((s, v) => s + v, 0) / blocks.length };
+}
+
+/** Picks a kind of room (through the menu on a narrow screen) and a size, as a visitor would, and waits until it shows. */
+export async function goTo(page: Page, place: Place, size: RoomSize) {
+  const menu = page.getByRole('button', { name: /^Change room:/ });
+  if (!(await menu.isVisible()) || !(await menu.getAttribute('aria-label'))!.endsWith(placeName(roomOf(place, size)))) {
+    if (await menu.isVisible()) await menu.click();
+    await page.getByRole('group', { name: 'Room', exact: true }).getByRole('button', { name: places.find((p) => p.id === place)!.name, exact: true }).click();
+  }
+  await page.getByRole('group', { name: 'Room size' }).getByRole('button', { name: new RegExp(`^${sizes.find((s) => s.id === size)!.name},`) }).click();
+  await page.waitForSelector(`html[data-room="${place}-${size}"]`, { state: 'attached', timeout: 120_000 });
+  await expect(page.getByRole('status')).toHaveCount(0, { timeout: 30_000 }); // "Bringing in the furniture" has gone
 }
 
 /** Picks a tile or a finish on the tile card, and waits until it is on the floor (its pictures may have to download first). */

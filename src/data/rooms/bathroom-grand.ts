@@ -61,14 +61,14 @@ export const bathroomGrand: Room = {
   colors: tiledPalette,
 
   // Through the skylight onto the floor before the vanity, and through the window onto the bath.
-  sun: { direction: [0.42, -0.84, -0.12], target: [-0.6, 0, -0.5] },
-  exposure: 1.25,
+  sun: { direction: [0.3, -0.9, -0.16], target: [-0.6, 0, -0.5] },
+  exposure: 1.1,
   viewTurn: 40,
 
   // From the front right: the bath under the window, and the two mirrors
   camera: {
-    eye: [1.75, 1.55, 1.75],
-    lookAt: [-0.75, 0.85, -1.9],
+    eye: [1.95, 1.55, 1.85],
+    lookAt: [-1.0, 0.72, -1.7],
     portrait: { eye: [1.5, 1.55, 1.85], lookAt: [-0.62, 0.72, -1.9] },
   },
 };

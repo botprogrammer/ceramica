@@ -29,8 +29,8 @@ export const bedroomSpacious: Room = {
     { id: 'lamp-right', model: 'table-lamp', at: [1.65, 0.52, -2.07], on: 'nightstand-right' },
     { id: 'art', model: 'picture-frame', at: [0.2, 1.8, -2.295], scale: 1.25 },
     // By the window
-    { id: 'plant', model: 'plant', at: [-2.0, 0, -1.72], turn: 34 },
-    { id: 'armchair', model: 'chair', at: [-1.55, 0, 0.75], turn: 118 },
+    { id: 'plant', model: 'plant', at: [-2.05, 0, -1.8], turn: 34 },
+    { id: 'armchair', model: 'chair', at: [-1.72, 0, -0.62], turn: 100 },
     { id: 'side-table', model: 'side-table', at: [-2.05, 0, 1.55] },
     { id: 'lantern', model: 'diya-lantern', at: [-2.05, 0.76, 1.55], on: 'side-table' },
     // Right wall
@@ -44,14 +44,14 @@ export const bedroomSpacious: Room = {
 
   colors: palette,
 
-  sun: { direction: [0.62, -0.74, 0.12], target: [-1.0, 0, 0.0] },
-  exposure: 1.05,
+  sun: { direction: [0.45, -0.84, 0.2], target: [-1.0, 0, 0.0] },
+  exposure: 0.95,
   viewTurn: 40,
 
   // From the front right, beside the wardrobes: the bed, the floor and the window
   camera: {
     eye: [1.35, 1.55, 1.95],
-    lookAt: [-0.85, 0.55, -1.75],
-    portrait: { eye: [1.2, 1.55, 1.95], lookAt: [-0.45, 0.4, -1.9] },
+    lookAt: [-0.8, 0.5, -1.75],
+    portrait: { eye: [1.35, 1.55, 1.95], lookAt: [-0.78, 0.42, -1.75] },
   },
 };

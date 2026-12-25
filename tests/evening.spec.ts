@@ -1,6 +1,6 @@
 // Evening light: the lamps on, and back to exactly the same daylight.
 import { expect, test, type Page } from '@playwright/test';
-import { blockChange, openOptions, openRoom, settle, waitForQualityDecision } from './helpers';
+import { blockChange, goTo, openOptions, openRoom, settle, waitForQualityDecision } from './helpers';
 
 const moon = (page: Page) => page.getByRole('button', { name: 'Evening light' });
 /** Switches, and waits until the room is lit again and the view has faded back in. */
@@ -43,8 +43,8 @@ test('evening stays on in the next room, and the colour check waits for daylight
   await change(page, 'evening');
   await openOptions(page);
   await expect(page.getByRole('button', { name: 'Compare colour' })).toHaveCount(0); // it compares with daylight
-  await page.getByRole('button', { name: /^Bathroom,/ }).click();
-  await page.waitForSelector('html[data-room="bathroom"][data-time="evening"]', { state: 'attached', timeout: 120_000 });
+  await goTo(page, 'bathroom', 'spacious');
+  await expect(page.locator('html[data-time="evening"]')).toHaveCount(1);
   await change(page, 'day');
   await openOptions(page);
   await expect(page.getByRole('button', { name: 'Compare colour' })).toBeVisible();
