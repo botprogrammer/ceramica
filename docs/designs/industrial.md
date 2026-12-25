@@ -26,7 +26,7 @@ Branch `part-8-industrial`, from `part-8-japandi`. Concrete, black steel, worn l
 - Expect small conflicts at the ends of lists in `tiles.ts`, `furniture.ts`, `credits.ts`, `licences.md`, `make.py`, `fetch-sources.mjs`, `build-*.mjs` and `rooms/index.ts`. Keep both sides.
 - In `types.ts`, other branches add `Design` and `design` too. Keep them once.
 - On a phone, three tiles leave no room for a long tile name ("Loft Ce…"). Five tiles make it worse; the card is not ours to change here.
-- The room switch still leads to Warm Modern, until the design picker comes. The preview link for this branch is built from a copy in which the switch leads to the Industrial rooms.
+- The room switch still leads to Warm Modern, until the design picker comes. The [preview for this branch](https://claude.ai/artifact/5dJEDQnb5q5H5bwQxzMfwY) (private) is built from a copy in which the switch leads to the Industrial rooms.
 
 ## Checks (software graphics, high mode)
 - Type check, lint and 293 unit tests pass. The room data tests run on these rooms too.
