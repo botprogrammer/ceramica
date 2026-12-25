@@ -22,7 +22,9 @@ Built in a chat session, not in Claude Code, while the owner slept; he waived th
 - The hood hides the tile's best spot, right above the hob, from a standing visitor.
 - On a phone held sideways, "Statuario Bianco" is cut to "Statuario …" on the card.
 
-CHECKS_ALL
+### Checks (software graphics)
+- 197 unit tests, type check and lint pass. All 40 browser tests that ran on phone passed, and so did the 26 laptop tests that finished before the run was moved to the evening build.
+- The complete run is under Part 4C, whose branch holds this part too.
 
 ## Part 5: bathroom (branch `part-5`, built overnight 25 Dec 2026, waiting for the owner's OK)
 
