@@ -9,6 +9,12 @@ const BRASS = '#c9a35e';
 /** The headboard and its cushion are the sofa's green velvet. */
 const BED: MaterialChange[] = [{ match: 'headboard_fabric', color: GREEN, sheenColor: '#5f8f78', sheenRoughness: 0.45 }];
 
+/** Undyed wool catches a little light at its edges. */
+const WOOL: MaterialChange[] = [
+  { match: 'wool', sheenColor: '#8d8372', sheenRoughness: 0.6 },
+  { match: 'clay_linen', sheenColor: '#6b5648', sheenRoughness: 0.6 },
+];
+
 export const models: Model[] = [
   {
     id: 'sofa', file: 'assets/models/sofa.glb', label: 'Sofa',
@@ -110,6 +116,10 @@ export const models: Model[] = [
   { id: 'table-lamp', file: 'assets/models/table-lamp.glb', label: 'Bedside lamp', lamp: { glass: 'lamp_shade', glow: 14, at: [0, 0.36, 0], color: '#ffc98f', power: 1.1 } },
   { id: 'wardrobe', file: 'assets/models/wardrobe.glb', label: 'Wardrobe' },
   { id: 'bench', file: 'assets/models/bench.glb', label: 'Bench' },
+
+  // Design 2, Japandi: our own models (scripts/own-models/japandi.py)
+  { id: 'oak-sofa', file: 'assets/models/oak-sofa.glb', label: 'Sofa', changes: WOOL },
+  { id: 'oak-sofa-corner', file: 'assets/models/oak-sofa-corner.glb', label: 'Corner sofa', changes: WOOL },
 ];
 
 export function findModel(id: string): Model {

@@ -6,6 +6,9 @@ The details behind each short report to the owner, newest part first.
 
 - **The plan changed** to the Ceramica Workspaces PRD. It is now `PRD.md`; the first PRD moved to `docs/PRD-visualiser.md`.
 - **Order agreed with the owner on 25 Dec 2026:** the Japandi sofa (stop, show a picture), the Japandi living room in three sizes with an oak plank tile and the design picker (stop), then the loader and freeing old rooms' models, then the other rooms.
+- **The sofa is built, not yet approved.** Oak frame with a spindle back, so it can stand in the middle of a room. Loose wool cushions with piped seams, and a throw, all from cloth simulation. A corner sofa (2.71 × 1.58 m, 0.86 MB) and one for two (1.79 × 0.93 m, 0.60 MB). The seat is about 38 cm high.
+- **Pictures** in `shots/p8/`: the app's own engine in high mode on software graphics, in a throwaway copy of the Spacious living room with lighter walls. The room itself is not started.
+- **Weak:** the oak reads a little golden and the clay cushion a little orange in shade; both sofas weigh more than the green one (0.5 MB). No frame rate measured.
 - **CLAUDE.md** now says that models are freed with their room. The code does not do that yet: it comes with the loader.
 
 ## Part 6B: four rooms in three sizes (branch `part-6b`, built and approved 25 Dec 2026)

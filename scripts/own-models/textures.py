@@ -40,8 +40,9 @@ def lines(x, count, rng):
     return (v[k] * (1 - f) + v[k + 1] * f) * 2 - 1
 
 
-def teak(size=1024, seed=11):
-    """Straight-grained teak, the grain running down the picture: about 0.6 m of wood each way."""
+def wood(size, seed, tones, base, contrast, pore, rough):
+    """Straight-grained wood, the grain running down the picture: about 0.6 m of wood each way.
+    `tones` = its darkest, middle and lightest colour; `pore` = how dark the pores are."""
     rng = np.random.default_rng(seed)
     s = (size, size)
     x = np.linspace(0, 1, size, endpoint=False)[None, :]
@@ -52,16 +53,49 @@ def teak(size=1024, seed=11):
     sharp = np.clip(lines(bent, 60, rng) - 0.55, 0, 1) * 1.6  # a few narrow dark lines
     fibre = 0.6 * noise(s, (10, 340), rng) + 0.4 * noise(s, (24, 500), rng)
     pores = np.clip(noise(s, (90, 480), rng) - 0.5, 0, 1) * 1.5
-    v = 0.56 + 0.105 * rings - 0.16 * sharp + 0.045 * fibre + 0.05 * noise(s, (2, 3), rng) - 0.13 * pores
+    v = base + contrast * (0.105 * rings - 0.16 * sharp + 0.045 * fibre + 0.05 * noise(s, (2, 3), rng)) - pore * pores
     v = np.clip(v, 0, 1)[..., None]
-    dark, mid, light = np.array([58, 32, 18.0]), np.array([118, 72, 41.0]), np.array([172, 118, 74.0])
+    dark, mid, light = (np.array(t, float) for t in tones)
     rgb = np.where(v < 0.5, dark + (mid - dark) * v * 2, mid + (light - mid) * (v - 0.5) * 2)
     colour = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))
     height = 0.25 * rings - 0.4 * sharp - 0.8 * pores + 0.25 * fibre
-    rough = np.clip(0.43 - 0.04 * rings + 0.08 * sharp + 0.2 * pores + 0.03 * fibre, 0, 1)
+    r = np.clip(rough - 0.04 * rings + 0.08 * sharp + 0.2 * pores + 0.03 * fibre, 0, 1)
     # glTF: green = roughness, blue = metalness.
-    orm = Image.fromarray(np.dstack([np.full(s, 255), rough * 255, np.zeros(s)]).astype(np.uint8))
+    orm = Image.fromarray(np.dstack([np.full(s, 255), r * 255, np.zeros(s)]).astype(np.uint8))
     return colour, normal_map(height, 0.35), orm
+
+
+def teak():
+    return wood(1024, 11, ((58, 32, 18), (118, 72, 41), (172, 118, 74)), 0.56, 1.0, 0.13, 0.43)
+
+
+def oak():
+    """Light oak with a matt oil finish: pale, quiet, with fine darker pores."""
+    return wood(1024, 29, ((138, 105, 71), (194, 160, 119), (220, 192, 155)), 0.58, 0.85, 0.20, 0.55)
+
+
+def chunky(size=768, threads=36, seed=33, tint=(224, 212, 191), depth=1.0):
+    """A thick, soft basket weave in undyed wool (0.16 m of it): colour and normal map.
+    Every yarn has its own shade, as in cloth woven from natural fibres."""
+    rng = np.random.default_rng(seed)
+    s = (size, size)
+    y, x = np.mgrid[0:size, 0:size] / size
+    u = (x + .20 / threads * noise(s, (14, 14), rng) + .05 / threads * noise(s, (90, 90), rng)) * threads
+    v = (y + .20 / threads * noise(s, (14, 14), rng) + .05 / threads * noise(s, (90, 90), rng)) * threads
+    iu, iv = np.floor(u).astype(int), np.floor(v).astype(int)
+    fu, fv = u - iu - .5, v - iv - .5
+    over = (iu + iv) % 2 == 0  # the upright yarn is on top here, the level one elsewhere
+    across, along = np.where(over, fu, fv), np.where(over, fv, fu)
+    # A round yarn that dives under its neighbours at both ends.
+    h = np.sqrt(np.clip(1 - (across / .56) ** 2, 0, 1)) * np.sqrt(np.clip(1 - (along / .72) ** 2, 0, 1))
+    twist = np.sin((along * 2.2 + across * 1.6) * 2 * np.pi)  # the ply of the yarn
+    fuzz = .6 * noise(s, (190, 190), rng) + .4 * noise(s, (380, 380), rng)
+    shade_u, shade_v = rng.normal(0, 1, threads), rng.normal(0, 1, threads)
+    yarn = np.where(over, shade_u[iu % threads], shade_v[iv % threads])
+    fleck = np.clip(noise(s, (64, 64), rng) - .55, 0, 1) * 2
+    light = .99 + depth * (.20 * h - .20 + .008 * yarn + .030 * twist * h + .05 * fuzz + .03 * noise(s, (40, 40), rng) - .12 * fleck)
+    rgb = np.array(tint, float) * light[..., None]
+    return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)), normal_map(h + .10 * twist * h + .16 * fuzz, 1.1)
 
 
 def terry(size=512, seed=5):

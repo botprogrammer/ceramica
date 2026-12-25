@@ -145,6 +145,14 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 115880
   },
   {
+    "url": "assets/models/oak-sofa-corner.glb",
+    "bytes": 899128
+  },
+  {
+    "url": "assets/models/oak-sofa.glb",
+    "bytes": 630364
+  },
+  {
     "url": "assets/models/pendant.glb",
     "bytes": 190656
   },
@@ -317,4 +325,4 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 2772
   }
 ];
-export const ASSET_BYTES = 18271851;
+export const ASSET_BYTES = 19801343;
