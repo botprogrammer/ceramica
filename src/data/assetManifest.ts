@@ -9,6 +9,10 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 632450
   },
   {
+    "url": "assets/models/bar-stool.glb",
+    "bytes": 266088
+  },
+  {
     "url": "assets/models/basin-tap.glb",
     "bytes": 31080
   },
@@ -19,6 +23,22 @@ export const ASSETS: { url: string; bytes: number }[] = [
   {
     "url": "assets/models/bath-mat.glb",
     "bytes": 203244
+  },
+  {
+    "url": "assets/models/bathtub.glb",
+    "bytes": 460240
+  },
+  {
+    "url": "assets/models/bed-king.glb",
+    "bytes": 832216
+  },
+  {
+    "url": "assets/models/bed-queen.glb",
+    "bytes": 734352
+  },
+  {
+    "url": "assets/models/bench.glb",
+    "bytes": 192572
   },
   {
     "url": "assets/models/bistro-table.glb",
@@ -93,6 +113,10 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 21184
   },
   {
+    "url": "assets/models/island.glb",
+    "bytes": 116420
+  },
+  {
     "url": "assets/models/kettle.glb",
     "bytes": 185888
   },
@@ -117,6 +141,14 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 37312
   },
   {
+    "url": "assets/models/nightstand.glb",
+    "bytes": 115880
+  },
+  {
+    "url": "assets/models/pendant.glb",
+    "bytes": 190656
+  },
+  {
     "url": "assets/models/picture-frame.glb",
     "bytes": 132020
   },
@@ -127,6 +159,14 @@ export const ASSETS: { url: string; bytes: number }[] = [
   {
     "url": "assets/models/plant.glb",
     "bytes": 1316416
+  },
+  {
+    "url": "assets/models/run-back-cosy.glb",
+    "bytes": 54492
+  },
+  {
+    "url": "assets/models/run-back-grand.glb",
+    "bytes": 109256
   },
   {
     "url": "assets/models/run-back.glb",
@@ -169,6 +209,18 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 88140
   },
   {
+    "url": "assets/models/table-lamp.glb",
+    "bytes": 163284
+  },
+  {
+    "url": "assets/models/tall-oven.glb",
+    "bytes": 95884
+  },
+  {
+    "url": "assets/models/tall-units-high.glb",
+    "bytes": 111988
+  },
+  {
     "url": "assets/models/tall-units.glb",
     "bytes": 111868
   },
@@ -179,6 +231,10 @@ export const ASSETS: { url: string; bytes: number }[] = [
   {
     "url": "assets/models/teak-door.glb",
     "bytes": 89476
+  },
+  {
+    "url": "assets/models/teak-stool.glb",
+    "bytes": 152416
   },
   {
     "url": "assets/models/terracotta-plant.glb",
@@ -193,8 +249,20 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 255604
   },
   {
+    "url": "assets/models/tub-tap.glb",
+    "bytes": 75296
+  },
+  {
     "url": "assets/models/utensils.glb",
     "bytes": 140104
+  },
+  {
+    "url": "assets/models/vanity-double.glb",
+    "bytes": 173592
+  },
+  {
+    "url": "assets/models/vanity-small.glb",
+    "bytes": 110480
   },
   {
     "url": "assets/models/vanity.glb",
@@ -207,6 +275,10 @@ export const ASSETS: { url: string; bytes: number }[] = [
   {
     "url": "assets/models/wall-lamp.glb",
     "bytes": 63656
+  },
+  {
+    "url": "assets/models/wardrobe.glb",
+    "bytes": 174244
   },
   {
     "url": "assets/tiles/statuario-atlas.webp",
@@ -245,4 +317,4 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 2772
   }
 ];
-export const ASSET_BYTES = 14142495;
+export const ASSET_BYTES = 18271851;

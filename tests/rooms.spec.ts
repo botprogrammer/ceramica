@@ -1,33 +1,66 @@
-// Room sizes, the eye button and the phone layouts.
-import { expect, test, type Page } from '@playwright/test';
-import { grand } from '../src/data/rooms/grand';
-import { spacious } from '../src/data/rooms/spacious';
-import { openRoom, settle, view, waitForQualityDecision } from './helpers';
+// The rooms and their sizes, the eye button and the phone layouts.
+import { expect, test } from '@playwright/test';
+import { livingGrand as grand } from '../src/data/rooms/living-grand';
+import { livingSpacious as spacious } from '../src/data/rooms/living-spacious';
+import { rooms } from '../src/data/rooms';
+import type { Place, RoomSize } from '../src/data/types';
+import { colourCheckIn, goTo, openRoom, settle, view, waitForQualityDecision } from './helpers';
 
-async function pickRoom(page: Page, size: string, id: string) {
-  await page.getByRole('button', { name: new RegExp(`^${size},`) }).click();
-  await page.waitForSelector(`html[data-room="${id}"]`, { state: 'attached', timeout: 120_000 });
-  await expect(page.getByRole('status')).toHaveCount(0, { timeout: 30_000 }); // "Bringing in the furniture" has gone
-}
-
-test('opens on Spacious and switches to Grand and Cosy, with no errors', async ({ page }) => {
+test('opens on the spacious living room, switches size, and has no errors', async ({ page }) => {
   const watch = await openRoom(page);
-  const sizes = page.getByRole('group', { name: 'Room' });
-  await expect(sizes.getByRole('button', { name: /^Spacious, 7.5 × 6 m$/ })).toHaveAttribute('aria-pressed', 'true');
+  const size = page.getByRole('group', { name: 'Room size' });
+  await expect(size.getByRole('button')).toHaveText(['Cosy', 'Spacious', 'Grand']);
+  await expect(size.getByRole('button', { name: 'Spacious, 7.5 × 6 m' })).toHaveAttribute('aria-pressed', 'true');
 
-  await pickRoom(page, 'Grand', 'grand');
-  await expect(sizes.getByRole('button', { name: /^Grand,/ })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('main')).toHaveAccessibleName(/grand living room/);
-  await pickRoom(page, 'Cosy', 'cosy');
+  await goTo(page, 'living', 'grand');
+  await expect(size.getByRole('button', { name: 'Grand, 10 × 7.5 m' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('main')).toHaveAccessibleName(/3D view of a grand living room/);
+  await goTo(page, 'living', 'cosy');
   await expect(page.getByText('Statuario Bianco')).toBeVisible();
 
   expect(watch.outside).toEqual([]);
   expect(watch.errors).toEqual([]);
 });
 
+test('another room opens in the size you were in', async ({ page }) => {
+  const watch = await openRoom(page);
+  await goTo(page, 'living', 'cosy');
+  const menu = page.getByRole('button', { name: /^Change room:/ });
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole('group', { name: 'Room', exact: true }).getByRole('button', { name: 'Bedroom' }).click();
+  await page.waitForSelector('html[data-room="bedroom-cosy"]', { state: 'attached', timeout: 120_000 });
+  await expect(page.getByRole('main')).toHaveAccessibleName(/3D view of a cosy bedroom/);
+  expect(watch.outside).toEqual([]);
+  expect(watch.errors).toEqual([]);
+});
+
+test('the room menu opens, closes with Escape or a tap beside it, and works from the keyboard', async ({ page, viewport }) => {
+  test.skip(viewport!.width > 1200, 'on a wide screen all four rooms are in view');
+  await openRoom(page);
+  const menu = page.getByRole('button', { name: 'Change room: Living room' });
+  const list = page.getByRole('group', { name: 'Room', exact: true });
+  await expect(list).toBeHidden();
+  await menu.click();
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await expect(list.getByRole('button')).toHaveText(['Bedroom', 'Living room', 'Kitchen', 'Bathroom']);
+  await expect(list).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Escape');
+  await expect(list).toBeHidden();
+  await expect(menu).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(list).toBeVisible();
+  await page.mouse.click(viewport!.width - 20, viewport!.height / 2);
+  await expect(list).toBeHidden();
+});
+
 test('a room can be opened straight from its address', async ({ page }) => {
-  await page.goto('/?test&room=grand');
-  await page.waitForSelector('html[data-room="grand"][data-ready="1"]', { state: 'attached', timeout: 120_000 });
+  await page.goto('/?test&room=bedroom-grand');
+  await page.waitForSelector('html[data-room="bedroom-grand"][data-ready="1"]', { state: 'attached', timeout: 120_000 });
+});
+
+test.describe('white marble reads neutral', () => {
+  test.skip(({ viewport }) => viewport?.width === 820, 'phone and laptop are enough');
+  for (const room of rooms) test(room.id, ({ page }) => colourCheckIn(page, room.id));
 });
 
 test('the eye hides every other button, stays faintly visible, and brings them back', async ({ page }) => {
@@ -37,7 +70,7 @@ test('the eye hides every other button, stays faintly visible, and brings them b
   await expect(eye).toHaveAttribute('aria-pressed', 'true');
   await expect(eye).toBeVisible();
   for (const name of ['Glossy', 'Matt', 'Options']) await expect(page.getByRole('button', { name, exact: true })).toBeHidden();
-  await expect(page.getByRole('group', { name: 'Room' })).toBeHidden();
+  await expect(page.getByRole('navigation', { name: 'Rooms' })).toBeHidden();
   await expect(page.getByRole('link', { name: 'Credits' })).toBeHidden();
 
   await eye.press('Enter'); // keyboard works too
@@ -48,13 +81,13 @@ test('the eye hides every other button, stays faintly visible, and brings them b
 test.describe('upright phone', () => {
   test.skip(({ viewport }) => viewport?.width !== 390, 'phone only');
 
-  test('controls sit at the top, off the floor, and the view starts further back', async ({ page }) => {
+  test('the controls keep to the edges, and the view starts further back', async ({ page }) => {
     await openRoom(page);
     const height = page.viewportSize()!.height;
     const card = await page.getByRole('region', { name: 'Floor tile' }).boundingBox();
-    const sizes = await page.getByRole('group', { name: 'Room' }).boundingBox();
+    const switches = await page.getByRole('navigation', { name: 'Rooms' }).boundingBox();
     expect(card!.y + card!.height).toBeLessThan(height * 0.25);
-    expect(sizes!.y + sizes!.height).toBeLessThan(height * 0.15);
+    expect(switches!.y).toBeGreaterThan(height * 0.92); // the rooms, in one slim row along the bottom
     await settle(page);
     const v = await view(page);
     expect(v.x).toBeCloseTo(spacious.camera.portrait.eye[0], 1);
@@ -75,8 +108,7 @@ test.describe('upright phone', () => {
 test('the top row never overlaps itself, on any screen', async ({ page, hasTouch }) => {
   test.skip(!hasTouch, 'with a touch screen the corner is at its widest: it has the full-screen button');
   await openRoom(page);
-  await pickRoom(page, 'Kitchen', 'kitchen'); // the last button of the row
-  for (const [width, height] of [[390, 844], [360, 740], [844, 390], [667, 375], [768, 1024], [820, 1180], [1024, 768], [1280, 800]]) {
+  for (const [width, height] of [[390, 844], [360, 740], [844, 390], [667, 375], [768, 1024], [820, 1180], [1024, 768], [1201, 800], [1280, 800]]) {
     await page.setViewportSize({ width, height });
     await page.waitForTimeout(500);
     const [name, row, corner] = await Promise.all(['.brand', '.rooms', '.corner'].map(async (c) => (await page.locator(c).boundingBox())!));
@@ -85,7 +117,7 @@ test('the top row never overlaps itself, on any screen', async ({ page, hasTouch
     expect(apart(name, row), where).toBe(true);
     expect(apart(row, corner), where).toBe(true);
     expect(apart(name, corner), where).toBe(true);
-    await expect(page.getByRole('button', { name: /^Kitchen,/ }), where).toBeInViewport({ ratio: 0.9 });
+    expect(row.x >= 0 && row.x + row.width <= width, where).toBe(true);
   }
 });
 
@@ -97,25 +129,17 @@ test.describe('memory', () => {
     await openRoom(page);
     await waitForQualityDecision(page);
     // The first visit to each room loads its furniture, which is kept for the visit.
-    await pickRoom(page, 'Grand', 'grand');
-    await pickRoom(page, 'Cosy', 'cosy');
-    await pickRoom(page, 'Bathroom', 'bathroom');
-    await settle(page); // the bathroom's shiny walls take their picture of the room
-    await pickRoom(page, 'Kitchen', 'kitchen');
-    await settle(page);
-    await pickRoom(page, 'Spacious', 'spacious');
-    await settle(page);
+    const tour: [Place, RoomSize][] = [['living', 'grand'], ['bedroom', 'grand'], ['bathroom', 'grand'], ['kitchen', 'cosy'], ['living', 'spacious']];
+    const walk = async () => {
+      for (const [place, size] of tour) {
+        await goTo(page, place, size);
+        await settle(page); // shiny walls take their picture of the room
+      }
+    };
+    await walk();
     const snapshot = () => page.evaluate(() => ({ ...window.ceramica?.gpuMemory?.(), quality: document.documentElement.dataset.quality }));
     const before = await snapshot();
-    for (let i = 0; i < 3; i++) {
-      await pickRoom(page, 'Grand', 'grand');
-      await pickRoom(page, 'Cosy', 'cosy');
-      await pickRoom(page, 'Bathroom', 'bathroom');
-      await settle(page);
-      await pickRoom(page, 'Kitchen', 'kitchen');
-      await settle(page);
-      await pickRoom(page, 'Spacious', 'spacious');
-    }
+    for (let i = 0; i < 3; i++) await walk();
     await settle(page);
     expect(await snapshot()).toEqual(before);
     expect(grand.furniture.length).toBeGreaterThan(spacious.furniture.length); // the test really changed rooms

@@ -73,16 +73,31 @@ def unit(k, kind, x0, x1, z1=DOOR_TOP):
         box('blank', (x0 + GAP, -(FRONT + THICK - .002), PLINTH + GAP), (x1 - GAP, -FRONT, z1 - GAP), k.green, .001)
 
 
+def run(k, units):
+    """A run of cabinets that starts in a corner, under one counter: (kind, where it ends) for each, from 0.56 m."""
+    paints(k)
+    L = units[-1][1]
+    carcass(k, 0, L)
+    x = .56
+    for kind, end in units:
+        unit(k, kind, x, end)
+        x = end
+    box('counter', (0, -.630, TOP - .036), (L, 0, TOP), k.stone, .003, 3)
+
+
 def run_back(k):
     """Back wall, 2800 mm: a corner, a door, three drawers under the hob, two doors."""
-    paints(k)
-    L = 2.80
-    carcass(k, 0, L)
-    unit(k, 'blank', .56, .66)
-    unit(k, 'door', .66, 1.07)
-    unit(k, 'drawers', 1.07, 1.97)
-    unit(k, 'pair', 1.97, L)
-    box('counter', (0, -.630, TOP - .036), (L, 0, TOP), k.stone, .003, 3)
+    run(k, [('blank', .66), ('door', 1.07), ('drawers', 1.97), ('pair', 2.80)])
+
+
+def run_back_cosy(k):
+    """2300 mm: a corner, drawers under the hob, two doors."""
+    run(k, [('blank', .66), ('drawers', 1.46), ('pair', 2.30)])
+
+
+def run_back_grand(k):
+    """4400 mm: a corner, a door, two doors, drawers under the hob, two doors, drawers."""
+    run(k, [('blank', .66), ('door', 1.10), ('pair', 1.95), ('drawers', 2.85), ('pair', 3.62), ('drawers', 4.40)])
 
 
 SINK = (.60, 1.40)
@@ -195,12 +210,13 @@ def shelf(k):
         tube('brace', [(x, -.004, -.112), (x, -.185, -.006)], .0045, k.brass, 12)
 
 
-def tall_units(k):
+def tall_units(k, fridge=True, H=2.695):
     """Two teak tall units to the ceiling, 1200 mm together: a built-in oven, and a fridge behind doors."""
     paints(k)
-    H, D, w = 2.695, .600, .60
-    box('plinth', (0, -D + .06, 0), (2 * w, -.02, PLINTH), k.black, 0)
-    box('core', (.004, -D + .004, PLINTH), (2 * w - .004, 0, H), k.dark, 0)
+    D, w = .600, .60
+    W = 2 * w if fridge else w
+    box('plinth', (0, -D + .06, 0), (W, -.02, PLINTH), k.black, 0)
+    box('core', (.004, -D + .004, PLINTH), (W - .004, 0, H), k.dark, 0)
     wood_uv(box('side', (-.0, -D - .018, 0), (.018, 0, H), k.teak, .0015), 'z', seed=4)
 
     def panel(name, x0, x1, z0, z1, seed):
@@ -220,6 +236,10 @@ def tall_units(k):
     display = material('display', '#101010', .2, emit='#ffcf8a', emit_strength=.55)
     for i, x in enumerate((-.036, -.018, .010, .028)):  # the clock
         box(f'digit{i}', ((a + b) / 2 + x, -D - .0246, oz1 - .072), ((a + b) / 2 + x + .010, -D - .0238, oz1 - .050), display, 0)
+    bar(k, (w - .045, 1.30), (w - .045, 1.62), y=D + .020, out=.038, r=.0075)
+    bar(k, (.018 + .17, .555), (w - .17, .555), y=D + .020, out=.038, r=.0065)
+    if not fridge:
+        return
     # Right: the fridge and freezer behind two doors, and a top door.
     a, b = w, 2 * w
     panel('freezer', a, b, PLINTH, .86, 2)
@@ -227,8 +247,76 @@ def tall_units(k):
     panel('top2', a, b, 2.20, H, 2)
     bar(k, (a + .045, .92), (a + .045, 1.52), y=D + .020, out=.038, r=.0075)
     bar(k, (a + .045, .80), (a + .045, .42), y=D + .020, out=.038, r=.0075)
-    bar(k, (w - .045, 1.30), (w - .045, 1.62), y=D + .020, out=.038, r=.0075)
-    bar(k, (.018 + .17, .555), (w - .17, .555), y=D + .020, out=.038, r=.0065)
+
+
+def tall_oven(k):
+    """Just the oven's tall unit, 600 mm wide, for a small kitchen."""
+    tall_units(k, fridge=False)
+
+
+def tall_units_high(k):
+    """The two tall units for a 2.95 m ceiling."""
+    tall_units(k, H=2.945)
+
+
+def island(k):
+    """An island, 2300 × 950 mm: a stone top that folds down both ends, drawers on the cook's side (+y), room for knees on yours."""
+    paints(k)
+    W, T = 2.30, .040
+    y0, y1 = -.475, .475
+    box('top', (-W / 2, y0, TOP - T), (W / 2, y1, TOP), k.stone, .003, 3)
+    for s in (-1, 1):
+        a, b = sorted((s * W / 2, s * (W / 2 - T)))
+        box('leg', (a, y0, 0), (b, y1, TOP - T + .002), k.stone, .003, 3)
+    X = W / 2 - T
+    box('plinth', (-X, -.10, 0), (X, y1 - .05, PLINTH), k.black, 0)
+    box('body', (-X, -.150, PLINTH), (X, y1 - .025, TOP - T), k.green, .0015)
+    # Panels on your side, drawers on the other.
+    n = 4
+    for i in range(n):
+        shaker(k, f'panel{i}', -X + 2 * X * i / n, -X + 2 * X * (i + 1) / n, PLINTH, TOP - T - .004, k.green, y=.150)
+    before = set(o.name for o in _objects())
+    m = 3
+    for i in range(m):
+        unit(k, 'drawers', -X + 2 * X * i / m, -X + 2 * X * (i + 1) / m)
+    for o in _objects():  # turned round to face the hob
+        if o.name not in before:
+            for v in o.data.vertices:
+                v.co.x, v.co.y = -v.co.x, -v.co.y - (FRONT + THICK) + y1 - .004
+
+
+def _objects():
+    import bpy
+    return list(bpy.context.scene.collection.objects)
+
+
+def bar_stool(k):
+    """A counter stool, 660 mm high: a round wool seat on teak legs, with a brass ring for the feet."""
+    wool = material('caramel_wool', '#a56a3a', .95, maps=(None, f'{k.tex}/terry-n.png', None), bump=1.0)
+    seat = lathe('seat', [(0, .660)] + [(.175 * math.sin(a) ** .55 if a < 1.57 else .150 + .025 * math.sin(a) ** .55, .622 + .038 * math.cos(a)) for a in [.12 + (math.pi - .30) * i / 20 for i in range(21)]] + [(0, .586)], wool, steps=72)
+    from shapes import flat_uv
+    flat_uv(seat, .085)
+    wood_uv(lathe('under', [(0, .588), (.140, .588), (.143, .584), (.143, .566), (.140, .562), (0, .562)], k.teak, steps=56), 'x')
+    for i in range(4):
+        a = math.pi / 4 + math.pi / 2 * i
+        c, s = math.cos(a), math.sin(a)
+        wood_uv(tube('leg', [(c * .205, s * .205, 0), (c * .110, s * .110, .570)], [.0125, .0165], k.teak, 20), 'z', seed=i)
+    r = .205 - .095 * .215 / .57 + .012
+    tube('ring', [(r * math.cos(2 * math.pi * i / 64), r * math.sin(2 * math.pi * i / 64), .215) for i in range(65)], .0068, k.brass, 14, caps=False)
+
+
+def pendant(k):
+    """A lamp that hangs 1050 mm from the ceiling (z = 0): a sage enamel dome, brass inside, round an opal bulb."""
+    enamel = material('sage_enamel', '#4d6a59', .16, coat=.6)
+    opal = material('opal_glass', '#fff6e8', .25, emit='#ffdfb0', emit_strength=1.0)
+    lathe('rose', [(0, -.026), (.050, -.026), (.056, -.022), (.058, 0), (0, 0)], k.brass, steps=48)
+    tube('cord', [(0, 0, -.020), (0, 0, -.80)], .0035, k.black if hasattr(k, 'black') else k.dark, 10)
+    lathe('cap', [(0, -.795), (.012, -.795), (.016, -.800), (.022, -.835), (.030, -.862), (.030, -.872), (0, -.872)], k.brass, steps=40)
+    dome = smooth([(.028, -.868), (.066, -.876), (.108, -.900), (.144, -.942), (.164, -.992), (.172, -1.045)], 5)
+    lathe('dome', [tuple(q) for q in dome] + [(.174, -1.050), (.1722, -1.0515)], enamel, steps=88)
+    lathe('inside', [(.1722, -1.0515), (.1700, -1.050)] + [(q[0] - .0022, q[1] - .0022) for q in dome[::-1]], k.brass, steps=88)
+    r = .046
+    lathe('bulb', [(0, -.900)] + [(max(.018, r * math.sin(a)), -.985 + r * math.cos(a)) for a in [.40 + (math.pi - .40) * i / 24 for i in range(24)]] + [(0, -.985 - r)], opal, steps=48)
 
 
 def spice_jars(k):
@@ -354,4 +442,6 @@ MODELS = {
     'run-back': run_back, 'run-sink': run_sink, 'kitchen-tap': kitchen_tap, 'hob': hob, 'hood': hood, 'kitchen-shelf': shelf,
     'tall-units': tall_units, 'spice-jars': spice_jars, 'crockery': crockery, 'chopping-boards': boards, 'utensils': utensils,
     'fruit-bowl': fruit_bowl, 'kettle': kettle,
+    'run-back-cosy': run_back_cosy, 'run-back-grand': run_back_grand, 'tall-oven': tall_oven, 'tall-units-high': tall_units_high,
+    'island': island, 'bar-stool': bar_stool, 'pendant': pendant,
 }

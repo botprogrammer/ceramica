@@ -2,7 +2,7 @@
 import { expect, test } from '@playwright/test';
 import { TILE_AT_GLSL, TILE_HASH_GLSL, TILE_RELIEF_GLSL } from '../src/engine/tileMaterial';
 import { patterns } from '../src/data/tileOptions';
-import { spacious } from '../src/data/rooms/spacious';
+import { livingSpacious as spacious } from '../src/data/rooms/living-spacious';
 import { atlasUv, tileAt, tileGrid, tileHash } from '../src/tiles/layout';
 import { lay, openCompare, openRoom, pick, settle, waitForQualityDecision } from './helpers';
 

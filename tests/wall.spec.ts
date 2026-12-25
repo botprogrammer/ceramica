@@ -1,7 +1,7 @@
 // Tiles on the wall: the Floor / Wall switch, paint, and a wall that keeps its own choices.
 import { expect, test, type Page } from '@playwright/test';
-import { grand } from '../src/data/rooms/grand';
-import { blockChange, openOptions, openRoom, pick, settle, view, viewShot, waitForQualityDecision } from './helpers';
+import { livingGrand as grand } from '../src/data/rooms/living-grand';
+import { blockChange, goTo, openOptions, openRoom, pick, settle, view, viewShot, waitForQualityDecision } from './helpers';
 
 const showing = (page: Page, wall: string) => page.waitForSelector(`html[data-wall^="${wall}"]`, { state: 'attached', timeout: 60_000 });
 const surface = (page: Page, name: 'Floor' | 'Wall') => page.getByRole('group', { name: 'What to tile' }).getByRole('button', { name }).click();
@@ -55,8 +55,7 @@ test('floor and wall keep their own tile, finish and options, also in another ro
   await expect(page.getByRole('group', { name: 'Options' })).toHaveCount(0);
   expect((await card.boundingBox())!.height).toBeCloseTo(folded, 0); // the card is as small as before
   await pick(page, 'finish', 'Matt');
-  await page.getByRole('button', { name: /^Grand,/ }).click();
-  await page.waitForSelector('html[data-room="grand"]', { state: 'attached', timeout: 120_000 });
+  await goTo(page, 'living', 'grand');
   await showing(page, 'travertine textured 1200x600 half taupe');
   await expect(page.locator('html[data-tile="statuario-bianco"][data-finish="matt"]')).toHaveCount(1);
   expect(grand.tileWalls).toHaveLength(1);
@@ -80,13 +79,14 @@ test('picking the wall turns the view to it, and does nothing if it is already i
   expect(Math.abs((await heading()) - there)).toBeLessThan(0.02);
 });
 
-test('the switch never covers the room sizes or runs off the screen', async ({ page, viewport }) => {
+test('the switch never covers the rooms or runs off the screen', async ({ page, viewport }) => {
   await openRoom(page);
   const phone = viewport?.width === 390;
   for (const size of phone ? [{ width: 390, height: 844 }, { width: 360, height: 740 }, { width: 844, height: 390 }, { width: 667, height: 375 }] : [viewport!]) {
     await page.setViewportSize(size);
     const boxes: { x: number; y: number; width: number; height: number }[] = [];
-    for (const name of ['What to tile', 'Room']) boxes.push((await page.getByRole('group', { name, exact: true }).boundingBox())!);
+    boxes.push((await page.getByRole('group', { name: 'What to tile' }).boundingBox())!);
+    boxes.push((await page.getByRole('navigation', { name: 'Rooms' }).boundingBox())!);
     boxes.push((await page.getByRole('region', { name: /tile$/ }).boundingBox())!);
     for (const b of boxes) {
       expect(b.x).toBeGreaterThanOrEqual(0);

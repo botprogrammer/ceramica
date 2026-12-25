@@ -3,12 +3,12 @@
 // mirror beside it. The same warm palette as the living room: teak, brass, cream.
 // All its fittings are our own models (scripts/own-models).
 import type { Room } from '../types';
+import { tiledPalette } from './palette';
 
-export const bathroom: Room = {
-  id: 'bathroom',
+export const bathroomSpacious: Room = {
+  id: 'bathroom-spacious',
   place: 'bathroom',
-  name: 'Bathroom',
-  label: 'Bathroom',
+  size: 'spacious',
   width: 3.2,
   depth: 3.6,
   height: 2.7,
@@ -55,14 +55,7 @@ export const bathroom: Room = {
 
   downlights: [[-0.8, -0.9], [0.8, -0.9], [-0.8, 0.9], [0.8, 0.9]],
 
-  colors: {
-    wall: '#ebe0ca', // cream
-    ceiling: '#f0ebe1',
-    wood: '#6e4528', // teak
-    brass: '#c9a35e',
-    trim: '#f7f4ee',
-    sheer: '#f6f1e7',
-  },
+  colors: tiledPalette,
 
   // High sun: through the skylight onto the mat and the vanity, and through the shower
   // window onto the shower's floor.

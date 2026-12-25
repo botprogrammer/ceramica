@@ -110,8 +110,8 @@ for (const vp of VIEWPORTS.filter((v) => !only || v.name === only)) {
   await page.waitForTimeout(2500);
   await page.screenshot({ path: path.join(OUT, `${vp.name}-5-wall.jpg`), type: 'jpeg', quality: 88 });
 
-  // The other rooms, each opened from its address.
-  for (const id of ['cosy', 'grand', 'bathroom', 'kitchen']) {
+  // Every room in every size, each opened from its address.
+  for (const id of ['bedroom', 'living', 'kitchen', 'bathroom'].flatMap((place) => ['cosy', 'spacious', 'grand'].map((size) => `${place}-${size}`))) {
     await page.goto(`http://localhost:${PORT}/?test&room=${id}`);
     await page.waitForSelector(`html[data-ready="1"][data-room="${id}"]`, { timeout: 180000 });
     await page.waitForTimeout(2500);

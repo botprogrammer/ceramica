@@ -62,20 +62,41 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--green); outline
 .hud > * { transition: opacity 0.3s, visibility 0.3s; }
 .hud-hidden > * { opacity: 0; visibility: hidden; pointer-events: none; }
 
-/* Room size, top centre */
+/* The room switch, top centre: the kind of room, and its size beside it */
 .rooms {
-  position: fixed; top: calc(16px + var(--safe-t)); left: 50%; transform: translateX(-50%);
-  display: flex; gap: 2px; padding: 3px; border-radius: 999px;
-  background: rgba(30, 22, 14, 0.22); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  position: fixed; top: calc(16px + var(--safe-t)); left: 50%; transform: translateX(-50%); z-index: 4;
+  display: flex; gap: 8px;
 }
+.places, .room-sizes, .place-now {
+  background: rgba(30, 22, 14, 0.22); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-radius: 999px;
+}
+.places, .room-sizes { display: flex; gap: 2px; padding: 3px; }
 .rooms button {
-  border: 0; background: transparent; color: #fff; font-size: 14px; font-weight: 560;
+  border: 0; color: #fff; font-size: 14px; font-weight: 560; white-space: nowrap;
   padding: 0 14px; min-height: 36px; border-radius: 999px; cursor: pointer; transition: background 0.25s, color 0.25s;
+  display: flex; align-items: center; gap: 7px;
 }
-.rooms .next-place { margin-left: 7px; } /* a thin line between the living room's sizes and the other rooms */
-.rooms .next-place::before { content: ''; position: absolute; width: 1px; height: 18px; margin: 1px 0 0 -18px; background: rgba(255, 255, 255, 0.4); }
+.places button, .room-sizes button { background: transparent; }
 .rooms button:hover { background: rgba(255, 255, 255, 0.14); }
 .rooms button.on { background: var(--card); color: var(--ink); }
+.rooms svg { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.rooms .place-now { display: none; }
+/* Narrower than this, the four rooms fold into a menu. */
+@media (max-width: 1200px) {
+  .place { position: relative; }
+  .rooms .place-now { display: flex; min-height: 42px; padding: 0 10px 0 13px; }
+  .rooms .place-now:hover, .rooms .place-now[aria-expanded='true'] { background: rgba(30, 22, 14, 0.52); }
+  .place-now svg:last-child { width: 16px; height: 16px; transition: transform 0.2s; }
+  .place-now[aria-expanded='true'] svg:last-child { transform: rotate(180deg); }
+  .places {
+    display: none; position: absolute; top: calc(100% + 8px); left: 0; flex-direction: column; gap: 2px; padding: 6px; width: 190px;
+    background: #fbf8f2; border-radius: 16px; box-shadow: 0 10px 40px rgba(40, 28, 15, 0.28);
+  }
+  .places.open { display: flex; }
+  .rooms .places button { color: var(--ink); font-size: 15px; min-height: 46px; padding: 0 12px; gap: 11px; border-radius: 11px; }
+  .rooms .places button:hover { background: rgba(42, 37, 31, 0.06); }
+  .rooms .places button.on { background: var(--green); color: #fff; }
+}
 
 .switching {
   position: fixed; left: 50%; transform: translateX(-50%); top: calc(64px + var(--safe-t)); margin: 0;
@@ -256,26 +277,29 @@ p.choices { color: var(--muted); padding-left: 10px; }
 @media (max-width: 600px) and (orientation: portrait) {
   .brand .word { font-size: 20px; }
   .brand .sub { font-size: 12px; }
-  .rooms { top: calc(66px + var(--safe-t)); }
-  .rooms button { font-size: 13px; min-height: 32px; padding: 0 12px; flex: none; }
   .card { top: calc(110px + var(--safe-t)); bottom: auto; animation-name: fade-x; }
-  /* The room sizes on the left, floor or wall on the right, in one line above the card. */
-  .rooms { left: 12px; right: 144px; transform: none; overflow-x: auto; scrollbar-width: none; }
-  .surfaces { left: auto; right: 0; transform: none; bottom: calc(100% + 6px); background: rgba(30, 22, 14, 0.32); }
+  /* The rooms are at the bottom, under the thumb; their menu opens upwards. */
+  .rooms { top: auto; bottom: calc(14px + var(--safe-b)); }
+  .place-now, .room-sizes { background: rgba(30, 22, 14, 0.42); }
+  .places { top: auto; bottom: calc(100% + 8px); }
+  .rooms .room-sizes button { padding: 0 11px; }
+  .surfaces { bottom: calc(100% + 6px); background: rgba(30, 22, 14, 0.32); }
   .surfaces button { font-size: 13px; min-height: 32px; padding: 0 13px; }
   .switching { top: calc(218px + var(--safe-t)); }
   .compare { top: calc(218px + var(--safe-t)); }
-  .hint { bottom: calc(24px + var(--safe-b)); }
+  .hint { bottom: calc(72px + var(--safe-b)); }
 }
-/* Tablets, small windows and phones held sideways: the rooms sit between the name on the
-   left and the corner buttons on the right (238 px), and scroll sideways if they don't fit. */
-@media (min-width: 601px) and (max-width: 1000px) {
-  .rooms {
-    --from: calc(148px + env(safe-area-inset-left, 0px));
-    left: var(--from); transform: none; max-width: calc(100vw - var(--from) - 238px - env(safe-area-inset-right, 0px));
-    overflow-x: auto; scrollbar-width: none;
-  }
-  .rooms button { flex: none; }
+/* Narrow phones: the room and its three sizes still fit in one row. */
+@media (max-width: 389px) {
+  .rooms { gap: 6px; }
+  .rooms button { font-size: 13px; }
+  .rooms .place-now { padding: 0 7px 0 10px; gap: 6px; }
+  .rooms .room-sizes button { padding: 0 8px; }
+}
+/* Tablets and phones held sideways: the rooms sit between the name on the left and the corner buttons on the right. */
+@media (min-width: 601px) and (max-width: 900px) {
+  .brand .note { display: none; } /* no room for it */
+  .rooms { left: calc(134px + env(safe-area-inset-left, 0px)); transform: none; }
 }
 /* Phones, sideways: a wide view with one slim row of controls along the top. */
 @media (max-height: 500px) and (orientation: landscape) {
@@ -284,8 +308,10 @@ p.choices { color: var(--muted); padding-left: 10px; }
   .brand .word { font-size: 18px; }
   .brand .sub { display: none; }
   .corner { top: 8px; }
-  .rooms { top: 8px; --from: calc(104px + env(safe-area-inset-left, 0px)); }
-  .rooms button { font-size: 13px; min-height: 32px; padding: 0 12px; }
+  .rooms { top: 8px; left: calc(106px + env(safe-area-inset-left, 0px)); transform: none; gap: 6px; }
+  .rooms button { font-size: 13px; min-height: 32px; padding: 0 9px; }
+  .rooms .place-now { min-height: 38px; padding: 0 7px 0 11px; }
+  .rooms .places button { min-height: 42px; }
   .card {
     top: 54px; bottom: auto; left: auto; right: calc(14px + env(safe-area-inset-right, 0px));
     transform: none; width: 380px; animation-name: fade;
@@ -295,6 +321,11 @@ p.choices { color: var(--muted); padding-left: 10px; }
   .hint { bottom: calc(14px + var(--safe-b)); }
   .surfaces { left: auto; right: calc(100% + 8px); transform: none; bottom: auto; top: 6px; }
   .surfaces button { font-size: 13px; min-height: 32px; padding: 0 12px; }
+}
+/* The smallest of them: no icon on the room button, so the row ends before Credits. */
+@media (max-height: 500px) and (orientation: landscape) and (max-width: 740px) {
+  .rooms .place-now svg:first-child { display: none; }
+  .rooms .room-sizes button { padding: 0 8px; }
 }
 /* The compact tile card used on phones: the tiles, name and colour check, then the finishes. */
 @media (max-width: 600px) and (orientation: portrait), (max-height: 500px) and (orientation: landscape) {

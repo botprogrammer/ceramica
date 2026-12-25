@@ -1,18 +1,50 @@
-// Every room the visitor can pick: the living room's three sizes, smallest first, then
-// the others. To add one, write its data
-// file in this folder and list it here; the engine needs no change.
-import type { Room } from '../types';
-import { bathroom } from './bathroom';
-import { cosy } from './cosy';
-import { spacious } from './spacious';
-import { grand } from './grand';
-import { kitchen } from './kitchen';
+// Every room the visitor can pick: four kinds of room, each in three sizes. To add one,
+// write its data file in this folder and list it here; the engine needs no change.
+import type { Place, Room, RoomSize } from '../types';
+import { bathroomCosy } from './bathroom-cosy';
+import { bathroomGrand } from './bathroom-grand';
+import { bathroomSpacious } from './bathroom-spacious';
+import { bedroomCosy } from './bedroom-cosy';
+import { bedroomGrand } from './bedroom-grand';
+import { bedroomSpacious } from './bedroom-spacious';
+import { kitchenCosy } from './kitchen-cosy';
+import { kitchenGrand } from './kitchen-grand';
+import { kitchenSpacious } from './kitchen-spacious';
+import { livingCosy } from './living-cosy';
+import { livingGrand } from './living-grand';
+import { livingSpacious } from './living-spacious';
 
-export const rooms: Room[] = [cosy, spacious, grand, bathroom, kitchen];
+/** The kinds of room and the sizes, in the order of their buttons. */
+export const places: { id: Place; name: string }[] = [
+  { id: 'bedroom', name: 'Bedroom' },
+  { id: 'living', name: 'Living room' },
+  { id: 'kitchen', name: 'Kitchen' },
+  { id: 'bathroom', name: 'Bathroom' },
+];
+export const sizes: { id: RoomSize; name: string }[] = [
+  { id: 'cosy', name: 'Cosy' },
+  { id: 'spacious', name: 'Spacious' },
+  { id: 'grand', name: 'Grand' },
+];
+
+export const rooms: Room[] = [
+  bedroomCosy, bedroomSpacious, bedroomGrand,
+  livingCosy, livingSpacious, livingGrand,
+  kitchenCosy, kitchenSpacious, kitchenGrand,
+  bathroomCosy, bathroomSpacious, bathroomGrand,
+];
 
 /** The room that opens first. */
-export const defaultRoom = spacious;
+export const defaultRoom = livingSpacious;
 
-export function findRoom(id: string): Room | undefined {
-  return rooms.find((r) => r.id === id);
+/** By its id, e.g. "bedroom-grand" (also what ?room= in the address takes). */
+export const findRoom = (id: string): Room | undefined => rooms.find((r) => r.id === id);
+
+export function roomOf(place: Place, size: RoomSize): Room {
+  const room = findRoom(`${place}-${size}`);
+  if (!room) throw new Error(`No room "${place}-${size}" (add it to src/data/rooms)`);
+  return room;
 }
+
+/** "Living room" */
+export const placeName = (room: Room) => places.find((p) => p.id === room.place)!.name;

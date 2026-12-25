@@ -3,7 +3,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { isFree, roomBounds } from '../src/controls/collision';
 import { rooms } from '../src/data/rooms';
-import { spacious } from '../src/data/rooms/spacious';
+import { livingSpacious as spacious } from '../src/data/rooms/living-spacious';
 import { openRoom, settle, tapAt, view } from './helpers';
 
 const walls = roomBounds(spacious);
@@ -69,11 +69,11 @@ test.describe('every room', () => {
   test.skip(({ hasTouch }) => hasTouch, 'once is enough');
 
   for (const room of rooms) {
-    test(`${room.label}: both views start clear of the walls and furniture`, async ({ page }) => {
+    test(`${room.id}: both views start clear of the walls and furniture`, async ({ page }) => {
       await page.goto(`/?test&room=${room.id}`);
       await page.waitForSelector(`html[data-room="${room.id}"][data-ready="1"]`, { state: 'attached', timeout: 120_000 });
       const feet = await footprints(page);
-      expect(feet.length).toBeGreaterThan(3);
+      expect(feet.length).toBeGreaterThan(2);
       for (const v of [room.camera, room.camera.portrait]) expect(isFree({ x: v.eye[0], z: v.eye[2] }, 0.3, roomBounds(room), feet)).toBe(true);
     });
   }

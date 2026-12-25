@@ -39,14 +39,14 @@ npm run shots -- mylabel   # phone, tablet and laptop pictures in shots/mylabel/
 
 | Folder | What is in it |
 |---|---|
-| `src/data` | Rooms, furniture, tiles and credits as plain data. Add a room in `src/data/rooms/` (and list it in `rooms/index.ts`) or a tile in `tiles.ts`; the engine needs no change. A room opens directly with `?room=<id>` in the address. |
+| `src/data` | Rooms, furniture, tiles and credits as plain data. A room is a kind (bedroom, living, kitchen, bathroom) in a size (cosy, spacious, grand), one file each in `src/data/rooms/`, listed in `rooms/index.ts`; change one there, or add a tile in `tiles.ts`; the engine needs no change. A room opens directly with `?room=<id>`, for example `?room=bedroom-grand`, in the address. |
 | `src/engine` | The 3D scene: room, light, reflections, furniture, effects. |
 | `src/tiles` | Pure tile maths: layout, cuts, which marble face goes where. |
 | `src/controls` | Input, camera and collision. |
 | `src/ui` | The interface: tile card, colour check, credits, messages. |
 | `tests` | Browser tests (Playwright). Unit tests sit next to the code as `*.test.ts`. |
 | `scripts` | Asset preparation, licence list, test server, screenshots. |
-| `scripts/own-models` | Python scripts that build our own bathroom and kitchen models. Only needed to change one of them. |
+| `scripts/own-models` | Python scripts that build our own bedroom, bathroom and kitchen models. Only needed to change one of them. |
 | `public/assets` | Models, tile pictures and the garden view, prepared by `npm run assets` and `npm run own-models`. Fonts come from the Fontsource packages and are bundled by the build. |
 
 ## Put it online with Vercel

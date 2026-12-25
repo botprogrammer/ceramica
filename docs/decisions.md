@@ -149,7 +149,7 @@ A round mirror at eye level is the first thing people look at, and a blurry or e
 The bathroom and kitchen get less daylight than the living room. Like a photographer, the room's data sets an `exposure` (1 in the living room), which brightens the sun and sky by the same amount. The tile is not touched.
 
 ## Tiles belong to a kind of room
-Changing from Cosy to Grand keeps the tiles, because it is the same living room in another size. The bathroom and the kitchen each have their own, and find them again when the visitor comes back. A photo laid in one room is offered in all of them.
+Changing from Cosy to Grand keeps the tiles, because it is the same room in another size. The bedroom, living room, kitchen and bathroom each have their own, and find them again when the visitor comes back. A photo laid in one room is offered in all of them.
 
 ## The colour check takes a smaller sample if it must
 It looks for a square of floor without furniture, sun or a mirrored window. In a small room the usual square rarely fits, so it tries two smaller ones before it gives up.
@@ -160,3 +160,13 @@ Turning the daytime picture down would look like a cloudy afternoon. Instead the
 - **The lamps are whiter than real bulbs** (about 4500 K instead of 3000 K). In a lamplit room the eye adapts and still sees white marble; a photo does not, and would show orange tiles.
 - **The view dims while the light changes.** Other lights mean other shaders, which take a moment to build the first time. Fading through dark hides it, and feels like dusk.
 - Which models are lamps is data (`lamp` in `src/data/furniture.ts`).
+
+## A room is a kind and a size
+The owner asked for four rooms (bedroom, living room, kitchen, bathroom) and three sizes of each. So a room's id is `<kind>-<size>`, and each of the twelve is its own data file with its own layout. One room stretched to three sizes would have been less work, but a small kitchen is not a shrunken large one: it has one row of cabinets, and a grand one has an island.
+- **Choosing another room keeps the size.** Someone with a small home stays among small rooms.
+- **On a wide screen (from 1200 px) all four rooms show as tabs,** so nothing is hidden. Below that they fold into a menu, because eight buttons don't fit in a row.
+- **On an upright phone the switch sits at the bottom,** under the thumb, and its menu opens upwards. The top already holds the name, the corner buttons and the tile card.
+
+## Bed linen is simulated, not modelled
+A duvet drawn as a rounded slab looks like a mattress. So the duvet, sheet, throw and pillows are flat cloths that Blender's cloth simulation drops on the bed (`scripts/own-models/cloth.py`); the result is saved as an ordinary model. The app does no simulation.
+

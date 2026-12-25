@@ -1,12 +1,12 @@
 // Cosy: the living room from step 1, 5.4 × 4.8 m with a 3.0 m ceiling and one window.
 // A warm, modern Indian home: cream walls, teak, brass and one deep green accent.
 import type { Room } from '../types';
+import { palette } from './palette';
 
-export const cosy: Room = {
-  id: 'cosy',
+export const livingCosy: Room = {
+  id: 'living-cosy',
   place: 'living',
-  name: 'Living room',
-  label: 'Cosy',
+  size: 'cosy',
   width: 5.4,
   depth: 4.8,
   height: 3.0,
@@ -47,14 +47,7 @@ export const cosy: Room = {
 
   downlights: [[-1.4, -1.0], [1.2, -1.0], [-1.4, 1.2], [1.2, 1.2]],
 
-  colors: {
-    wall: '#ebe0ca', // cream
-    ceiling: '#ebe6dc',
-    wood: '#6e4528', // teak
-    brass: '#c9a35e',
-    trim: '#f7f4ee',
-    sheer: '#f6f1e7',
-  },
+  colors: palette,
 
   // High sun from the front left of the window, so a patch of sunlight with
   // the window bars in it falls on the floor beside the armchair.

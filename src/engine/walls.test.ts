@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ceilingPieces, checkOpenings, roomToWall, skirtingRuns, tiledPieces, wallFrame, wallPieces, wallToFace, wallToRoom } from './walls';
-import { bathroom } from '../data/rooms/bathroom';
-import { cosy as livingRoom } from '../data/rooms/cosy';
-import { spacious } from '../data/rooms/spacious';
+import { bathroomSpacious as bathroom } from '../data/rooms/bathroom-spacious';
+import { livingCosy as livingRoom } from '../data/rooms/living-cosy';
+import { livingSpacious as spacious } from '../data/rooms/living-spacious';
 import type { Opening } from '../data/types';
 
 const window1: Opening = { kind: 'window', wall: 'back', center: -1.15, width: 1.8, sill: 0.42, head: 2.62, panes: 3, curtains: true };

@@ -72,6 +72,46 @@ def terry(size=512, seed=5):
     return normal_map(h, 0.9)
 
 
+
+def linen(size=512, threads=64, seed=21):
+    """A plain weave of slightly uneven threads, as a normal map."""
+    rng = np.random.default_rng(seed)
+    s = (size, size)
+    y, x = np.mgrid[0:size, 0:size] / size
+    wob = .22 / threads * noise(s, (12, 12), rng)
+    u, v = (x + wob) * threads, (y + wob) * threads
+    warp = np.abs(np.sin(np.pi * u)) ** .7 * (.55 + .45 * np.sin(np.pi * (v + np.floor(u) % 2)))
+    weft = np.abs(np.sin(np.pi * v)) ** .7 * (.55 - .45 * np.sin(np.pi * (v * 0 + np.floor(v) % 2 + u)))
+    h = np.maximum(warp, weft) + .35 * noise(s, (3, threads), rng) + .35 * noise(s, (threads, 3), rng) + .2 * noise(s, (120, 120), rng)
+    return normal_map(h, .55)
+
+
+
+def cane(size=512, cells=6, seed=3):
+    """Woven cane webbing (0.1 m of it, `cells` holes across): colour and normal map."""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:size, 0:size] / size * cells
+    h = np.zeros((size, size))
+
+    def strand(d, half, lift):
+        """A round strand whose middle line is where d = 0."""
+        t = np.clip(1 - (d / half) ** 2, 0, 1)
+        return np.where(t > 0, lift + np.sqrt(t) * .5, 0)
+    near = lambda v: np.abs(v - np.round(v))
+    over = lambda a, b: .25 * np.sign(np.sin(np.pi * a)) * np.sign(np.sin(np.pi * b))
+    for o in (-.085, .085):  # pairs of upright and level strands
+        h = np.maximum(h, strand(near(x + o), .058, .5 + over(x + .5, y + .5)))
+        h = np.maximum(h, strand(near(y + o), .058, .5 - over(x + .5, y + .5)))
+    for d in (x + y, x - y):  # and one slanted strand each way
+        h = np.maximum(h, strand(near(d + .5) / 1.414, .066, .15))
+    shade = .82 + .18 * noise((size, size), (40, 40), rng)
+    hole = h <= 0
+    lit = np.clip(.55 + h * .45, 0, 1.08) * shade
+    rgb = np.array([214, 176, 122.0]) * lit[..., None]
+    rgb[hole] = [74, 47, 28]
+    return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)), normal_map(h, 1.6)
+
+
 if __name__ == '__main__':
     import sys
     c, n, r = teak()

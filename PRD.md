@@ -16,10 +16,11 @@ Dec 24, 2026 · @Pranav
 | 4A | Walking around by tapping the floor | Built, walking works on phone and laptop. Full test run needed before merge |
 | 4B-1 | Satin, carving and textured finishes | Done. Full test run needed before merge |
 | 4B-2 | Size, pattern, grout and tile photo upload | Done. Full laptop check needed before merge |
-| 4B-3 | Wall tiles | Built, waiting for the owner's OK and the laptop check |
-| 5 | Bathroom | Built, waiting for the owner's OK and the laptop check |
-| 6 | Kitchen | Built, waiting for the owner's OK and the laptop check |
-| 4C | Evening light | Built, waiting for the owner's OK and the laptop check |
+| 4B-3 | Wall tiles | Done, approved 25 Dec 2026. Laptop check (`npm run check`) still to run |
+| 5 | Bathroom | Done, approved 25 Dec 2026. Laptop check (`npm run check`) still to run |
+| 6 | Kitchen | Done, approved 25 Dec 2026. Laptop check (`npm run check`) still to run |
+| 4C | Evening light | Done, approved 25 Dec 2026. Laptop check (`npm run check`) still to run |
+| 6B | Bedroom, and every room in three sizes (12 views), with a new room switch | Done, approved 25 Dec 2026. Laptop check (`npm run check`) still to run |
 | 7 | Tile count, WhatsApp enquiry, saved picture and share link | Next. The real catalogue waits for the factory’s files |
 
 Moving furniture is postponed. Automatic GitHub checks and public hosting wait until closer to launch.
@@ -52,13 +53,16 @@ The first version is made for the home buyer, opened from a link sent by a deale
 
 ## 4. Rooms
 
-| Room | Tiles go on | When |
-| --- | --- | --- |
-| Living room | Floor and one wall | First |
-| Bathroom | Floor and walls | Second |
-| Kitchen | Floor and the wall behind the counter | Second |
-| Bedroom | Floor | Later |
-| Balcony | Floor | Later |
+Four rooms, each in three sizes: 12 views. Every size has its own layout and furniture, not one room stretched.
+
+| Room | Tiles go on | Cosy | Spacious | Grand |
+| --- | --- | --- | --- | --- |
+| Bedroom | Floor and one wall | 3.6 × 4.2 m | 4.8 × 4.6 m | 6.6 × 5.6 m |
+| Living room | Floor and one wall | 5.4 × 4.8 m | 7.5 × 6 m (opens first) | 10 × 7.5 m |
+| Kitchen | Floor and the wall behind the counter | 2.9 × 3 m | 4 × 3.8 m | 5.6 × 5 m |
+| Bathroom | Floor and walls | 2.2 × 2.7 m | 3.2 × 3.6 m | 4.8 × 4.4 m |
+
+A balcony may come later.
 
 All rooms use the same tile engine, so a new room means new furniture and lighting, not new logic.
 
@@ -75,7 +79,7 @@ All rooms use the same tile engine, so a new room means new furniture and lighti
 **Room**
 
 - Walk around by touch, mouse or keyboard
-- Choose a room size: Cosy (5.4 × 4.8 m), Spacious (7.5 × 6 m, opens first) or Grand (10 × 7.5 m)
+- Choose a room (bedroom, living room, kitchen or bathroom) and its size (Cosy, Spacious or Grand). Each room remembers its own tiles
 - Switch between daytime and evening light
 - Hide all buttons with the eye icon
 
@@ -157,11 +161,11 @@ This decides whether the project lives.
 
 A room you can walk around in will not fully match a photo. The “Take photo” feature narrows that gap in version 2.
 
-**Checked so far:** a free, openly licensed collection has realistic sofas, chairs, plants, a vase and lamps. Many require credit, so the app has a credits page. The bathroom and kitchen fittings are our own models.
+**Checked so far:** a free, openly licensed collection has realistic sofas, chairs, plants, a vase and lamps. Many require credit, so the app has a credits page. The bathroom, kitchen and bedroom furniture is mostly our own models.
 
 ## 8. How it is built
 
-- **Website:** React, TypeScript and Three.js. Blender is needed only to change our own bathroom and kitchen models (`scripts/own-models`)
+- **Website:** React, TypeScript and Three.js. Blender is needed only to change our own models (`scripts/own-models`)
 - **Catalogue:** one simple file of tiles in version 1, with no server
 - **Hosting:** a normal web host with its own link
 - **Database:** added in version 2, for family votes, dealers and the admin page
@@ -181,7 +185,7 @@ These are goals. They must be measured on real phones. So far, the room is ready
 | --- | --- | --- |
 | 1. The look | One living room, a small area to look around, and a floor tile in glossy and matt | It looks beautiful on a phone |
 | 2. The play | Room sizes, walking, all finishes, tile options, evening light | It’s smooth and needs no explaining |
-| 3. More rooms | Bathroom, then kitchen | Each looks as good as the living room |
+| 3. More rooms | Bathroom, kitchen, then bedroom, each in three sizes | Each looks as good as the living room |
 | 4. The enquiry | Real catalogue, tile count, WhatsApp, sharing | The factory would send it to a real buyer |
 | 5. Real use | Five real buyers or dealers try it | They use it without help |
 | 6. Version 2 | Chosen from what those people ask for |  |

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { atlasCell, atlasUv, cutsAcross, faceOf, tileAt, tileGrid, tileHash, wallGrid } from './layout';
 import { tiles } from '../data/tiles';
 import { patterns } from '../data/tileOptions';
-import { cosy as livingRoom } from '../data/rooms/cosy';
+import { livingCosy as livingRoom } from '../data/rooms/living-cosy';
 
 const statuario = tiles[0];
 const [straight, half] = patterns;

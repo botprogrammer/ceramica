@@ -95,18 +95,21 @@ def toilet(k):
         box('button', (x0, -.0135, .940), (x1, -.009, 1.075), k.brass, .0025, 3)
 
 
-def vanity(k):
+def vanity(k, w=1.30, drawers=2):
     """Wall-hung teak vanity, 1300 × 500 mm, two reeded drawers, stone top at 760 mm."""
-    w, d, z0, z1 = 1.30, 0.485, 0.36, 0.735
+    d, z0, z1 = 0.485, 0.36, 0.735
     stone = material('stone_top', '#efe8db', 0.22, coat=0.2)
     wood_uv(box('side_l', (-w / 2, -d, z0), (-w / 2 + .02, 0, z1), k.teak, .0015), 'z')
     wood_uv(box('side_r', (w / 2 - .02, -d, z0), (w / 2, 0, z1), k.teak, .0015), 'z', seed=1)
     wood_uv(box('bottom', (-w / 2 + .02, -d, z0), (w / 2 - .02, 0, z0 + .02), k.teak, .0015), 'x')
     box('gap', (-w / 2 + .02, -d + .03, z0 + .02), (w / 2 - .02, -.01, z1), k.dark, 0)
     box('strip', (-w / 2 + .02, -d + .012, z1 - .024), (w / 2 - .02, -d + .03, z1 - .002), k.brass, .001)
-    # Two drawer fronts of half-round teak reeds.
+    # Drawer fronts of half-round teak reeds.
     pitch = 0.0215
-    for side, (a, b) in enumerate(((-w / 2 + .023, -.0015), (.0015, w / 2 - .023))):
+    inside = w - .046
+    for side in range(drawers):
+        a = -inside / 2 + inside * side / drawers + (.0015 if side else 0)
+        b = -inside / 2 + inside * (side + 1) / drawers - (.0015 if side < drawers - 1 else 0)
         n = round((b - a) / pitch)
         p = (b - a) / n
         for i in range(n):
@@ -351,8 +354,100 @@ def drain(k):
     box('slot_b', (-.342, .0265, .0024), (.342, .0305, .0028), k.dark, 0)
 
 
+def vanity_small(k):
+    """The same vanity, 850 mm wide."""
+    vanity(k, .85, 1)
+
+
+def vanity_double(k):
+    """The same vanity for two basins, 2000 mm wide."""
+    vanity(k, 2.00, 4)
+
+
+def oval(rx, ry, z, power=2.35, n=112):
+    out = []
+    for i in range(n):
+        c, s = math.cos(2 * math.pi * i / n), math.sin(2 * math.pi * i / n)
+        out.append((math.copysign(abs(c) ** (2 / power), c) * rx, math.copysign(abs(s) ** (2 / power), s) * ry, z))
+    return out
+
+
+def bathtub(k):
+    """A freestanding stone bath, 1700 × 780 mm: the rim dips in the middle and rises to 640 mm at both ends."""
+    X, Y, H, T = .85, .39, .575, .022
+    rim = lambda x: .065 * abs(x / X) ** 2.2  # how much higher the rim is at this end
+    rows = []
+    outer = [(.800, .765, 0), (.812, .780, .004), (.822, .795, .016), (.850, .838, .10), (.888, .890, .24), (.930, .940, .38), (.970, .980, .49), (.994, .997, .55), (1.0, 1.0, .566)]
+    for sx, sy, z in smooth([list(q) for q in outer], 3):
+        lift = max(0, (z - .05) / (H - .05))
+        rows.append([(x, y, zz + rim(x) * lift) for x, y, zz in oval(X * sx, Y * sy, z)])
+    for t, z in ((.0025, .5725), (.008, .5755), (.014, .5755), (.0195, .5725), (T, .566)):
+        rows.append([(x, y, zz + rim(x)) for x, y, zz in oval(X - t, Y - t, z)])
+    inner = [(1.0, 1.0, .555), (.985, .985, .48), (.955, .965, .38), (.910, .930, .28), (.845, .880, .20), (.755, .800, .155), (.62, .66, .137), (.42, .44, .131), (.2, .2, .129), (.06, .06, .1285)]
+    for sx, sy, z in smooth([list(q) for q in inner], 3):
+        lift = max(0, (z - .15) / (H - .15))
+        rows.append([(x, y, zz + rim(x) * lift) for x, y, zz in oval((X - T) * sx, (Y - T) * sy, z)])
+    loft('tub', rows, k.ceramic, sharp=70)
+    lathe('waste', [(0, .1335), (.026, .1335), (.031, .132), (.033, .1285)], k.brass, steps=44)
+    # A teak board across it, with a candle and a rolled towel.
+    wood_uv(box('board', (.18, -.44, .600), (.40, .44, .620), k.teak, .004, 3), 'y')
+    for s in (-1, 1):
+        wood_uv(box('grip', (.18, s * .372 - .009, .584), (.40, s * .372 + .009, .601), k.teak, .002), 'x')
+    amber = material('amber_glass', '#7a3d12', .08, coat=.5)
+    lathe('candle', [(0, 0), (.034, 0), (.037, .003), (.037, .085), (.0345, .085), (.0345, .058), (0, .058)], amber, at=(.29, .20, .620), steps=48)
+    lathe('wax', [(0, .060), (.034, .060)], material('wax', '#f3e9d4', .6), at=(.29, .20, .620), steps=36)
+    tube('wick', [(.29, .20, .679), (.2905, .20, .689)], .0012, k.dark, 8)
+    pile = material('towel_roll', '#f1ebdf', .95, maps=(None, f'{k.tex}/terry-n.png', None), bump=.8)
+    spiral = []  # a towel rolled up: seen from its end, a spiral
+    for i in range(121):
+        a = i / 120 * 2 * math.pi * 3.2
+        spiral.append((a, .010 + .0135 * a / (2 * math.pi)))
+    v, f = [], []
+    n = len(spiral)
+    for x in (.195, .385):
+        for a, r in spiral:
+            v.append((x, -.16 + r * math.cos(a), .620 + .0545 + r * math.sin(a)))
+    f = [(i, i + 1, n + i + 1, n + i) for i in range(n - 1)]
+    ob = add('roll', v, f, pile)
+    m = ob.modifiers.new('thick', 'SOLIDIFY')
+    m.thickness, m.offset = .0115, 0
+    m = ob.modifiers.new('round', 'BEVEL')
+    m.width, m.segments, m.limit_method, m.angle_limit = .0045, 3, 'ANGLE', math.radians(60)
+    apply(ob)
+    ob.data.shade_smooth()
+    flat_uv(ob, .10)
+
+
+def tub_tap(k):
+    """A bath filler that stands on the floor, 1000 mm high, with a hand shower. Its spout points at you (-y)."""
+    lathe('foot', [(0, .010), (.055, .010), (.058, .008), (.058, 0)], k.brass, steps=56)
+    for x in (-.045, .045):
+        tube('pipe', [(x * .55, 0, .004), (x * .55, 0, .80)], .0125, k.brass, 24)
+    tube('body', [(-.085, 0, .82), (.085, 0, .82)], .024, k.brass, 32)
+    n = 20
+    tube('spout', [(0, 0, .83), (0, 0, .92)] + [(0, -.095 + .095 * math.cos(math.pi * i / n), .92 + .095 * math.sin(math.pi * i / n)) for i in range(n + 1)] + [(0, -.190, .885)], .0135, k.brass, 28)
+    lathe('mouth', [(.0112, 0), (0, 0)], k.dark, at=(0, -.190, .8848), steps=24)
+    for s in (-1, 1):
+        lathe('hub', [(0, 0), (.017, 0), (.017, .030), (.015, .032), (0, .032)] if s > 0 else [(0, 0), (.017, 0), (.017, -.030), (.015, -.032), (0, -.032)], k.brass, at=(s * .085, 0, .82), steps=36, axis='x')
+        tube('lever', [(s * .104, 0, .82), (s * .110, -.006, .885)], [.0055, .0045], k.brass, 16)
+    # The hand shower, lying in its cradle beside the spout.
+    tube('cradle', soft([(.050, 0, .84), (.050, 0, .900), (.050, -.030, .905)], .012), .0060, k.brass, 14)
+    tube('handle', [(.050, .070, .900), (.050, .010, .913), (.050, -.060, .926), (.050, -.115, .930)], [.0095, .0115, .0115, .0100], k.brass, 22)
+    lathe('head', [(0, .014), (.024, .012), (.030, .004), (.030, -.006), (.027, -.010), (0, -.010)], k.brass, at=(.050, -.140, .930), steps=44)
+    hose = [(.050 + .10 * math.sin(math.pi * t), .072 + .02 * math.sin(math.pi * t) - .06 * t, .898 - .50 * math.sin(math.pi * t) ** .8 - .085 * t) for t in [i / 40 for i in range(41)]]
+    tube('hose', hose, .0060, k.brass, 12)
+
+
+def stool(k):
+    """A solid teak stool, 340 mm across and 440 mm high."""
+    body = smooth([(.115, 0), (.128, .02), (.118, .10), (.104, .21), (.112, .32), (.150, .405), (.166, .428)], 5)
+    ob = lathe('stool', [(0, 0)] + [tuple(q) for q in body] + [(.168, .434), (.165, .440), (.12, .437), (0, .432)], k.teak, steps=72)
+    wood_uv(ob, 'z')
+
+
 MODELS = {
     'toilet': toilet, 'vanity': vanity, 'basin': basin, 'basin-tap': tap, 'mirror-frame': mirror_frame, 'wall-lamp': wall_lamp,
     'shower': shower, 'shower-glass': shower_glass, 'shower-shelf': shower_shelf, 'drain': drain, 'towel-rail': towel_rail,
     'folded-towels': folded_towels, 'soap-set': soap_set, 'teak-door': door, 'bath-mat': bath_mat,
+    'vanity-small': vanity_small, 'vanity-double': vanity_double, 'bathtub': bathtub, 'tub-tap': tub_tap, 'teak-stool': stool,
 }

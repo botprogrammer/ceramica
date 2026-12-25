@@ -164,7 +164,10 @@ export type Placement = {
 };
 
 /** What kind of room it is. Each kind keeps the tiles the visitor picked for it. */
-export type Place = 'living' | 'bathroom' | 'kitchen';
+export type Place = 'bedroom' | 'living' | 'kitchen' | 'bathroom';
+
+/** Every kind of room comes in three sizes. */
+export type RoomSize = 'cosy' | 'spacious' | 'grand';
 
 /** A round mirror hanging on a wall. Its brass ring is a model (mirror-frame); this is the glass in it. */
 export type RoundMirror = { wall: Wall; /** Along the wall from its middle, as for openings. */ along: number; /** Height of its middle. */ height: number; radius: number };
@@ -183,12 +186,9 @@ export type TiledWall = {
 export type Start = { tile: string; finish: Finish };
 
 export type Room = {
-  id: string;
+  id: string; // `${place}-${size}`, e.g. "bedroom-grand"
   place: Place;
-  /** "Living room", "Bathroom". */
-  name: string;
-  /** What the button that picks it says: "Cosy", "Spacious", "Grand", "Bathroom". */
-  label: string;
+  size: RoomSize;
   width: number; // x
   depth: number; // z
   height: number;

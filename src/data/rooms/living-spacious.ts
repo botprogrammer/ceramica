@@ -2,12 +2,12 @@
 // back wall and a glass door to the garden in the left wall. The furniture keeps
 // to the walls, so a wide stretch of open floor runs through the middle.
 import type { Room } from '../types';
+import { palette } from './palette';
 
-export const spacious: Room = {
-  id: 'spacious',
+export const livingSpacious: Room = {
+  id: 'living-spacious',
   place: 'living',
-  name: 'Living room',
-  label: 'Spacious',
+  size: 'spacious',
   width: 7.5,
   depth: 6.0,
   height: 3.2,
@@ -54,14 +54,7 @@ export const spacious: Room = {
 
   downlights: [[-2.2, -1.4], [0, -1.4], [2.2, -1.4], [-2.2, 1.4], [0, 1.4], [2.2, 1.4]],
 
-  colors: {
-    wall: '#ebe0ca', // cream
-    ceiling: '#ebe6dc',
-    wood: '#6e4528', // teak
-    brass: '#c9a35e',
-    trim: '#f7f4ee',
-    sheer: '#f6f1e7',
-  },
+  colors: palette,
 
   // The same high sun as the cosy room: it comes in through both the window and
   // the garden door, so two patches of sunlight fall on the floor.
