@@ -94,7 +94,7 @@ export function Scene({ room, floor, wall, facing, time, assets, quality, pixelR
       <CameraRig key={room.id} room={room} footprints={layout.footprints} steer={steer} marks={marks} />
       <Gestures room={room} solids={layout.solids} steer={steer} marks={marks} />
       {time === 'day' ? <Lights room={room} /> : <LampLight room={room} m={m} models={assets.models} quality={quality} />}
-      <RoomShell room={room} m={m} />
+      <RoomShell room={room} m={m} models={assets.models} />
       <Openings room={room} m={m} />
       <Furniture placements={room.furniture} models={assets.models} onLayout={onLayout} />
       {room.mirrors.map((mirror, i) => <WallMirror key={`${room.id}-${i}`} room={room} mirror={mirror} quality={quality} />)}

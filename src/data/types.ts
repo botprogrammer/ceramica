@@ -74,6 +74,8 @@ export type Tile = {
   /** Can the visitor also type a size of their own? Only for their own photo. */
   anySize?: boolean;
   groutMm: number;
+  /** Draws thin joints as even lines, however far away. Without it a dark, thin joint can break into dots. */
+  evenJoints?: boolean;
   /** The grout colour it opens with. */
   grout: GroutId;
   /** The finishes this design is made in. The first one is how it opens. */
@@ -150,6 +152,13 @@ export type Opening = {
   transom?: number; // height of a horizontal bar, if any
   panes: number; // vertical divisions
   curtains: boolean;
+  /** A black steel window of many small panes: thin bars instead of a wood frame. (Leave out `transom`.) */
+  steel?: {
+    /** Panes one above the other. */
+    rows: number;
+    /** A part that opens, in panes counted from the bottom left: it gets a thicker frame and a handle. */
+    vent?: { col: number; row: number; cols: number; rows: number };
+  };
 };
 
 export type Placement = {
@@ -182,11 +191,23 @@ export type TiledWall = {
   to?: number;
 };
 
+/**
+ * A picture wrapped over a wall or the ceiling at true scale, such as concrete or brick, instead of
+ * plain paint. It is a material of a model that the room's furniture lists, so it is downloaded,
+ * counted and freed with the room's models.
+ */
+export type Skin = { model: string; material: string; /** How many metres one repeat of the picture covers. */ size: number };
+
+/** The five designs. Every kind of room comes in each, in every size. */
+export type Design = 'warm-modern' | 'japandi' | 'dark-luxury' | 'coastal' | 'industrial';
+
 /** What a surface wears when the room is first opened. */
 export type Start = { tile: string; finish: Finish };
 
 export type Room = {
-  id: string; // `${place}-${size}`, e.g. "bedroom-grand"
+  id: string; // `${place}-${size}`, e.g. "bedroom-grand"; other designs than warm-modern add theirs: "bedroom-grand-industrial"
+  /** Missing: warm-modern. */
+  design?: Design;
   place: Place;
   size: RoomSize;
   width: number; // x
@@ -200,6 +221,8 @@ export type Room = {
   opensWith: { floor: Start; wall: Start | null };
   /** Wood skirting and a cornice. A room tiled from floor to ceiling has neither. */
   mouldings: boolean;
+  /** What covers the painted walls and ceiling; what is left out stays plain paint. */
+  skins?: Partial<Record<Wall | 'ceiling', Skin>>;
   /** A window in the ceiling, for rooms with little wall to spare: its middle and its size. */
   skylight?: { x: number; z: number; width: number; depth: number };
   mirrors: RoundMirror[];
@@ -209,11 +232,15 @@ export type Room = {
   colors: { wall: string; ceiling: string; wood: string; brass: string; trim: string; sheer: string };
   /** How far the camera's exposure is opened up: 1 in a room with big windows, more in a darker one. */
   exposure: number;
+  /** How much of the light that bounces around the room comes back. Missing: 1; more in a room with dark walls. */
+  bounce?: number;
   sun: {
     /** Direction the sunlight travels. */
     direction: Vec3;
     /** Point the sun's shadow map is centred on (usually the sunlit patch). */
     target: Vec3;
+    /** Missing: 1. Less in a room whose exposure is opened up a lot, so its sunlit patch isn't burnt out. */
+    strength?: number;
   };
   /** The outdoor view, turned (degrees) so the best part shows through the window. */
   viewTurn: number;
