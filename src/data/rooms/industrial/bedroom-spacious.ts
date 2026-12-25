@@ -53,8 +53,8 @@ export const bedroomSpaciousIndustrial: Room = {
   viewTurn: 126,
 
   camera: {
-    eye: [-0.4, 1.55, 2.0],
+    eye: [-0.4, 1.55, 1.98],
     lookAt: [0.9, 0.1, -0.9],
-    portrait: { eye: [0.9, 1.55, 2.0], lookAt: [0.45, 0, -0.9] },
+    portrait: { eye: [0.9, 1.55, 1.98], lookAt: [0.45, 0, -0.9] },
   },
 };

@@ -33,10 +33,11 @@ const SURFACES: { id: Surface; name: string }[] = [{ id: 'floor', name: 'Floor' 
 export function TileCard({ surface, onSurface, paint, onPaint, tiles, cover, onTile, onPhoto, onFinish, onLaying, optionsOpen, onOptions, onCompare, sizeNote }: Props) {
   // The tile it wears stays in sight when there are more pictures than fit.
   const swatches = useRef<HTMLDivElement>(null);
+  const chosen = cover ? tiles.indexOf(cover.tile) + (surface === 'wall' ? 1 : 0) : 0; // a wall's first picture is its paint
   useEffect(() => {
-    const row = swatches.current, on = row?.querySelector<HTMLElement>('.on');
-    if (row && on) row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
-  }, [cover?.tile, surface]);
+    const row = swatches.current, on = row?.children[chosen];
+    if (row && on instanceof HTMLElement) row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
+  }, [chosen]);
 
   return (
     <section className="card" aria-label={surface === 'floor' ? 'Floor tile' : 'Wall tile'}>

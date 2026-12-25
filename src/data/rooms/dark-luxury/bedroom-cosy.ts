@@ -49,8 +49,8 @@ export const bedroomCosyDarkLuxury: Room = {
 
   // From the front-left corner, across the open floor to the bed and the glass
   camera: {
-    eye: [-1.3, 1.55, 1.85],
+    eye: [-1.3, 1.55, 1.78],
     lookAt: [0.35, 0.1, -0.7],
-    portrait: { eye: [-0.9, 1.55, 1.85], lookAt: [0.1, 0, -0.6] },
+    portrait: { eye: [-0.9, 1.55, 1.78], lookAt: [0.1, 0, -0.6] },
   },
 };

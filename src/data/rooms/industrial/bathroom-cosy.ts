@@ -56,8 +56,8 @@ export const bathroomCosyIndustrial: Room = {
   viewTurn: 126,
 
   camera: {
-    eye: [-0.15, 1.55, 1.1],
+    eye: [-0.15, 1.55, 1.04],
     lookAt: [0.08, 0.4, -0.85],
-    portrait: { eye: [0.1, 1.55, 1.1], lookAt: [0.05, 0.3, -0.9] },
+    portrait: { eye: [0.1, 1.55, 1.04], lookAt: [0.05, 0.3, -0.9] },
   },
 };
