@@ -4,6 +4,8 @@ Branch `part-8-coastal`, started from `part-8-japandi`. Like a quiet villa by th
 
 ## Stop 1: the living room in three sizes (25 Dec 2026, waiting for the owner's OK)
 
+Preview (private, this design only): https://claude.ai/artifact/6tU1ZwBTHRXbnZA2bAJX9g
+
 Open with `?room=living-cosy-coastal`, `living-spacious-coastal`, `living-grand-coastal`.
 
 - **Cosy** (5.4 × 4.8 m): glass doors and a niche in the back wall, the sofa on the plain right wall.
