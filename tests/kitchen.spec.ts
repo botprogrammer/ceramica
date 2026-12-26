@@ -1,6 +1,6 @@
 // The kitchen: tiles between the counter and the ceiling, and its own tiles kept apart from the other rooms'.
 import { expect, test, type Page } from '@playwright/test';
-import { blockChange, goTo, openRoom, settle, view, waitForQualityDecision } from './helpers';
+import { blockChange, goTo, openRoom, settle, view } from './helpers';
 
 /** The room alone, with every button hidden: the tile card changes height with what is picked. */
 const roomShot = async (page: Page) => {
@@ -24,8 +24,7 @@ test('opens with tiles from the counter up, and keeps its own tiles', async ({ p
 });
 
 test('the wall can go back to paint, without turning the view: it is already in sight', async ({ page }) => {
-  await openRoom(page);
-  await waitForQualityDecision(page);
+  await openRoom(page, { pinned: true });
   await goTo(page, 'kitchen', 'spacious');
   await settle(page);
   const before = await view(page);

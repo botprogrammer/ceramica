@@ -10,6 +10,8 @@ type Props = {
   originalUrl: string;
   /** The finish's name, for the caption. */
   finish: string;
+  /** The finish mirrors the room, and so its colours. */
+  shiny: boolean;
   request: (cb: CaptureRequest) => void;
   onClose: () => void;
 };
@@ -19,7 +21,7 @@ type Props = {
  * their average colours. Brightness differs with the room's light; the hue
  * and how colourful the stone is should match.
  */
-export function Compare({ originalUrl, finish, request, onClose }: Props) {
+export function Compare({ originalUrl, finish, shiny, request, onClose }: Props) {
   const crop = useRef<HTMLCanvasElement>(null);
   const [orig, setOrig] = useState<ColourStats | null>(null);
   const [rend, setRend] = useState<ColourStats | null>(null);
@@ -95,7 +97,7 @@ export function Compare({ originalUrl, finish, request, onClose }: Props) {
               ? 'Both read as neutral white-grey: no colour cast.'
               : !neutral(orig) && castBetween(orig, rend) < NEUTRAL_C
               ? 'The floor matches this tile’s own colour: no colour cast.'
-              : `Hue difference ${dh.toFixed(0)}°, colourfulness ${(rend.C * 100).toFixed(1)} vs ${(orig.C * 100).toFixed(1)}.`
+              : `Hue difference ${dh.toFixed(0)}°, colourfulness ${(rend.C * 100).toFixed(1)} vs ${(orig.C * 100).toFixed(1)}.${shiny ? ' A shiny tile also mirrors the room. Matt shows its own colour.' : ''}`
             : 'Measuring…'}{' '}
         Brightness follows the room’s light. The sample (dashed square) is a patch of floor in shade.
       </p>

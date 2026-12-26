@@ -1,7 +1,8 @@
 // The main things a visitor does: open the room, switch the finish, check the
 // colour, read the credits.
 import { expect, test } from '@playwright/test';
-import { blockChange, openCompare, openRoom, pick, settle, viewShot, waitForQualityDecision } from './helpers';
+import { tiles } from '../src/data/tiles';
+import { blockChange, openCompare, openRoom, pick, settle, viewShot } from './helpers';
 
 test('opens the room with no errors and no requests to other sites', async ({ page }) => {
   const watch = await openRoom(page);
@@ -12,8 +13,7 @@ test('opens the room with no errors and no requests to other sites', async ({ pa
 });
 
 test('every finish looks different, and glossy comes back unchanged', async ({ page }) => {
-  await openRoom(page);
-  await waitForQualityDecision(page);
+  await openRoom(page, { pinned: true });
   // Look down a little, where the finish shows most.
   const { width, height } = page.viewportSize()!;
   await page.mouse.move(width / 2, height * 0.7);
@@ -73,7 +73,9 @@ test('Travertine and its relief are downloaded only when picked, and nothing twi
   page.on('request', (r) => { if (/assets\/tiles\//.test(r.url())) got.push(r.url().split('/').pop()!); });
   const watch = await openRoom(page);
   const before = [...got].sort();
-  expect(before).toEqual(['statuario-atlas.webp', 'statuario-face1-original.webp', 'statuario-thumb.webp', 'travertine-thumb.webp']);
+  // Only the tile on the floor, and a small picture of every tile for the card.
+  const thumbs = tiles.map((t) => t.thumbUrl.split('/').pop()!);
+  expect(before).toEqual(['statuario-atlas.webp', 'statuario-face1-original.webp', ...thumbs].sort());
 
   await pick(page, 'tile', 'Travertine');
   await expect(page.getByRole('button', { name: 'Textured', exact: true })).toHaveAttribute('aria-pressed', 'true');

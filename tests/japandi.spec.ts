@@ -20,6 +20,7 @@ for (const room of japandiRooms) {
     for (const { eye } of [room.camera, room.camera.portrait]) expect(isFree({ x: eye[0], z: eye[2] }, 0.3, roomBounds(room), feet)).toBe(true);
 
     await pick(page, 'tile', 'Statuario Bianco');
+    await pick(page, 'finish', 'Matt'); // a shiny tile mirrors the room, and so its colours
     await openCompare(page);
     const panel = page.getByRole('complementary', { name: 'Colour comparison' });
     await expect(panel.getByText(/#[0-9a-f]{6} · L \d+/)).toHaveCount(2);

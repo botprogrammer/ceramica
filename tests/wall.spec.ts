@@ -1,15 +1,14 @@
 // Tiles on the wall: the Floor / Wall switch, paint, and a wall that keeps its own choices.
 import { expect, test, type Page } from '@playwright/test';
 import { livingGrand as grand } from '../src/data/rooms/living-grand';
-import { blockChange, goTo, openOptions, openRoom, pick, settle, view, viewShot, waitForQualityDecision } from './helpers';
+import { blockChange, goTo, openOptions, openRoom, pick, settle, view, viewShot } from './helpers';
 
 const showing = (page: Page, wall: string) => page.waitForSelector(`html[data-wall^="${wall}"]`, { state: 'attached', timeout: 60_000 });
 const surface = (page: Page, name: 'Floor' | 'Wall') => page.getByRole('group', { name: 'What to tile' }).getByRole('button', { name }).click();
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 
 test('the wall starts as paint, takes a tile, and goes back to the same paint', async ({ page }) => {
-  const watch = await openRoom(page);
-  await waitForQualityDecision(page);
+  const watch = await openRoom(page, { pinned: true });
   await showing(page, 'paint');
   await surface(page, 'Wall'); // the view turns to the wall
   await expect(page.getByRole('region', { name: 'Wall tile' })).toBeVisible();
@@ -105,8 +104,7 @@ test.describe('memory', () => {
 
   test('tiling and painting the wall frees what each made', async ({ page }) => {
     test.setTimeout(240_000);
-    await openRoom(page);
-    await waitForQualityDecision(page);
+    await openRoom(page, { pinned: true });
     await surface(page, 'Wall');
     const cycle = async () => {
       for (const [name, id] of [['Statuario Bianco', 'statuario-bianco glossy'], ['Travertine', 'travertine'], ['Paint', 'paint']]) {

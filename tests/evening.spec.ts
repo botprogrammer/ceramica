@@ -1,6 +1,6 @@
 // Evening light: the lamps on, and back to exactly the same daylight.
 import { expect, test, type Page } from '@playwright/test';
-import { blockChange, goTo, openOptions, openRoom, settle, waitForQualityDecision } from './helpers';
+import { blockChange, goTo, openOptions, openRoom, settle } from './helpers';
 
 const moon = (page: Page) => page.getByRole('button', { name: 'Evening light' });
 /** Switches, and waits until the room is lit again and the view has faded back in. */
@@ -20,8 +20,7 @@ const roomShot = async (page: Page) => {
 };
 
 test('the moon turns the lamps on, and daylight comes back exactly as it was', async ({ page }) => {
-  const watch = await openRoom(page);
-  await waitForQualityDecision(page);
+  const watch = await openRoom(page, { pinned: true });
   await expect(moon(page)).toHaveAttribute('aria-pressed', 'false');
   const day = await roomShot(page);
   await change(page, 'evening');
@@ -56,8 +55,7 @@ test.describe('memory', () => {
 
   test('day after evening after day frees what each made', async ({ page }) => {
     test.setTimeout(240_000);
-    await openRoom(page);
-    await waitForQualityDecision(page);
+    await openRoom(page, { pinned: true });
     const snapshot = () => page.evaluate(() => ({ ...window.ceramica?.gpuMemory?.(), quality: document.documentElement.dataset.quality }));
     await change(page, 'evening');
     await change(page, 'day'); // the first time builds shaders, which are kept

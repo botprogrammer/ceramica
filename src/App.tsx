@@ -252,7 +252,7 @@ export function App() {
               onCompare={time === 'day' ? () => setOpen('compare') : null}
               sizeNote={cut?.trimmed && cover?.tile === cut.tile ? CUT_NOTE : null}
             />
-            {open === 'compare' && <Compare originalUrl={swatch} finish={finishes[floor.finish].name.toLowerCase()} request={requestCapture} onClose={closeCompare} />}
+            {open === 'compare' && <Compare originalUrl={swatch} finish={finishes[floor.finish].name.toLowerCase()} shiny={finishes[floor.finish].mirror === 1} request={requestCapture} onClose={closeCompare} />}
           </>
         )}
         {downloading && (

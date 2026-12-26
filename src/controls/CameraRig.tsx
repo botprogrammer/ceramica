@@ -5,13 +5,13 @@
 // Movement eases smoothly (so reflections glide), and the visitor can't pass
 // through walls or furniture (collision.ts). Tapping the floor walks there
 // along a route round the furniture (path.ts), with a ring on the floor.
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { Room } from '../data/types';
 import { reducedMotion } from '../reducedMotion';
 import { exposeForTests } from '../testHooks';
-import { roomBounds, slide, type Footprint, type Point } from './collision';
+import { glide, roomBounds, slide, type Footprint, type Point } from './collision';
 import { findPath, pointAlong, routeLength, straightUntilBlocked } from './path';
 import { anglesBetween, dragLook, ease, lookDirection, stepFrom, turnBetween, verticalFov, type Limits } from './view';
 
@@ -74,6 +74,8 @@ export function CameraRig({ room, footprints, steer, marks }: Props) {
     live.current = { size, footprints };
   });
 
+  const walls = useMemo(() => roomBounds(room), [room]);
+
   // Field of view: about 66° across, within limits on tall phones.
   useEffect(() => {
     const cam = camera as THREE.PerspectiveCamera;
@@ -84,7 +86,6 @@ export function CameraRig({ room, footprints, steer, marks }: Props) {
   }, [camera, size]);
 
   useEffect(() => {
-    const walls = roomBounds(room);
     const stopWalking = () => {
       walk.current = null;
       marks.walkTo = null;
@@ -163,7 +164,7 @@ export function CameraRig({ room, footprints, steer, marks }: Props) {
       window.removeEventListener('keyup', keyUp);
       window.removeEventListener('blur', blur);
     };
-  }, [camera, room, steer, marks, startView]);
+  }, [camera, walls, steer, marks, startView]);
 
   useFrame((_, dt) => {
     const k = keys.current;
@@ -188,8 +189,13 @@ export function CameraRig({ room, footprints, steer, marks }: Props) {
     }
 
     const rate = reducedMotion() ? Infinity : GLIDE;
-    n.x = ease(n.x, g.x, dt, rate);
-    n.z = ease(n.z, g.z, dt, rate);
+    if (!w) {
+      const next = { x: ease(n.x, g.x, dt, rate), z: ease(n.z, g.z, dt, rate) };
+      const { at, blocked } = glide(n, next, BODY, walls, live.current.footprints);
+      n.x = at.x;
+      n.z = at.z;
+      if (blocked) { g.x = at.x; g.z = at.z; } // no way through: stay here
+    }
     n.yaw = ease(n.yaw, g.yaw, dt, rate);
     n.pitch = ease(n.pitch, g.pitch, dt, rate);
     // The ring fades once you have all but arrived.

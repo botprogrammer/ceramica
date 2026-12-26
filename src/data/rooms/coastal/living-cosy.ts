@@ -49,6 +49,9 @@ export const livingCosyCoastal: Room = {
 
   downlights: [[-1.08, -1.2], [1.08, -1.5], [-1.08, 1.2], [1.08, 1.2]],
 
+  // The beams, the rattan and the sofa send back warm light. A little plain light in its place keeps white tiles white.
+  light: { ...coastal.light, bounce: 1.9, fill: 0.5 },
+
   // High sun from the sea: a wide patch of light falls in through the doors.
   sun: { direction: [-0.28, -0.78, 0.55], target: [-1.0, 0, -1.4] },
 

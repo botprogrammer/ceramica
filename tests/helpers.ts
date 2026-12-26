@@ -10,8 +10,11 @@ export type Watch = { outside: string[]; errors: string[] };
 /**
  * Opens the room with test hooks on, blocks and records every request to
  * another site, records console errors, and waits until the room is lit.
+ * `pinned` keeps full quality for the whole test. Otherwise the frame-rate guard may switch
+ * a busy machine to light mode halfway, and a test that compares pictures or graphics
+ * memory would compare two different modes.
  */
-export async function openRoom(page: Page, { waitReady = true } = {}): Promise<Watch> {
+export async function openRoom(page: Page, { waitReady = true, pinned = false } = {}): Promise<Watch> {
   const watch: Watch = { outside: [], errors: [] };
   await page.route('**/*', (route) => {
     const url = route.request().url();
@@ -24,7 +27,7 @@ export async function openRoom(page: Page, { waitReady = true } = {}): Promise<W
     if (m.type() === 'error' && !/X3595|favicon/.test(m.text())) watch.errors.push(m.text());
   });
   page.on('pageerror', (e) => watch.errors.push(e.message));
-  await page.goto('/?test');
+  await page.goto(pinned ? '/?test&quality=high' : '/?test');
   if (waitReady) await page.waitForSelector('html[data-ready="1"]', { state: 'attached', timeout: 120_000 });
   return watch;
 }
@@ -49,14 +52,6 @@ export function change(a: View, b: View) {
     right: (mx * -a.dirZ + mz * a.dirX) / n,
   };
 }
-
-/**
- * Waits until the frame-rate guard has judged this device (3 s warm-up after the
- * room is lit, then 3 s of samples). On a slow machine, such as a CI server with
- * software graphics, it switches to light mode then; comparing pictures or GPU
- * objects across that switch would compare two different modes.
- */
-export const waitForQualityDecision = (page: Page) => page.waitForTimeout(6500);
 
 /** Lets the camera's easing finish. */
 export const settle = (page: Page) => page.waitForTimeout(1500);

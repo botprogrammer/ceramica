@@ -4,7 +4,7 @@ import { livingGrand as grand } from '../src/data/rooms/living-grand';
 import { livingSpacious as spacious } from '../src/data/rooms/living-spacious';
 import { designsOf, rooms } from '../src/data/rooms';
 import type { Place, RoomSize } from '../src/data/types';
-import { colourCheckIn, goTo, openRoom, settle, view, waitForQualityDecision } from './helpers';
+import { colourCheckIn, goTo, openRoom, settle, view } from './helpers';
 
 test('opens on the spacious living room, switches size, and has no errors', async ({ page }) => {
   const watch = await openRoom(page);
@@ -165,8 +165,7 @@ test.describe('memory', () => {
 
   test('switching rooms back and forth frees what each room made', async ({ page }) => {
     test.setTimeout(240_000);
-    await openRoom(page);
-    await waitForQualityDecision(page);
+    await openRoom(page, { pinned: true });
     // Every room loads its own furniture and gives back the last room's.
     const tour: [Place, RoomSize][] = [['living', 'grand'], ['bedroom', 'grand'], ['bathroom', 'grand'], ['kitchen', 'cosy'], ['living', 'spacious']];
     const walk = async () => {
