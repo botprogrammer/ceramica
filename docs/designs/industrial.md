@@ -10,7 +10,7 @@ All 12 views, built 25 Dec 2026. Open with `?room=living-cosy-industrial`, `bedr
 | Living room | Sofa on the wall ahead, window on the right | Band of 9 × 5 panes ahead, sofa on the right | Two tall windows, tall shelf, second seating spot, air duct, column |
 | Bedroom | Queen bed on the right wall, window ahead | King bed ahead, wide window and leather chair on the right | Bed on the left, two tall windows with two chairs, lockers, shelf, air duct |
 | Kitchen | Benches ahead, sink under the window on the right | Range on the right wall, sink under a wide window ahead | Long row of benches, work table with stools, two hanging lamps, two windows |
-| Bathroom | Shower behind a steel grid, small washstand | Bath under the window, washstand on the right, shower on the left | Bath by two windows, two basins, shower |
+| Bathroom | Shower behind a short steel screen, small washstand | Bath under the window, washstand on the right, shower on the left | Bath by two windows, two basins, shower |
 
 - **Walls:** cast concrete with formwork joints and tie holes; one old brick wall, which always holds the windows and never takes tiles.
 - **Tile:** Loft Cement, 1200 × 1200 mm, matt, on every floor and on the bathroom walls. It is made from a brown concrete scan, lighter and greyer. It is warmer than the walls, and they have joints and tie holes. The kitchens open with Statuario, satin, behind the benches: cement on concrete could not be told apart there.

@@ -2,6 +2,44 @@
 
 The details behind each short report to the owner, newest part first.
 
+## Part 8, all five designs together (branch `part-8`, 25 and 26 Dec 2026)
+
+The four design branches and the loader are merged into `part-8`. The owner tried the preview and likes it. Not yet in `main`: the full `npm run check` on his PC comes first.
+
+### What changed on top of the merge
+- **One light setting for every design** (`Room.light`, `Room.daylight`, resolved in `src/engine/daylight.ts`), instead of four overlapping ones.
+- **The tile card:** tile pictures and "+ Photo" in the first row; name, finishes and Options in the second. Names are never cut. The row scrolls and keeps the chosen tile in sight. On phones Options is an icon, so four finishes fit. Measured at seven screen sizes, from 320 to 1280 px wide.
+- **More floor in the first view:** Dark Luxury Cosy bedroom (bed further back, one bedside table) and Spacious bedroom (bed 41 cm further back), Industrial Spacious bedroom (new view) and Cosy bathroom (a short, open shower screen).
+- **Brighter evenings:** Japandi and Industrial kitchens, Cosy and Spacious.
+
+### Found and fixed on the way
+- The new phone view of the Industrial Spacious bedroom started 5 cm too close to the clothes rail. It moved 20 cm.
+- Dark Luxury had no browser test. `tests/dark-luxury.spec.ts` now covers its twelve rooms like the other designs. In all twelve, both first views stand clear of the furniture.
+
+### Compared with each design's own branch (light mode, software graphics)
+| Rooms compared | Difference |
+| --- | --- |
+| Warm Modern: Spacious living room (high mode) | none |
+| Coastal: living, bathroom, kitchen in the evening | none |
+| Industrial: Cosy living room, Grand bathroom, Grand kitchen in the evening | none, or 1 of 255 in 27 values |
+| Japandi | only the floor: planks now open half offset, as its data asked |
+| Dark Luxury: Spacious living room | about 1 of 255 darker, at most 5. The faint fill light has one colour for all designs now |
+
+### Checks
+- Type check, lint and 809 unit tests pass.
+- Browser tests on phone, density 1: options folded away, another tile, the top row, the design menu.
+- Browser tests on laptop size: Industrial Spacious bedroom, Cosy kitchen and Cosy bathroom; Dark Luxury Cosy and Spacious bedrooms.
+- **Not run:** the full `npm run check`, ten of the twelve new Dark Luxury tests, memory over a tour of all five designs, and speed on a real phone.
+
+### Downloads (models only, uncompressed)
+| Design | One room | All twelve |
+| --- | --- | --- |
+| Warm Modern | 1.7 to 8.3 MB | 15.5 MB |
+| Japandi | 1.2 to 4.3 MB | 10.7 MB |
+| Dark Luxury | 1.2 to 5.5 MB | 15.9 MB |
+| Coastal | 1.6 to 7.5 MB | 17.7 MB |
+| Industrial | 2.7 to 9.1 MB | 20.3 MB |
+
 ## Part 8, the loader, memory and design picker (branch `part-8-loader`, 25 Dec 2026)
 
 Built while four other chats build designs 2 to 5 on their own branches. Not yet seen by the owner.

@@ -182,3 +182,7 @@ With 60 rooms, keeping every model for the whole visit would fill a phone's grap
 
 ## Another design brings its own tile, but never takes yours away
 Each design opens with a tile that suits it. But people come to see one tile in several rooms. So a tile the visitor picked stays when they change the design, and only the design's own tile is swapped.
+
+## Five designs: data, not five apps
+A design is twelve entries of room data in its own folder (`src/data/rooms/<design>/`), with its own models and one tile it opens with. The engine knows no design by name. What a design needs from it is an optional setting on `Room` (plaster, skins, panelling, `light`), and a room that leaves it out looks as it did before.
+All designs share one `light` setting. The four branches had each invented their own, and four ways to say "a softer sun" would have to be explained and tested four times.

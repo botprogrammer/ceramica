@@ -168,13 +168,13 @@ Each design suits one kind of tile, so a company can always show its tile in a r
 
 | Design | Look | Tiles it suits |
 | --- | --- | --- |
-| 1. Warm Modern (done) | Cream, teak, brass, deep green | White marble |
+| 1. Warm Modern | Cream, teak, brass, deep green | White marble |
 | 2. Japandi | Light oak, paper lamps, low furniture | Wood look, beige, matt |
 | 3. Dark Luxury | Walnut, charcoal, gold | Black and gold marble, glossy |
 | 4. Coastal | White plaster, rattan, soft blue | Patterned, terrazzo, light matt |
 | 5. Industrial | Concrete, black steel, leather | Cement and stone look, large sizes |
 
-Each design comes in all four rooms and all three sizes. 12 views are done, 48 are left. The app downloads only the room on screen and frees the last room’s memory, so 60 views don’t make it heavier. Each design opens with a tile that suits it. Japandi gets a light oak plank, 200 × 1200 mm, and every other tile stays selectable.
+Each design comes in all four rooms and all three sizes. All 60 views are built. The app downloads only the room on screen and frees the last room’s memory, so 60 views don’t make it heavier. Each design opens with a tile that suits it. Japandi gets a light oak plank, 200 × 1200 mm, and every other tile stays selectable.
 
 Step 1 also covers the WhatsApp button and share link from [the first PRD](https://claude.ai/artifact/56o2SohgEqivDUFZ3zJZLw), and step 2 its tile count. From step 2 we need real hosting and a database.
 
