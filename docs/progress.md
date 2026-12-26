@@ -13,7 +13,7 @@ The four design branches and the loader are merged into `part-8`. The owner trie
 - **Brighter evenings:** Japandi and Industrial kitchens, Cosy and Spacious.
 
 ### Found and fixed on the way
-- The new phone view of the Industrial Spacious bedroom started 5 cm too close to the clothes rail. It moved 20 cm.
+- The new phone view of the Industrial Spacious bedroom started 2 cm too close to the clothes rail. It moved 20 cm.
 - Dark Luxury had no browser test. `tests/dark-luxury.spec.ts` now covers its twelve rooms like the other designs. In all twelve, both first views stand clear of the furniture.
 
 ### Compared with each design's own branch (light mode, software graphics)
@@ -21,7 +21,7 @@ The four design branches and the loader are merged into `part-8`. The owner trie
 | --- | --- |
 | Warm Modern: Spacious living room (high mode) | none |
 | Coastal: living, bathroom, kitchen in the evening | none |
-| Industrial: Cosy living room, Grand bathroom, Grand kitchen in the evening | none, or 1 of 255 in 27 values |
+| Industrial: Cosy living room, Grand bathroom, Grand kitchen in the evening | none, or 1 of 255 in 27 values (the kitchen: lower half only, the buttons covered the top of one picture) |
 | Japandi | only the floor: planks now open half offset, as its data asked |
 | Dark Luxury: Spacious living room | about 1 of 255 darker, at most 5. The faint fill light has one colour for all designs now |
 
