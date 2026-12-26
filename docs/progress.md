@@ -4,7 +4,23 @@ The details behind each short report to the owner, newest part first.
 
 ## Part 8, all five designs together (branch `part-8`, 25 and 26 Dec 2026)
 
-The four design branches and the loader are merged into `part-8`. The owner tried the preview and likes it. Not yet in `main`: the full `npm run check` on his PC comes first.
+The four design branches and the loader are merged into `part-8`. The owner tried the preview and likes it. Not yet in `main`.
+
+### The full check on the owner's PC (26 Dec 2026, commit 8cca907, 52 minutes)
+809 unit tests and 253 browser tests passed, 17 failed, 129 were skipped on purpose (not made for that screen size). All memory tests passed.
+
+| Failures | Cause | What was done |
+| --- | --- | --- |
+| Travertine downloads (3) | An old test: it expected two tile thumbnails, there are six now | The test reads the list from the tile data |
+| Finishes come back the same (3), daylight comes back the same (2) | The laptop dropped to light mode halfway, so two modes were compared. Proof: full against light mode differs by 4.25 (tablet) and 3.55 (laptop), the failures read 4.07 and 3.54, and full against full reads 0.000 | Tests that compare pictures or memory stay in full mode (`openRoom(page, { pinned: true })`) |
+| Japandi Cosy living room and bedroom (3) | Glossy marble mirrored the green garden into the sample | The test uses Matt, as Dark Luxury and Industrial did. In the app, the colour check now says that a shiny tile mirrors the room |
+| Coastal Cosy living room (2) | A real, slight warm tint (1.4, the limit is 1.2), also in Matt | Less bounced light, a little plain light. Now neutral on all three sizes; the room is about 2 to 5% brighter |
+| No floor found for the colour check: three Cosy rooms (3) | The search looked at too few spots. Two of the rooms failed on `main` too | It looks further to the sides and accepts a smaller patch |
+| The camera passed too close to furniture (1) | On quick steps round a corner the gliding view cut that corner. The code was the same on `main` | The view now goes round (`glide` in `collision.ts`, with unit tests) |
+
+Each failing test was run again here, on software graphics: the colour, download, walking and small-room tests on the sizes that failed, the finishes and evening tests on laptop size only. All pass. The laptop download test was not run again; the phone one passes.
+
+**Weak:** the owner's laptop can fall under 45 frames a second in the evening and then switches to light mode. That is what the guard is for, but it means evening is the heaviest view.
 
 ### What changed on top of the merge
 - **One light setting for every design** (`Room.light`, `Room.daylight`, resolved in `src/engine/daylight.ts`), instead of four overlapping ones.
