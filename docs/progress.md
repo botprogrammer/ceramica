@@ -4,7 +4,7 @@ The details behind each short report to the owner, newest part first.
 
 ## Part 8, all five designs together (branch `part-8`, 25 and 26 Dec 2026)
 
-The four design branches and the loader are merged into `part-8`. The owner tried the preview and likes it. Not yet in `main`.
+The four design branches and the loader are merged into `part-8`. The owner tried the preview and likes it. Merged into `main` on 26 Dec 2026, with two small test failures open (see below).
 
 ### The full check on the owner's PC (26 Dec 2026, commit 8cca907, 52 minutes)
 809 unit tests and 253 browser tests passed, 17 failed, 129 were skipped on purpose (not made for that screen size). All memory tests passed.
@@ -18,7 +18,11 @@ The four design branches and the loader are merged into `part-8`. The owner trie
 | No floor found for the colour check: three Cosy rooms (3) | The search looked at too few spots. Two of the rooms failed on `main` too | It looks further to the sides and accepts a smaller patch |
 | The camera passed too close to furniture (1) | On quick steps round a corner the gliding view cut that corner. The code was the same on `main` | The view now goes round (`glide` in `collision.ts`, with unit tests) |
 
-Each failing test was run again here, on software graphics: the colour, download, walking and small-room tests on the sizes that failed, the finishes and evening tests on laptop size only. All pass. The laptop download test was not run again; the phone one passes.
+Each failing test was run again here, on software graphics: the colour, download, walking and small-room tests on the sizes that failed, the finishes and evening tests on laptop size only. All passed there. The laptop download test was not run again; the phone one passes.
+
+**Second run on the owner's PC** (commit 0366c5e, 11 minutes, the failed tests plus all walking and gesture tests): 42 passed, 4 failed, 35 skipped on purpose. The owner chose to merge with these two small ones open:
+- [ ] **"Every finish looks different", all three sizes:** Glossy comes back 0.33, 0.67 and 0.50 different, the limit is 0.3. It was 1.2, 3.4 and 1.1 before full mode was pinned, so light mode was only part of the cause. Not proven: the first picture may be taken before the camera has come to rest.
+- [ ] **Japandi Cosy living room, phone:** white marble in Matt reads #f0eae3, just over the limit for a warm tint. Tablet and laptop pass.
 
 **Weak:** the owner's laptop can fall under 45 frames a second in the evening and then switches to light mode. That is what the guard is for, but it means evening is the heaviest view.
 
