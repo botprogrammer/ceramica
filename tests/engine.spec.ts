@@ -4,7 +4,7 @@ import { TILE_AT_GLSL, TILE_HASH_GLSL, TILE_RELIEF_GLSL } from '../src/engine/ti
 import { patterns } from '../src/data/tileOptions';
 import { livingSpacious as spacious } from '../src/data/rooms/living-spacious';
 import { atlasUv, tileAt, tileGrid, tileHash } from '../src/tiles/layout';
-import { lay, openCompare, openRoom, pick, settle, waitForQualityDecision } from './helpers';
+import { lay, openCompare, openRoom, pick, settle } from './helpers';
 
 test.describe('engine', () => {
   test.skip(({ hasTouch }) => hasTouch, 'once is enough');
@@ -173,8 +173,7 @@ test.describe('engine', () => {
   });
 
   test('graphics memory stays flat while you use the room', async ({ page }) => {
-    await openRoom(page);
-    await waitForQualityDecision(page);
+    await openRoom(page, { pinned: true });
     const cycle = async (i: number) => {
       // Every finish in turn, then the other tile and back.
       const finish = ['Matt', 'Satin', 'Carving'][i % 4];

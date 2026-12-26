@@ -3,15 +3,18 @@ import { expect, type Page } from '@playwright/test';
 import sharp from 'sharp';
 import { placeName, places, roomOf, sizes } from '../src/data/rooms';
 import { tiles } from '../src/data/tiles';
-import type { Place, RoomSize } from '../src/data/types';
+import type { Design, Place, RoomSize } from '../src/data/types';
 
 export type Watch = { outside: string[]; errors: string[] };
 
 /**
  * Opens the room with test hooks on, blocks and records every request to
  * another site, records console errors, and waits until the room is lit.
+ * `pinned` keeps full quality for the whole test. Otherwise the frame-rate guard may switch
+ * a busy machine to light mode halfway, and a test that compares pictures or graphics
+ * memory would compare two different modes.
  */
-export async function openRoom(page: Page, { waitReady = true } = {}): Promise<Watch> {
+export async function openRoom(page: Page, { waitReady = true, pinned = false } = {}): Promise<Watch> {
   const watch: Watch = { outside: [], errors: [] };
   await page.route('**/*', (route) => {
     const url = route.request().url();
@@ -24,7 +27,7 @@ export async function openRoom(page: Page, { waitReady = true } = {}): Promise<W
     if (m.type() === 'error' && !/X3595|favicon/.test(m.text())) watch.errors.push(m.text());
   });
   page.on('pageerror', (e) => watch.errors.push(e.message));
-  await page.goto('/?test');
+  await page.goto(pinned ? '/?test&quality=high' : '/?test');
   if (waitReady) await page.waitForSelector('html[data-ready="1"]', { state: 'attached', timeout: 120_000 });
   return watch;
 }
@@ -49,14 +52,6 @@ export function change(a: View, b: View) {
     right: (mx * -a.dirZ + mz * a.dirX) / n,
   };
 }
-
-/**
- * Waits until the frame-rate guard has judged this device (3 s warm-up after the
- * room is lit, then 3 s of samples). On a slow machine, such as a CI server with
- * software graphics, it switches to light mode then; comparing pictures or GPU
- * objects across that switch would compare two different modes.
- */
-export const waitForQualityDecision = (page: Page) => page.waitForTimeout(6500);
 
 /** Lets the camera's easing finish. */
 export const settle = (page: Page) => page.waitForTimeout(1500);
@@ -90,16 +85,18 @@ export async function blockChange(a: Buffer, b: Buffer) {
   return { strong: top.reduce((s, v) => s + v, 0) / top.length, mean: blocks.reduce((s, v) => s + v, 0) / blocks.length };
 }
 
-/** Picks a kind of room (through the menu on a narrow screen) and a size, as a visitor would, and waits until it shows. */
-export async function goTo(page: Page, place: Place, size: RoomSize) {
+/** Picks a kind of room (through the menu on a narrow screen) and a size, as a visitor would, and waits until the loader has gone. */
+export async function goTo(page: Page, place: Place, size: RoomSize, design: Design = 'warm-modern') {
+  const id = roomOf(place, size, design).id;
   const menu = page.getByRole('button', { name: /^Change room:/ });
   if (!(await menu.isVisible()) || !(await menu.getAttribute('aria-label'))!.endsWith(placeName(roomOf(place, size)))) {
     if (await menu.isVisible()) await menu.click();
     await page.getByRole('group', { name: 'Room', exact: true }).getByRole('button', { name: places.find((p) => p.id === place)!.name, exact: true }).click();
+    await page.waitForSelector(`html[data-room^="${place}-"][data-ready="1"]`, { state: 'attached', timeout: 120_000 });
   }
   await page.getByRole('group', { name: 'Room size' }).getByRole('button', { name: new RegExp(`^${sizes.find((s) => s.id === size)!.name},`) }).click();
-  await page.waitForSelector(`html[data-room="${place}-${size}"]`, { state: 'attached', timeout: 120_000 });
-  await expect(page.getByRole('status')).toHaveCount(0, { timeout: 30_000 }); // "Bringing in the furniture" has gone
+  await page.waitForSelector(`html[data-room="${id}"][data-ready="1"]`, { state: 'attached', timeout: 120_000 });
+  await expect(page.getByRole('progressbar')).toHaveCount(0, { timeout: 30_000 });
 }
 
 /** Picks a tile or a finish on the tile card, and waits until it is on the floor (its pictures may have to download first). */

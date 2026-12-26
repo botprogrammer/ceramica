@@ -74,6 +74,8 @@ export type Tile = {
   /** Can the visitor also type a size of their own? Only for their own photo. */
   anySize?: boolean;
   groutMm: number;
+  /** Draws thin joints as even lines, however far away. Without it a dark, thin joint can break into dots. */
+  evenJoints?: boolean;
   /** The grout colour it opens with. */
   grout: GroutId;
   /** The finishes this design is made in. The first one is how it opens. */
@@ -104,6 +106,8 @@ export type MaterialChange = {
   opacity?: number;
   sheenColor?: string;
   sheenRoughness?: number;
+  /** It glows this much by day, like a paper screen with the sun behind it. In the evening it doesn't. */
+  daylight?: number;
   /** Texture slots to clear, e.g. a blotchy colour map that fights a new colour. */
   clear?: ('map' | 'metalnessMap' | 'roughnessMap')[];
 };
@@ -117,6 +121,8 @@ export type Model = {
   changes?: MaterialChange[];
   /** It is a lamp, lit in the evening. */
   lamp?: Lamp;
+  /** It is the view outside the windows: nobody bumps into it, taps it or stands behind it. */
+  scenery?: boolean;
 };
 
 export type Lamp = {
@@ -150,6 +156,25 @@ export type Opening = {
   transom?: number; // height of a horizontal bar, if any
   panes: number; // vertical divisions
   curtains: boolean;
+  /** A black steel window of many small panes: thin bars instead of a wood frame. (Leave out `transom`.) */
+  steel?: {
+    /** Panes one above the other. */
+    rows: number;
+    /** A part that opens, in panes counted from the bottom left: it gets a thicker frame and a handle. */
+    vent?: { col: number; row: number; cols: number; rows: number };
+  };
+};
+
+/** A hollow built into a wall, for a design with thick plaster walls. Measured along the wall as for openings. */
+export type Niche = {
+  wall: Wall;
+  center: number;
+  width: number;
+  sill: number; // height of its bottom (0 = it starts at the floor)
+  head: number; // height of its highest point
+  depth: number; // less than the wall's thickness
+  /** A round top, half a circle as wide as the niche. */
+  arch: boolean;
 };
 
 export type Placement = {
@@ -170,7 +195,7 @@ export type Place = 'bedroom' | 'living' | 'kitchen' | 'bathroom';
 export type RoomSize = 'cosy' | 'spacious' | 'grand';
 
 /** A round mirror hanging on a wall. Its brass ring is a model (mirror-frame); this is the glass in it. */
-export type RoundMirror = { wall: Wall; /** Along the wall from its middle, as for openings. */ along: number; /** Height of its middle. */ height: number; radius: number };
+export type RoundMirror = { wall: Wall; /** Along the wall from its middle, as for openings. */ along: number; /** Height of its middle. */ height: number; radius: number; /** How far the wall's cladding stands out, if it hangs on some. */ out?: number };
 
 /** A wall, or the part of it, that gets tiles. Without the other numbers it is the whole wall. */
 export type TiledWall = {
@@ -182,13 +207,57 @@ export type TiledWall = {
   to?: number;
 };
 
+/**
+ * A picture wrapped over a wall or the ceiling at true scale, such as concrete or brick, instead of
+ * plain paint. It is a material of a model that the room's furniture lists, so it is downloaded,
+ * counted and freed with the room's models.
+ */
+export type Skin = { model: string; material: string; /** How many metres one repeat of the picture covers. */ size: number };
+
+/** The look of a room. Each design has its own layout, furniture, lamps and walls. */
+export type Design = 'warm-modern' | 'japandi' | 'dark-luxury' | 'coastal' | 'industrial';
+
 /** What a surface wears when the room is first opened. */
-export type Start = { tile: string; finish: Finish };
+export type Start = { tile: string; finish: Finish; /** How it is laid; 'straight' if missing. */ pattern?: Pattern['id'] };
+
+/** What a room changes in its light. Everything is optional: missing = as in every room. */
+export type LightChanges = {
+  /** Times the usual: the sun, the sky's soft light through the openings, and the light that bounces round the room by day. */
+  sun?: number;
+  sky?: number;
+  bounce?: number;
+  sunColor?: string;
+  /** A faint white light from everywhere, by day. Light bounced off brick is orange; this lifts a room without tinting its tiles. */
+  fill?: number;
+  /** In the evening: the ceiling lights, times the usual, their colour, and the light that bounces round the room. */
+  lamps?: number;
+  lampColor?: string;
+  eveningBounce?: number;
+};
+
+/** The light for one kind of tile in a dark room (see `daylight`). */
+export type TileLight = {
+  /** Sun, sky and lamps. */
+  exposure: number;
+  /** On top of that, for the sun alone. */
+  sun: number;
+  /** A faint light from everywhere. */
+  fill: number;
+  /** How much light the room's surfaces send back, by day and in the evening. */
+  bounce: number;
+  evening: number;
+  /** The ceiling lights, on top of the exposure. */
+  lamps: number;
+  /** How bright the garden looks through the glass. */
+  view: number;
+};
 
 export type Room = {
-  id: string; // `${place}-${size}`, e.g. "bedroom-grand"
+  id: string; // `${place}-${size}`, e.g. "bedroom-grand"; other designs add theirs: "bedroom-grand-japandi"
   place: Place;
   size: RoomSize;
+  /** Missing: Warm Modern. */
+  design?: Design;
   width: number; // x
   depth: number; // z
   height: number;
@@ -198,8 +267,26 @@ export type Room = {
   tileWalls: TiledWall[];
   /** The tiles it opens with; `wall: null` is a painted wall. */
   opensWith: { floor: Start; wall: Start | null };
-  /** Wood skirting and a cornice. A room tiled from floor to ceiling has neither. */
-  mouldings: boolean;
+  /** Wood skirting and a cornice, or the skirting alone. A room tiled from floor to ceiling has neither. */
+  mouldings: boolean | 'skirting';
+  /** Walls finished by hand: faintly cloudy instead of evenly painted. */
+  cloudy?: boolean;
+  /**
+   * Walls of thick plaster: every edge and corner is rounded by `round` metres, and the
+   * surface is a little uneven. Missing = flat walls with sharp edges.
+   */
+  plaster?: { round: number };
+  /** Hollows in the walls. Only in a room with `plaster`. */
+  niches?: Niche[];
+  /** The painted walls that slim mouldings divide into panels. (A wall that wears tiles loses them.) */
+  panelled?: Wall[];
+  /**
+   * Slim window frames, `frame` metres wide, and no sheer curtains: heavy drapes are furniture.
+   * The curtain rod runs `rod` metres past the opening at both ends.
+   */
+  slimWindows?: { frame: number; rod: number };
+  /** What covers the painted walls and ceiling; what is left out stays plain paint. */
+  skins?: Partial<Record<Wall | 'ceiling', Skin>>;
   /** A window in the ceiling, for rooms with little wall to spare: its middle and its size. */
   skylight?: { x: number; z: number; width: number; depth: number };
   mirrors: RoundMirror[];
@@ -209,6 +296,13 @@ export type Room = {
   colors: { wall: string; ceiling: string; wood: string; brass: string; trim: string; sheer: string };
   /** How far the camera's exposure is opened up: 1 in a room with big windows, more in a darker one. */
   exposure: number;
+  light?: LightChanges;
+  /**
+   * For dark rooms: their light with black tiles and with white ones, instead of `exposure` (see
+   * engine/daylight.ts). A shiny tile then shows the windows only as their mirror image, without a
+   * white glare on top, so a black floor stays black.
+   */
+  daylight?: { onBlack: TileLight; onWhite: TileLight };
   sun: {
     /** Direction the sunlight travels. */
     direction: Vec3;
@@ -224,6 +318,9 @@ export type Room = {
     portrait: { eye: Vec3; lookAt: Vec3 };
   };
 };
+
+/** What the visitor wants to see: a room, and what covers its floor and wall (`null` is a painted wall). */
+export type Choice = { room: Room; floor: Cover; wall: Cover | null };
 
 /* --------------------------------------------------------------- credits */
 

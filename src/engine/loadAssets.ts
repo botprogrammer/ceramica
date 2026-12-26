@@ -2,7 +2,9 @@
 // into three.js objects without any further network requests. The garden comes
 // with the first room; after that, only what the visitor picks and isn't loaded
 // yet is downloaded: a room's models, a tile's picture, and a tile's relief once
-// a finish needs it. Everything loaded is kept for the whole visit.
+// a finish needs it. Tiles are kept for the visit; of the models, only those of the
+// room on screen (Furniture.tsx frees the others). Coming back to a room takes them
+// from the browser's own store of downloaded files.
 //
 // Hosts that block requests to other sites may also block fetch() of blob:
 // URLs, so images are decoded through <img> elements (blob: images are
@@ -13,17 +15,18 @@ import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { ASSETS } from '../data/assetManifest';
 import { findModel } from '../data/furniture';
 import { finishes } from '../data/finishes';
-import type { Cover, Room } from '../data/types';
+import type { Choice } from '../data/types';
 import { prepareModel } from './restyle';
 import type { ReliefMaps } from './tileMaterial';
 
-/** What the visitor wants to see. (How the tile is laid needs no download.) */
-export type Choice = { room: Room; floor: Cover; wall: Cover | null };
-
-export type Progress = { loaded: number; total: number; stage: 'download' | 'prepare' };
+/**
+ * How far along things are. Downloading counts bytes. `build`: the room is being put
+ * together on the graphics chip, model by model. `light`: it is being lit.
+ */
+export type Progress = { loaded: number; total: number; stage: 'download' | 'prepare' | 'build' | 'light' };
 
 export type Assets = {
-  /** Ready-to-place model scenes, by Model id. Clone before placing. */
+  /** Ready-to-place model scenes, by Model id: those of the room it was loaded for. Clone before placing. */
   models: Map<string, THREE.Object3D>;
   /** Tile design atlases, by Tile id. */
   atlases: Map<string, THREE.Texture>;
@@ -117,11 +120,13 @@ const GARDEN_VIEW = 'assets/garden.webp';
 const GARDEN_LIGHT = 'assets/garden.hdr';
 
 /**
- * Loads what `choice` needs. Pass what is already loaded (`have`) to download
- * only what is missing; the result contains everything, old and new.
+ * Loads what `choice` needs. Pass what is already loaded (`have`) to download only
+ * what is missing. The result has every tile, old and new, and this room's models.
+ * (The very same `models` if they are the same, so the room isn't built again.)
  */
 export async function loadAssets({ room, floor, wall }: Choice, onProgress: (p: Progress) => void, have: Assets | null = null): Promise<Assets> {
-  const newModels = [...new Set(room.furniture.map((p) => p.model))].filter((id) => !have?.models.has(id)).map(findModel);
+  const needed = [...new Set(room.furniture.map((p) => p.model))];
+  const newModels = needed.filter((id) => !have?.models.has(id)).map(findModel);
   const covers = wall ? [floor, wall] : [floor];
   const newTiles = [...new Set(covers.map((c) => c.tile))].filter((t) => !have?.atlases.has(t.id));
   const newReliefs = [...new Set(covers.filter((c) => finishes[c.finish].relief).map((c) => c.tile))]
@@ -160,7 +165,8 @@ export async function loadAssets({ room, floor, wall }: Choice, onProgress: (p: 
   };
 
   const loader = gltfLoader();
-  const models = new Map(have?.models);
+  const same = have && !newModels.length && have.models.size === needed.length;
+  const models = same ? have.models : new Map([...(have?.models ?? [])].filter(([id]) => needed.includes(id)));
   await Promise.all(newModels.map(async (m) => {
     try {
       const gltf = await loader.parseAsync(file(m.file), '');

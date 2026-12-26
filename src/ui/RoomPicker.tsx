@@ -1,9 +1,10 @@
-// The room switch: which kind of room, then how big. On a wide screen all four rooms are
-// in view, one click each. On a narrower one they fold into a button that opens a short
-// menu, and the sizes stay beside it. styles.css decides which, at 1200 px.
-import { useEffect, useRef, useState } from 'react';
-import { places, roomOf, sizes } from '../data/rooms';
+// The room switch: which kind of room, how big, and in which design. On a very wide screen
+// all four rooms are in view, one click each. On a narrower one they fold into a button that
+// opens a short menu, and the sizes stay beside it (styles.css decides which). The designs
+// are always a menu; where there is little room, its button is just the design's three colours.
+import { designOf, designs, designsOf, places, roomOf, sizes } from '../data/rooms';
 import type { Place, Room } from '../data/types';
+import { useMenu } from './useMenu';
 
 type Props = { current: Room; onPick: (room: Room) => void };
 
@@ -16,36 +17,26 @@ const ICONS: Record<Place, string> = {
 };
 const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
 
-export function RoomPicker({ current, onPick }: Props) {
-  const [open, setOpen] = useState(false); // the menu, on a narrow screen
-  const menu = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const outside = (e: PointerEvent) => { if (!menu.current?.contains(e.target as Node)) setOpen(false); }; // as Node: a pointer event's target is always one
-    const escape = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      setOpen(false);
-      button.current?.focus();
-    };
-    addEventListener('pointerdown', outside);
-    addEventListener('keydown', escape);
-    return () => {
-      removeEventListener('pointerdown', outside);
-      removeEventListener('keydown', escape);
-    };
-  }, [open]);
+const Colours = ({ of }: { of: string[] }) => (
+  <i className="colours" aria-hidden="true">{of.map((c) => <b key={c} style={{ background: c }} />)}</i>
+);
 
+export function RoomPicker({ current, onPick }: Props) {
+  const rooms = useMenu(); // folded, on a narrow screen
+  const looks = useMenu();
+  const design = designOf(current);
+  const choice = designsOf(current);
+  const now = designs.find((d) => d.id === design)!;
   const name = places.find((p) => p.id === current.place)!.name;
   return (
     <nav className="rooms" aria-label="Rooms">
-      <div className="place" ref={menu}>
-        <button ref={button} className="place-now" aria-expanded={open} aria-controls="places" aria-label={`Change room: ${name}`} onClick={() => setOpen((v) => !v)}>
+      <div className="place" ref={rooms.box}>
+        <button ref={rooms.button} className="place-now" aria-expanded={rooms.open} aria-controls="places" aria-label={`Change room: ${name}`} onClick={rooms.toggle}>
           <Icon d={ICONS[current.place]} />{name}<Icon d="M7 10l5 5 5-5" />
         </button>
-        <div id="places" className={`places${open ? ' open' : ''}`} role="group" aria-label="Room">
+        <div id="places" className={`places${rooms.open ? ' open' : ''}`} role="group" aria-label="Room">
           {places.map(({ id, name: label }) => (
-            <button key={id} className={id === current.place ? 'on' : ''} aria-pressed={id === current.place} onClick={() => { setOpen(false); onPick(roomOf(id, current.size)); }}>
+            <button key={id} className={id === current.place ? 'on' : ''} aria-pressed={id === current.place} onClick={() => { rooms.close(); onPick(roomOf(id, current.size, design)); }}>
               <Icon d={ICONS[id]} />{label}
             </button>
           ))}
@@ -53,7 +44,7 @@ export function RoomPicker({ current, onPick }: Props) {
       </div>
       <div className="room-sizes" role="group" aria-label="Room size">
         {sizes.map(({ id, name: label }) => {
-          const room = roomOf(current.place, id);
+          const room = roomOf(current.place, id, design);
           const metres = `${label}, ${room.width} × ${room.depth} m`;
           return (
             <button key={id} className={id === current.size ? 'on' : ''} aria-pressed={id === current.size} aria-label={metres} title={metres} onClick={() => onPick(room)}>
@@ -62,6 +53,20 @@ export function RoomPicker({ current, onPick }: Props) {
           );
         })}
       </div>
+      {choice.length > 1 && (
+        <div className="design" ref={looks.box}>
+          <button ref={looks.button} className="design-now" aria-expanded={looks.open} aria-controls="designs" aria-label={`Change design: ${now.name}`} title={now.name} onClick={looks.toggle}>
+            <Colours of={now.colors} /><span>{now.name}</span><Icon d="M7 10l5 5 5-5" />
+          </button>
+          <div id="designs" className={`designs${looks.open ? ' open' : ''}`} role="group" aria-label="Design">
+            {choice.map((d) => (
+              <button key={d.id} className={d.id === design ? 'on' : ''} aria-pressed={d.id === design} aria-label={d.name} onClick={() => { looks.close(); onPick(roomOf(current.place, current.size, d.id)); }}>
+                <Colours of={d.colors} /><span>{d.name}<small>{d.look}</small></span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </nav>
   );
 }

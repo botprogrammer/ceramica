@@ -118,6 +118,91 @@ def pillow(name, w, h, mat, fill=5.0, seed=1, uv=.10, frames=34):
     return simulate(ob, frames, mass=.18, stiff=9, bend=.12, air=3, pressure=fill, gravity=0, shrink=-.02)
 
 
+def box_cushion(name, w, d, h, mat, fill=1.0, seed=1, uv=.16, corner=.05, step=.022, frames=30, welt=.0042, stiff=60, bend=3.0, give=0.0, smooth=0):
+    """A sewn box cushion (top, bottom and a side strip) that is blown up, with piping along its seams.
+    Lies flat, its middle at the origin. `smooth` irons out the small creases afterwards, that many times over."""
+    rng = random.Random(seed)
+    n = [max(3, round(s / step)) for s in (w, d, h)]
+    v, at, rest = [], {}, []
+
+    def point(i, j, l):
+        if (i, j, l) not in at:
+            x, y, z = (w * (i / n[0] - .5), d * (j / n[1] - .5), h * (l / n[2] - .5))
+            # Round the corners, seen from above: squares about the corner's middle become circles.
+            cx, cy = w / 2 - corner, d / 2 - corner
+            px, py = abs(x) - cx, abs(y) - cy
+            if px > 0 and py > 0:
+                k = max(px, py) / math.hypot(px, py)
+                x, y = math.copysign(cx + px * k, x), math.copysign(cy + py * k, y)
+            at[i, j, l] = len(v)
+            rest.append((x, y, z))
+            v.append((x, y, z + (rng.random() - .5) * .002))
+        return at[i, j, l]
+    f, side = [], []
+
+    def quad(a, b, c, e, s):
+        f.append((a, b, c, e))
+        side.append(s)
+    for i in range(n[0]):
+        for j in range(n[1]):
+            quad(point(i, j, n[2]), point(i + 1, j, n[2]), point(i + 1, j + 1, n[2]), point(i, j + 1, n[2]), 'z')
+            quad(point(i, j + 1, 0), point(i + 1, j + 1, 0), point(i + 1, j, 0), point(i, j, 0), 'z')
+        for l in range(n[2]):
+            quad(point(i, 0, l), point(i + 1, 0, l), point(i + 1, 0, l + 1), point(i, 0, l + 1), 'y')
+            quad(point(i + 1, n[1], l), point(i, n[1], l), point(i, n[1], l + 1), point(i + 1, n[1], l + 1), 'y')
+    for j in range(n[1]):
+        for l in range(n[2]):
+            quad(point(n[0], j, l), point(n[0], j + 1, l), point(n[0], j + 1, l + 1), point(n[0], j, l + 1), 'x')
+            quad(point(0, j + 1, l), point(0, j, l), point(0, j, l + 1), point(0, j + 1, l + 1), 'x')
+    rim = [(i, 0) for i in range(n[0])] + [(n[0], j) for j in range(n[1])] + [(i, n[1]) for i in range(n[0], 0, -1)] + [(0, j) for j in range(n[1], 0, -1)]
+    seams = [[at[i, j, l] for i, j in rim] for l in (0, n[2])]
+    ob = add(name, v, f, mat)
+    lay = ob.data.uv_layers.new(name='UVMap')
+    du, dv = rng.random(), rng.random()
+    for p, s in zip(ob.data.polygons, side):
+        a, b = {'z': (0, 1), 'y': (0, 2), 'x': (1, 2)}[s]
+        for li in p.loop_indices:
+            q = rest[ob.data.loops[li].vertex_index]
+            lay.data[li].uv = (q[a] / uv + du, q[b] / uv + dv)
+    simulate(ob, frames, mass=.3, stiff=stiff, bend=bend, air=3, pressure=fill, gravity=0, shrink=give)
+    if smooth:
+        iron = ob.modifiers.new('iron', 'SMOOTH')
+        iron.factor, iron.iterations = .5, smooth
+        apply(ob)
+        ob.data.shade_smooth()
+    parts = [ob]
+    if welt:
+        for m, loop in enumerate(seams):
+            pts = [ob.data.vertices[q].co.copy() for q in loop]
+            parts.append(ring(f'{name}_welt{m}', pts, welt, mat, uv))
+    return parts
+
+
+def ring(name, pts, r, mat, uv, sides=6):
+    """A closed cord through the points: the piping sewn into a seam."""
+    n = len(pts)
+    verts, faces, uvs, run = [], [], [], 0.0
+    for i, p in enumerate(pts):
+        t = (pts[(i + 1) % n] - pts[i - 1]).normalized()
+        out = t.cross((0, 0, 1)).normalized()
+        up = out.cross(t)
+        for k in range(sides):
+            a = 2 * math.pi * k / sides
+            verts.append(p + (out * math.cos(a) + up * math.sin(a)) * r)
+            uvs.append((run / uv, k / sides * 6.28 * r / uv))
+        run += (pts[(i + 1) % n] - p).length
+    for i in range(n):
+        for k in range(sides):
+            a, b = i * sides + k, ((i + 1) % n) * sides + k
+            c, e = ((i + 1) % n) * sides + (k + 1) % sides, i * sides + (k + 1) % sides
+            faces.append((a, b, c, e))
+    ob = add(name, verts, faces, mat)
+    lay = ob.data.uv_layers.new(name='UVMap')
+    for l in ob.data.loops:
+        lay.data[l.index].uv = uvs[l.vertex_index]
+    return ob
+
+
 def move(ob, at=(0, 0, 0), tilt=0.0, spin=0.0, roll=0.0):
     """Tilts it back about x (degrees; 90 = upright, facing -y), leans it sideways, spins it about z, then moves it."""
     a, b, c = math.radians(tilt), math.radians(spin), math.radians(roll)

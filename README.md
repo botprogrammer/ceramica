@@ -2,7 +2,7 @@
 
 A 3D tile visualiser. Walk through a furnished room in the browser and see a real tile on the floor in true colour, with real light and reflections. It runs on phones, tablets and laptops, and needs no app or account.
 
-The product plan is in [PRD.md](PRD.md). Why things are built the way they are is in [docs/decisions.md](docs/decisions.md). Every asset and its licence is in [docs/licences.md](docs/licences.md).
+The product plan is in [PRD.md](PRD.md); how the visualiser itself should work is in [docs/PRD-visualiser.md](docs/PRD-visualiser.md). Why things are built the way they are is in [docs/decisions.md](docs/decisions.md). Every asset and its licence is in [docs/licences.md](docs/licences.md).
 
 ## Run it on your computer
 
@@ -46,7 +46,7 @@ npm run shots -- mylabel   # phone, tablet and laptop pictures in shots/mylabel/
 | `src/ui` | The interface: tile card, colour check, credits, messages. |
 | `tests` | Browser tests (Playwright). Unit tests sit next to the code as `*.test.ts`. |
 | `scripts` | Asset preparation, licence list, test server, screenshots. |
-| `scripts/own-models` | Python scripts that build our own bedroom, bathroom and kitchen models. Only needed to change one of them. |
+| `scripts/own-models` | Python scripts that build our own bedroom, bathroom, kitchen and Japandi models. Only needed to change one of them. |
 | `public/assets` | Models, tile pictures and the garden view, prepared by `npm run assets` and `npm run own-models`. Fonts come from the Fontsource packages and are bundled by the build. |
 
 ## Put it online with Vercel

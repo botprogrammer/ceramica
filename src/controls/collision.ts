@@ -81,6 +81,18 @@ export function slide(from: Point, to: Point, r: number, walls: Bounds, boxes: F
   return p;
 }
 
+/**
+ * The view glides after the spot the visitor steered to, in a straight line. After quick
+ * steps round a piece of furniture that line can cut its corner, so the view goes round it.
+ * `blocked` = it is straight behind the furniture, and gliding on gets it no closer.
+ */
+export function glide(from: Point, to: Point, r: number, walls: Bounds, boxes: Footprint[]): { at: Point; blocked: boolean } {
+  const at = pushOut(to, r, walls, boxes);
+  const wanted = Math.hypot(to.x - from.x, to.z - from.z);
+  const got = Math.hypot(at.x - from.x, at.z - from.z);
+  return { at, blocked: wanted > 1e-4 && got < wanted * 0.1 };
+}
+
 /** True if a circle of radius r at p touches no wall and no footprint. */
 export function isFree(p: Point, r: number, walls: Bounds, boxes: Footprint[]): boolean {
   if (p.x < walls.x0 + r - 1e-9 || p.x > walls.x1 - r + 1e-9 || p.z < walls.z0 + r - 1e-9 || p.z > walls.z1 - r + 1e-9) return false;

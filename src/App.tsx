@@ -2,12 +2,13 @@
 // every way that can go wrong with a friendly message.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type * as THREE from 'three';
-import { defaultRoom, findRoom, placeName } from './data/rooms';
+import { defaultRoom, designOf, designs, designsOf, findRoom, placeName, sizes } from './data/rooms';
 import { finishes } from './data/finishes';
-import { findGrout, patterns } from './data/tileOptions';
-import { findTile, tiles } from './data/tiles';
-import type { Cover, Laying, Pattern, Place, Room, Size, Start, Surface, Tile, Time } from './data/types';
-import { loadAssets, type Assets, type Choice, type Progress } from './engine/loadAssets';
+import { patterns } from './data/tileOptions';
+import { tiles } from './data/tiles';
+import type { Choice, Cover, Laying, Place, Room, Size, Surface, Tile, Time } from './data/types';
+import { asItOpens, carryOver, opening } from './tiles/opening';
+import { loadAssets, type Assets, type Progress } from './engine/loadAssets';
 import { Viewer } from './engine/Viewer';
 import { pickFloorSpot } from './engine/floorSpot';
 import type { FurnitureLayout } from './engine/Furniture';
@@ -40,19 +41,15 @@ function firstRoom(): Room {
   return (id && findRoom(id)) || defaultRoom;
 }
 
-/** A tile as it opens: its first finish and size, and its own grout. */
-const asItOpens = (tile: Tile, pattern: Pattern, size = tile.sizesMm[0]): Cover => ({
-  tile, finish: tile.finishes[0], laying: { size, pattern, grout: findGrout(tile.grout) },
-});
-const start = ({ tile, finish }: Start): Cover => ({ ...asItOpens(findTile(tile), patterns[0]), finish });
-/** A room with the tiles it opens with. */
-const opening = (room: Room): Choice => ({ room, floor: start(room.opensWith.floor), wall: room.opensWith.wall && start(room.opensWith.wall) });
 const firstChoice = (): Choice => opening(firstRoom());
 
 /** The visitor's own tile as cut for the floor or the wall. */
 type OwnTile = { photo: TilePhoto; tile: Tile; size: Size; trimmed: boolean };
 
 const DIM_MS = 300; // as in styles.css
+const COVER_MS = 280; // the loader has covered the view by then: as in styles.css
+const LOADER_MS = 900; // the loader never shows for less, or it would only flicker
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const onCreditsPage = () => location.hash === '#credits';
 const canShow3d = hasWebGL2();
 
@@ -67,7 +64,13 @@ export function App() {
   const { room, floor, wall } = shown;
   // Whether the card is about the floor or the wall. Each keeps its own tile, finish and options.
   const [surface, setSurface] = useState<Surface>('floor');
-  const [ready, setReady] = useState(false);
+  // The room that is ready to walk in. While it isn't the one the visitor asked for, the
+  // loader covers the view and nothing can be tapped.
+  const [readyRoom, setReadyRoom] = useState<string | null>(null);
+  const ready = readyRoom !== null; // the page has opened
+  const busy = readyRoom !== wanted.room.id;
+  const askedAt = useRef(0);
+  const pressed = useRef<Element | null>(null); // the button that asked for it
   // Day or evening, and whether the view is dimmed while the light is changed.
   const [time, setTime] = useState<Time>('day');
   const [dimmed, setDimmed] = useState(false);
@@ -83,6 +86,7 @@ export function App() {
   const [credits, setCredits] = useState(onCreditsPage);
   const capture = useRef<CaptureRequest | null>(null);
   const loaded = useRef<Assets | null>(null);
+  const shownRoom = useRef(shown.room);
 
   useEffect(() => {
     const onHash = () => setCredits(onCreditsPage());
@@ -94,12 +98,15 @@ export function App() {
   useEffect(() => {
     if (!canShow3d) return;
     let current = true;
-    loadAssets(wanted, (p) => current && setProgress(p), loaded.current)
-      .then((a) => {
+    // A new room waits until the loader covers the old one, which then makes room for it.
+    const covered = loaded.current && wanted.room !== shownRoom.current ? wait(reducedMotion() ? 0 : COVER_MS) : null;
+    Promise.all([loadAssets(wanted, (p) => current && setProgress(p), loaded.current), covered])
+      .then(([a]) => {
         if (!current) return;
         loaded.current = a;
         setAssets(a);
         setShown(wanted);
+        shownRoom.current = wanted.room;
       })
       .catch((e: unknown) => {
         console.error(e);
@@ -109,11 +116,26 @@ export function App() {
     // eslint-disable-next-line react/exhaustive-effect-dependencies -- `attempt` grows when the visitor taps "Try again", to load again
   }, [wanted, attempt]);
 
-  const onReady = useCallback(() => {
-    setReady(true);
+  const onBuild = useCallback((done: number, total: number) => setProgress((p) => ({ ...p, loaded: done, total, stage: done < total ? 'build' : 'light' })), []);
+  const onReady = useCallback((id: string) => {
     setDimmed(false);
-    document.documentElement.dataset.ready = '1'; // for automated tests
+    setTimeout(() => setReadyRoom(id), askedAt.current + LOADER_MS - performance.now());
   }, []);
+  useEffect(() => {
+    if (busy) delete document.documentElement.dataset.ready;
+    else document.documentElement.dataset.ready = '1'; // for automated tests
+  }, [busy]);
+  // Under the loader nothing listens: `inert` stops taps and the Tab key, and this stops the keys that walk.
+  useEffect(() => {
+    if (!busy) return;
+    const stop = (e: KeyboardEvent) => e.stopPropagation();
+    addEventListener('keydown', stop, true);
+    return () => {
+      removeEventListener('keydown', stop, true);
+      // `inert` took the focus from the button that was pressed; keyboard users get their place back.
+      if (document.activeElement === document.body && pressed.current instanceof HTMLElement) pressed.current.focus({ preventScroll: true });
+    };
+  }, [busy]);
   useEffect(() => {
     // For automated tests.
     const { tile, finish, laying } = floor;
@@ -161,13 +183,17 @@ export function App() {
     if (anyCut && t === anyCut.tile && t !== cut?.tile) layPhoto(anyCut.photo, anyCut.size);
     else setCover((c) => asItOpens(t, c?.laying.pattern ?? patterns[0], t === cut?.tile ? cut.size : undefined));
   };
-  /** Another size of the same kind of room keeps the tiles on show; another kind has its own. */
+  /** Another size or design of the same kind of room (see carryOver for its tiles); another kind has its own tiles. */
   const pickRoom = (next: Room) => {
     if (next === wanted.room) return;
-    if (next.place === wanted.room.place) return setWanted((w) => ({ ...w, room: next }));
-    setKept((k) => ({ ...k, [wanted.room.place]: wanted }));
-    setWanted({ ...(kept[next.place] ?? opening(next)), room: next });
+    askedAt.current = performance.now();
+    pressed.current = document.activeElement;
+    setProgress({ loaded: 0, total: 0, stage: 'download' });
+    if (next.place === wanted.room.place) return setWanted((w) => carryOver(w, next));
     setOpen(null);
+    setKept((k) => ({ ...k, [wanted.room.place]: wanted }));
+    const before = kept[next.place];
+    setWanted(before ? carryOver(before, next) : opening(next));
   };
   const changeLaying = (part: Partial<Laying>) => {
     if (part.size && cut && cover?.tile === cut.tile) layPhoto(cut.photo, part.size);
@@ -188,15 +214,18 @@ export function App() {
   if (problem && !ready) return <Problem kind={problem} onRetry={retry} />;
 
   const swatch = assets?.swatches.get(floor.tile.id) ?? floor.tile.swatchUrl;
-  const downloading = ready && wanted !== shown && progress.loaded < progress.total;
+  const downloading = !busy && wanted !== shown && progress.loaded < progress.total;
+  const design = designs.find((d) => d.id === designOf(wanted.room))!;
+  const severalDesigns = designsOf(wanted.room).length > 1;
   return (
     <>
       <main className={`stage${dimmed ? ' dimmed' : ''}`} aria-label={`3D view of ${describe(room)} with ${floor.tile.name} tiles on the floor${wall ? ` and ${wall.tile.name} tiles on the wall` : ''}${time === 'evening' ? ', in the evening' : ''}. Drag or use the arrow keys to look around; tap the floor to walk there.`}>
         {assets && (
-          <Viewer room={room} floor={floor} wall={wall} facing={surface} time={time} assets={assets} paused={editing} onReady={onReady} onFrame={onFrame} onContextLost={onContextLost} />
+          <Viewer room={room} floor={floor} wall={wall} facing={surface} time={time} assets={assets} paused={editing || wanted.room !== room} onBuild={onBuild} onReady={onReady} onFrame={onFrame} onContextLost={onContextLost} />
         )}
       </main>
 
+      <div inert={busy}>
       <div className={`hud${hidden ? ' hud-hidden' : ''}`}>
         <header className="brand">
           <span className="word">Ceramica</span>
@@ -223,19 +252,28 @@ export function App() {
               onCompare={time === 'day' ? () => setOpen('compare') : null}
               sizeNote={cut?.trimmed && cover?.tile === cut.tile ? CUT_NOTE : null}
             />
-            {open === 'compare' && <Compare originalUrl={swatch} finish={finishes[floor.finish].name.toLowerCase()} request={requestCapture} onClose={closeCompare} />}
+            {open === 'compare' && <Compare originalUrl={swatch} finish={finishes[floor.finish].name.toLowerCase()} shiny={finishes[floor.finish].mirror === 1} request={requestCapture} onClose={closeCompare} />}
           </>
         )}
         {downloading && (
           <p className="switching" role="status">
-            Bringing in the {wanted.room !== room ? 'furniture' : 'tile'} · {(progress.loaded / 1048576).toFixed(1)} of {(progress.total / 1048576).toFixed(1)} MB
+            Bringing in the tile · {(progress.loaded / 1048576).toFixed(1)} of {(progress.total / 1048576).toFixed(1)} MB
           </p>
         )}
       </div>
       <Corner hidden={hidden} onHide={setHidden} time={ready ? time : null} onTime={dimmed ? undefined : changeTime} />
+      </div>
 
       {editing && <PhotoEditor current={anyCut ?? null} onLay={layPhoto} onClose={closeEditor} />}
-      <Loader progress={progress} done={ready} />
+      <Loader
+        key={wanted.room.id} // a new one for each room
+        progress={progress}
+        done={!busy}
+        first={!ready}
+        title={ready ? `${sizes.find((s) => s.id === wanted.room.size)!.name} ${placeName(wanted.room).toLowerCase()}` : 'Ceramica'}
+        detail={[severalDesigns && design.name, `${wanted.room.width} × ${wanted.room.depth} m`].filter(Boolean).join(' · ')}
+        tileUrl={wanted.floor.tile.thumbUrl}
+      />
       {problem && <Problem kind={problem} onRetry={retry} overlay />}
       {credits && <Credits onClose={closeCredits} />}
     </>

@@ -2,6 +2,103 @@
 
 The details behind each short report to the owner, newest part first.
 
+## Part 8, all five designs together (branch `part-8`, 25 and 26 Dec 2026)
+
+The four design branches and the loader are merged into `part-8`. The owner tried the preview and likes it. Merged into `main` on 26 Dec 2026, with two small test failures open (see below).
+
+### The full check on the owner's PC (26 Dec 2026, commit 8cca907, 52 minutes)
+809 unit tests and 253 browser tests passed, 17 failed, 129 were skipped on purpose (not made for that screen size). All memory tests passed.
+
+| Failures | Cause | What was done |
+| --- | --- | --- |
+| Travertine downloads (3) | An old test: it expected two tile thumbnails, there are six now | The test reads the list from the tile data |
+| Finishes come back the same (3), daylight comes back the same (2) | The laptop dropped to light mode halfway, so two modes were compared. Proof: full against light mode differs by 4.25 (tablet) and 3.55 (laptop), the failures read 4.07 and 3.54, and full against full reads 0.000 | Tests that compare pictures or memory stay in full mode (`openRoom(page, { pinned: true })`) |
+| Japandi Cosy living room and bedroom (3) | Glossy marble mirrored the green garden into the sample | The test uses Matt, as Dark Luxury and Industrial did. In the app, the colour check now says that a shiny tile mirrors the room |
+| Coastal Cosy living room (2) | A real, slight warm tint (1.4, the limit is 1.2), also in Matt | Less bounced light, a little plain light. Now neutral on all three sizes; the room is about 2 to 5% brighter |
+| No floor found for the colour check: three Cosy rooms (3) | The search looked at too few spots. Two of the rooms failed on `main` too | It looks further to the sides and accepts a smaller patch |
+| The camera passed too close to furniture (1) | On quick steps round a corner the gliding view cut that corner. The code was the same on `main` | The view now goes round (`glide` in `collision.ts`, with unit tests) |
+
+Each failing test was run again here, on software graphics: the colour, download, walking and small-room tests on the sizes that failed, the finishes and evening tests on laptop size only. All passed there. The laptop download test was not run again; the phone one passes.
+
+**Second run on the owner's PC** (commit 0366c5e, 11 minutes, the failed tests plus all walking and gesture tests): 42 passed, 4 failed, 35 skipped on purpose. The owner chose to merge with these two small ones open:
+- [ ] **"Every finish looks different", all three sizes:** Glossy comes back 0.33, 0.67 and 0.50 different, the limit is 0.3. It was 1.2, 3.4 and 1.1 before full mode was pinned, so light mode was only part of the cause. Not proven: the first picture may be taken before the camera has come to rest.
+- [ ] **Japandi Cosy living room, phone:** white marble in Matt reads #f0eae3, just over the limit for a warm tint. Tablet and laptop pass.
+
+**Weak:** the owner's laptop can fall under 45 frames a second in the evening and then switches to light mode. That is what the guard is for, but it means evening is the heaviest view.
+
+### What changed on top of the merge
+- **One light setting for every design** (`Room.light`, `Room.daylight`, resolved in `src/engine/daylight.ts`), instead of four overlapping ones.
+- **The tile card:** tile pictures and "+ Photo" in the first row; name, finishes and Options in the second. Names are never cut. The row scrolls and keeps the chosen tile in sight. On phones Options is an icon, so four finishes fit. Measured at seven screen sizes, from 320 to 1280 px wide.
+- **More floor in the first view:** Dark Luxury Cosy bedroom (bed further back, one bedside table) and Spacious bedroom (bed 41 cm further back), Industrial Spacious bedroom (new view) and Cosy bathroom (a short, open shower screen).
+- **Brighter evenings:** Japandi and Industrial kitchens, Cosy and Spacious.
+
+### Found and fixed on the way
+- The new phone view of the Industrial Spacious bedroom started 2 cm too close to the clothes rail. It moved 20 cm.
+- Dark Luxury had no browser test. `tests/dark-luxury.spec.ts` now covers its twelve rooms like the other designs. In all twelve, both first views stand clear of the furniture.
+
+### Compared with each design's own branch (light mode, software graphics)
+| Rooms compared | Difference |
+| --- | --- |
+| Warm Modern: Spacious living room (high mode) | none |
+| Coastal: living, bathroom, kitchen in the evening | none |
+| Industrial: Cosy living room, Grand bathroom, Grand kitchen in the evening | none, or 1 of 255 in 27 values (the kitchen: lower half only, the buttons covered the top of one picture) |
+| Japandi | only the floor: planks now open half offset, as its data asked |
+| Dark Luxury: Spacious living room | about 1 of 255 darker, at most 5. The faint fill light has one colour for all designs now |
+
+### Checks
+- Type check, lint and 809 unit tests pass.
+- Browser tests on phone, density 1: options folded away, another tile, the top row, the design menu.
+- Browser tests on laptop size: Industrial Spacious bedroom, Cosy kitchen and Cosy bathroom; Dark Luxury Cosy and Spacious bedrooms.
+- **Not run:** the full `npm run check`, ten of the twelve new Dark Luxury tests, memory over a tour of all five designs, and speed on a real phone.
+
+### Downloads (models only, uncompressed)
+| Design | One room | All twelve |
+| --- | --- | --- |
+| Warm Modern | 1.7 to 8.3 MB | 15.5 MB |
+| Japandi | 1.2 to 4.3 MB | 10.7 MB |
+| Dark Luxury | 1.2 to 5.5 MB | 15.9 MB |
+| Coastal | 1.6 to 7.5 MB | 17.7 MB |
+| Industrial | 2.7 to 9.1 MB | 20.3 MB |
+
+## Part 8, the loader, memory and design picker (branch `part-8-loader`, 25 Dec 2026)
+
+Built while four other chats build designs 2 to 5 on their own branches. Not yet seen by the owner.
+
+### What works
+- **The loader** covers the whole page for every change of room, size or design. The tile you picked is laid on a small floor, and the laid part is the real progress: download, placing the furniture, light.
+- **It goes only when the room is ready:** all furniture placed, lit, shiny walls have their picture, and four quick frames in a row (or 1.5 seconds, on a device that never gets there). It never shows for less than 0.9 seconds.
+- **Nothing under it reacts:** not taps, not Tab, not the walking keys. Afterwards the keyboard is back on the button that was pressed.
+- **The room is built one model a frame,** so the page no longer freezes in one long frame.
+- **The old room is freed** before the new one goes onto the graphics chip.
+- **The design picker** sits beside the sizes: three colours and the name, and a menu with the look of each design. On phones and tablets the button is only the three colours. **It stays hidden until a second design is merged.**
+- **Your tile comes along:** another design opens with its own tile, unless you picked one yourself.
+- The four rooms show as tabs from 1440 px now (it was 1200), to make room for the design button.
+
+### Measured (software graphics, light mode)
+- **Memory over two rounds of five rooms:** before, it grew from 103 shapes and 103 pictures to 251 and 181, and stayed there. Now it returns to 103 and 105 (two rooms of the second round were not reached before the time limit).
+- **Shaders for the first room:** 42 instead of 66, because each is built once and not twice.
+- **Same look:** the Spacious living room's first view is equal to the version before in every pixel. In the Spacious bathroom, 3,145 of 460,800 colour values differ, by 1 of 255.
+
+### Checks
+- Type check, lint and 255 unit tests pass.
+- Browser tests on phone, density 1: loader, room and size changes, failed download, and opening another room pass. The design menu, the room menu and the top row on nine screen sizes were tested in a throwaway copy with stand-in designs, and pass there.
+- "Each kind of room keeps its own tiles" passes on phone. On laptop size it ran out of its 5 minutes on this machine and was not finished.
+- Laptop: the loader and the Tab key pass.
+
+### Weak points
+- Coming back to a room fetches its models again. The browser normally has them stored, so it is quick, but it isn't instant any more.
+- **Not checked:** how smooth it is on a real phone or laptop, high mode, evening with a room change, and the full `npm run check`.
+
+## Part 8: five designs, Japandi first (branch `part-8-japandi`, being built)
+
+- **The plan changed** to the Ceramica Workspaces PRD. It is now `PRD.md`; the first PRD moved to `docs/PRD-visualiser.md`.
+- **Order agreed with the owner on 25 Dec 2026:** the Japandi sofa (stop, show a picture), the Japandi living room in three sizes with an oak plank tile and the design picker (stop), then the loader and freeing old rooms' models, then the other rooms.
+- **The sofa is built, not yet approved.** Oak frame with a spindle back, so it can stand in the middle of a room. Loose wool cushions with piped seams, and a throw, all from cloth simulation. A corner sofa (2.71 × 1.58 m, 0.86 MB) and one for two (1.79 × 0.93 m, 0.60 MB). The seat is about 38 cm high.
+- **Pictures** in `shots/p8/`: the app's own engine in high mode on software graphics, in a throwaway copy of the Spacious living room with lighter walls. The room itself is not started.
+- **Weak:** the oak reads a little golden and the clay cushion a little orange in shade; both sofas weigh more than the green one (0.5 MB). No frame rate measured.
+- **Changed later the same day:** designs 2 to 5 are built side by side, one chat and one branch each. The design picker, the loader and the memory clean-up are built in the first chat, which also merges everything.
+- **CLAUDE.md** now says that models are freed with their room. The code for it is on the branch `part-8-loader`.
+
 ## Part 6B: four rooms in three sizes (branch `part-6b`, built and approved 25 Dec 2026)
 
 The owner approved the night's work (wall tiles, bathroom, kitchen, evening light), which was merged into `main` first. He then asked for a room list (bedroom, living room, kitchen, bathroom) with three sizes of each beside it: 12 views.
@@ -262,7 +359,7 @@ On a machine without a graphics card, three browsers at a time, with longer time
 - Screenshots in `shots/p4b1/`, drawn in high mode: every finish, normal and looking down (`-close`), on phone, tablet and laptop. `sidelight-*` show Carving, Matt and Textured in low light from the windows; `*-closeup` are the same pictures enlarged.
 
 ## Later: moving furniture (postponed, 24 Dec 2026)
-The owner postponed it, so it is out of the app completely: no selecting, dragging, turning or reset, and no buttons or outline for them. Furniture stands where each room's data puts it. It is listed under "Later" in `PRD.md`; the last version with it is commit `db39d4f`.
+The owner postponed it, so it is out of the app completely: no selecting, dragging, turning or reset, and no buttons or outline for them. Furniture stands where each room's data puts it. It is listed under "Later" in `docs/PRD-visualiser.md`; the last version with it is commit `db39d4f`.
 
 ## Part 4A: walking (branch `part-4a`)
 

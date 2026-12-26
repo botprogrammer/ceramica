@@ -2,8 +2,10 @@
 // teak skirting and a two-step cornice (unless the room is tiled all over), and
 // recessed ceiling lights.
 // Each wall is built flat in its own frame (see walls.ts) and turned into place.
-import type { Room, Wall } from '../data/types';
-import { Block } from './Block';
+import * as THREE from 'three';
+import type { Room, Skin, Wall } from '../data/types';
+import { Block, SkinnedBlock } from './Block';
+import { PlasterWall } from './PlasterWall';
 import type { RoomMaterials } from './roomMaterials';
 import { ceilingPieces, skirtingRuns, wallFrame, wallPieces } from './walls';
 
@@ -30,7 +32,25 @@ function Skylight({ at: { x, z, width, depth }, height, m }: { at: NonNullable<R
   );
 }
 
-export function RoomShell({ room, m }: { room: Room; m: RoomMaterials }) {
+/** A piece of wall or ceiling: painted, or wrapped in the picture of its skin. */
+function Piece({ min, max, paint, skin, models }: { min: Corner; max: Corner; paint: THREE.Material; skin?: Skin; models: Models }) {
+  if (!skin) return <Block min={min} max={max} material={paint} />;
+  return <SkinnedBlock min={min} max={max} material={skinMaterial(skin, models)} size={skin.size} />;
+}
+
+function skinMaterial({ model, material }: Skin, models: Models): THREE.Material {
+  let found: THREE.Material | undefined;
+  models.get(model)?.traverse((o) => {
+    if (o instanceof THREE.Mesh && o.material instanceof THREE.Material && o.material.name === material) found = o.material;
+  });
+  if (!found) throw new Error(`The room's skin "${material}" was not found in the model "${model}"`);
+  return found;
+}
+
+type Corner = [number, number, number];
+type Models = Map<string, THREE.Object3D>;
+
+export function RoomShell({ room, m, models }: { room: Room; m: RoomMaterials; models: Models }) {
   const h = room.height, t = room.wallThickness;
   return (
     <group>
@@ -41,13 +61,13 @@ export function RoomShell({ room, m }: { room: Room; m: RoomMaterials }) {
         const reach = wall === 'back' || wall === 'front' ? f.length / 2 + t : f.length / 2;
         return (
           <group key={wall} position={[f.x, 0, f.z]} rotation={[0, f.turn, 0]}>
-            {wallPieces(-reach, reach, h, openings).map((p, i) => (
-              <Block key={`w${i}`} min={[p.a0, p.y0, -t]} max={[p.a1, p.y1, 0]} material={m.wall} />
+            {room.plaster ? <PlasterWall room={room} wall={wall} material={m.wall} /> : wallPieces(-reach, reach, h, openings).map((p, i) => (
+              <Piece key={`w${i}`} min={[p.a0, p.y0, -t]} max={[p.a1, p.y1, 0]} paint={m.wall} skin={room.skins?.[wall]} models={models} />
             ))}
             {room.mouldings && skirtingRuns(f.length, openings).map(([a0, a1], i) => (
               <Block key={`s${i}`} min={[a0, 0, 0]} max={[a1, SKIRTING.height, SKIRTING.depth]} material={m.wood} castShadow={false} />
             ))}
-            {room.mouldings && CORNICE.map(([d, ch], i) => (
+            {room.mouldings === true && CORNICE.map(([d, ch], i) => (
               <Block key={`c${i}`} min={[-f.length / 2, h - ch, 0]} max={[f.length / 2, h, d]} material={m.trim} castShadow={false} />
             ))}
           </group>
@@ -55,7 +75,7 @@ export function RoomShell({ room, m }: { room: Room; m: RoomMaterials }) {
       })}
 
       {ceilingPieces(room, t).map(({ x0, x1, z0, z1 }, i) => (
-        <Block key={i} min={[x0, h, z0]} max={[x1, h + CEILING, z1]} material={m.ceiling} />
+        <Piece key={i} min={[x0, h, z0]} max={[x1, h + CEILING, z1]} paint={m.ceiling} skin={room.skins?.ceiling} models={models} />
       ))}
       {room.skylight && <Skylight at={room.skylight} height={h + CEILING} m={m} />}
 

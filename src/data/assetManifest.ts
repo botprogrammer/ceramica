@@ -73,12 +73,588 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 71620
   },
   {
+    "url": "assets/models/coastal-art.glb",
+    "bytes": 37388
+  },
+  {
+    "url": "assets/models/coastal-bar-stool.glb",
+    "bytes": 283456
+  },
+  {
+    "url": "assets/models/coastal-basin-tap.glb",
+    "bytes": 31080
+  },
+  {
+    "url": "assets/models/coastal-basin.glb",
+    "bytes": 118736
+  },
+  {
+    "url": "assets/models/coastal-basket.glb",
+    "bytes": 348720
+  },
+  {
+    "url": "assets/models/coastal-bath.glb",
+    "bytes": 112956
+  },
+  {
+    "url": "assets/models/coastal-beams-bathroom-cosy.glb",
+    "bytes": 37648
+  },
+  {
+    "url": "assets/models/coastal-beams-bathroom-grand.glb",
+    "bytes": 74636
+  },
+  {
+    "url": "assets/models/coastal-beams-bathroom-spacious.glb",
+    "bytes": 53688
+  },
+  {
+    "url": "assets/models/coastal-beams-bedroom-cosy.glb",
+    "bytes": 59328
+  },
+  {
+    "url": "assets/models/coastal-beams-bedroom-grand.glb",
+    "bytes": 102888
+  },
+  {
+    "url": "assets/models/coastal-beams-bedroom-spacious.glb",
+    "bytes": 76752
+  },
+  {
+    "url": "assets/models/coastal-beams-kitchen-cosy.glb",
+    "bytes": 40004
+  },
+  {
+    "url": "assets/models/coastal-beams-kitchen-grand.glb",
+    "bytes": 81892
+  },
+  {
+    "url": "assets/models/coastal-beams-kitchen-spacious.glb",
+    "bytes": 55172
+  },
+  {
+    "url": "assets/models/coastal-beams-living-cosy.glb",
+    "bytes": 79464
+  },
+  {
+    "url": "assets/models/coastal-beams-living-grand.glb",
+    "bytes": 173952
+  },
+  {
+    "url": "assets/models/coastal-beams-living-spacious.glb",
+    "bytes": 126816
+  },
+  {
+    "url": "assets/models/coastal-bed-king.glb",
+    "bytes": 1107760
+  },
+  {
+    "url": "assets/models/coastal-bed-queen.glb",
+    "bytes": 1059228
+  },
+  {
+    "url": "assets/models/coastal-bench.glb",
+    "bytes": 414440
+  },
+  {
+    "url": "assets/models/coastal-blue-vase.glb",
+    "bytes": 204404
+  },
+  {
+    "url": "assets/models/coastal-books.glb",
+    "bytes": 292920
+  },
+  {
+    "url": "assets/models/coastal-bowl.glb",
+    "bytes": 85232
+  },
+  {
+    "url": "assets/models/coastal-breakfast-table.glb",
+    "bytes": 98172
+  },
+  {
+    "url": "assets/models/coastal-carafe.glb",
+    "bytes": 207692
+  },
+  {
+    "url": "assets/models/coastal-chopping-boards.glb",
+    "bytes": 40384
+  },
+  {
+    "url": "assets/models/coastal-coffee-table.glb",
+    "bytes": 117776
+  },
+  {
+    "url": "assets/models/coastal-crockery.glb",
+    "bytes": 111152
+  },
+  {
+    "url": "assets/models/coastal-dining-chair.glb",
+    "bytes": 389456
+  },
+  {
+    "url": "assets/models/coastal-dining-table.glb",
+    "bytes": 117480
+  },
+  {
+    "url": "assets/models/coastal-door.glb",
+    "bytes": 31968
+  },
+  {
+    "url": "assets/models/coastal-drain.glb",
+    "bytes": 4144
+  },
+  {
+    "url": "assets/models/coastal-folded-towels.glb",
+    "bytes": 225276
+  },
+  {
+    "url": "assets/models/coastal-hob.glb",
+    "bytes": 197176
+  },
+  {
+    "url": "assets/models/coastal-hood-high.glb",
+    "bytes": 45336
+  },
+  {
+    "url": "assets/models/coastal-hood.glb",
+    "bytes": 45340
+  },
+  {
+    "url": "assets/models/coastal-island.glb",
+    "bytes": 160992
+  },
+  {
+    "url": "assets/models/coastal-jug.glb",
+    "bytes": 209116
+  },
+  {
+    "url": "assets/models/coastal-kettle.glb",
+    "bytes": 154656
+  },
+  {
+    "url": "assets/models/coastal-kitchen-tap.glb",
+    "bytes": 45488
+  },
+  {
+    "url": "assets/models/coastal-lemons.glb",
+    "bytes": 124744
+  },
+  {
+    "url": "assets/models/coastal-lounge-chair.glb",
+    "bytes": 651200
+  },
+  {
+    "url": "assets/models/coastal-mirror.glb",
+    "bytes": 413160
+  },
+  {
+    "url": "assets/models/coastal-niche-shelves.glb",
+    "bytes": 35060
+  },
+  {
+    "url": "assets/models/coastal-nightstand.glb",
+    "bytes": 153904
+  },
+  {
+    "url": "assets/models/coastal-pachira.glb",
+    "bytes": 410196
+  },
+  {
+    "url": "assets/models/coastal-pendant-bedside.glb",
+    "bytes": 582240
+  },
+  {
+    "url": "assets/models/coastal-pendant-large.glb",
+    "bytes": 730832
+  },
+  {
+    "url": "assets/models/coastal-pendant.glb",
+    "bytes": 654260
+  },
+  {
+    "url": "assets/models/coastal-pot.glb",
+    "bytes": 35196
+  },
+  {
+    "url": "assets/models/coastal-potted-tree.glb",
+    "bytes": 907908
+  },
+  {
+    "url": "assets/models/coastal-run-hob.glb",
+    "bytes": 46964
+  },
+  {
+    "url": "assets/models/coastal-run-straight.glb",
+    "bytes": 132652
+  },
+  {
+    "url": "assets/models/coastal-run-window.glb",
+    "bytes": 87304
+  },
+  {
+    "url": "assets/models/coastal-sea.glb",
+    "bytes": 202956
+  },
+  {
+    "url": "assets/models/coastal-shelf.glb",
+    "bytes": 27388
+  },
+  {
+    "url": "assets/models/coastal-shower-glass.glb",
+    "bytes": 6508
+  },
+  {
+    "url": "assets/models/coastal-shower-shelf.glb",
+    "bytes": 59780
+  },
+  {
+    "url": "assets/models/coastal-shower.glb",
+    "bytes": 224444
+  },
+  {
+    "url": "assets/models/coastal-side-table.glb",
+    "bytes": 404068
+  },
+  {
+    "url": "assets/models/coastal-sideboard.glb",
+    "bytes": 210648
+  },
+  {
+    "url": "assets/models/coastal-soap-set.glb",
+    "bytes": 66632
+  },
+  {
+    "url": "assets/models/coastal-sofa-small.glb",
+    "bytes": 1087080
+  },
+  {
+    "url": "assets/models/coastal-sofa.glb",
+    "bytes": 1222072
+  },
+  {
+    "url": "assets/models/coastal-succulent.glb",
+    "bytes": 286472
+  },
+  {
+    "url": "assets/models/coastal-table-lamp.glb",
+    "bytes": 202176
+  },
+  {
+    "url": "assets/models/coastal-tall-oven.glb",
+    "bytes": 67708
+  },
+  {
+    "url": "assets/models/coastal-tall-units.glb",
+    "bytes": 83688
+  },
+  {
+    "url": "assets/models/coastal-toilet.glb",
+    "bytes": 115020
+  },
+  {
+    "url": "assets/models/coastal-towel.glb",
+    "bytes": 344892
+  },
+  {
+    "url": "assets/models/coastal-tub-tap.glb",
+    "bytes": 75296
+  },
+  {
+    "url": "assets/models/coastal-utensils.glb",
+    "bytes": 108884
+  },
+  {
+    "url": "assets/models/coastal-vanity-double.glb",
+    "bytes": 195180
+  },
+  {
+    "url": "assets/models/coastal-vanity-small.glb",
+    "bytes": 148432
+  },
+  {
+    "url": "assets/models/coastal-vanity.glb",
+    "bytes": 148640
+  },
+  {
+    "url": "assets/models/coastal-wall-lamp.glb",
+    "bytes": 120528
+  },
+  {
+    "url": "assets/models/coastal-wardrobe.glb",
+    "bytes": 101700
+  },
+  {
     "url": "assets/models/coffee-table.glb",
     "bytes": 254716
   },
   {
     "url": "assets/models/crockery.glb",
     "bytes": 211812
+  },
+  {
+    "url": "assets/models/dark-art.glb",
+    "bytes": 26056
+  },
+  {
+    "url": "assets/models/dark-bar-cabinet.glb",
+    "bytes": 352904
+  },
+  {
+    "url": "assets/models/dark-barrel-chair.glb",
+    "bytes": 272312
+  },
+  {
+    "url": "assets/models/dark-basin.glb",
+    "bytes": 49924
+  },
+  {
+    "url": "assets/models/dark-bath-tray.glb",
+    "bytes": 149740
+  },
+  {
+    "url": "assets/models/dark-bathtub.glb",
+    "bytes": 616256
+  },
+  {
+    "url": "assets/models/dark-bed-king.glb",
+    "bytes": 828604
+  },
+  {
+    "url": "assets/models/dark-bed-queen.glb",
+    "bytes": 724980
+  },
+  {
+    "url": "assets/models/dark-bench.glb",
+    "bytes": 187628
+  },
+  {
+    "url": "assets/models/dark-bottles.glb",
+    "bytes": 390320
+  },
+  {
+    "url": "assets/models/dark-chandelier.glb",
+    "bytes": 163684
+  },
+  {
+    "url": "assets/models/dark-chess.glb",
+    "bytes": 817700
+  },
+  {
+    "url": "assets/models/dark-coffee-table.glb",
+    "bytes": 272380
+  },
+  {
+    "url": "assets/models/dark-console.glb",
+    "bytes": 241588
+  },
+  {
+    "url": "assets/models/dark-dining-table.glb",
+    "bytes": 163412
+  },
+  {
+    "url": "assets/models/dark-door.glb",
+    "bytes": 72384
+  },
+  {
+    "url": "assets/models/dark-drape-260.glb",
+    "bytes": 228244
+  },
+  {
+    "url": "assets/models/dark-drape-270.glb",
+    "bytes": 235720
+  },
+  {
+    "url": "assets/models/dark-drape-280.glb",
+    "bytes": 242636
+  },
+  {
+    "url": "assets/models/dark-drape-285.glb",
+    "bytes": 242184
+  },
+  {
+    "url": "assets/models/dark-drape-290.glb",
+    "bytes": 248148
+  },
+  {
+    "url": "assets/models/dark-drape-310.glb",
+    "bytes": 259140
+  },
+  {
+    "url": "assets/models/dark-drape-320.glb",
+    "bytes": 264808
+  },
+  {
+    "url": "assets/models/dark-drape-350.glb",
+    "bytes": 281276
+  },
+  {
+    "url": "assets/models/dark-floor-lamp.glb",
+    "bytes": 207316
+  },
+  {
+    "url": "assets/models/dark-glassware.glb",
+    "bytes": 163988
+  },
+  {
+    "url": "assets/models/dark-goblets.glb",
+    "bytes": 375276
+  },
+  {
+    "url": "assets/models/dark-hood.glb",
+    "bytes": 45424
+  },
+  {
+    "url": "assets/models/dark-horse.glb",
+    "bytes": 215256
+  },
+  {
+    "url": "assets/models/dark-island.glb",
+    "bytes": 212668
+  },
+  {
+    "url": "assets/models/dark-mirror-frame.glb",
+    "bytes": 52912
+  },
+  {
+    "url": "assets/models/dark-nightstand.glb",
+    "bytes": 196968
+  },
+  {
+    "url": "assets/models/dark-pendant.glb",
+    "bytes": 69772
+  },
+  {
+    "url": "assets/models/dark-planter.glb",
+    "bytes": 57808
+  },
+  {
+    "url": "assets/models/dark-run-cosy.glb",
+    "bytes": 188400
+  },
+  {
+    "url": "assets/models/dark-run-grand.glb",
+    "bytes": 193664
+  },
+  {
+    "url": "assets/models/dark-run-spacious.glb",
+    "bytes": 193108
+  },
+  {
+    "url": "assets/models/dark-sconce.glb",
+    "bytes": 13776
+  },
+  {
+    "url": "assets/models/dark-shelf-long.glb",
+    "bytes": 64180
+  },
+  {
+    "url": "assets/models/dark-shelf.glb",
+    "bytes": 64152
+  },
+  {
+    "url": "assets/models/dark-shower-glass.glb",
+    "bytes": 6508
+  },
+  {
+    "url": "assets/models/dark-side-table.glb",
+    "bytes": 58816
+  },
+  {
+    "url": "assets/models/dark-sofa-small.glb",
+    "bytes": 641488
+  },
+  {
+    "url": "assets/models/dark-sofa.glb",
+    "bytes": 784028
+  },
+  {
+    "url": "assets/models/dark-stool.glb",
+    "bytes": 185164
+  },
+  {
+    "url": "assets/models/dark-table-lamp.glb",
+    "bytes": 88884
+  },
+  {
+    "url": "assets/models/dark-tall-cosy.glb",
+    "bytes": 108448
+  },
+  {
+    "url": "assets/models/dark-tall-grand.glb",
+    "bytes": 240140
+  },
+  {
+    "url": "assets/models/dark-tall-spacious.glb",
+    "bytes": 115572
+  },
+  {
+    "url": "assets/models/dark-tree.glb",
+    "bytes": 631392
+  },
+  {
+    "url": "assets/models/dark-tub-filler.glb",
+    "bytes": 53212
+  },
+  {
+    "url": "assets/models/dark-vanity-double.glb",
+    "bytes": 263472
+  },
+  {
+    "url": "assets/models/dark-vanity-small.glb",
+    "bytes": 216588
+  },
+  {
+    "url": "assets/models/dark-vanity.glb",
+    "bytes": 233076
+  },
+  {
+    "url": "assets/models/dark-wall-bathroom-cosy.glb",
+    "bytes": 70216
+  },
+  {
+    "url": "assets/models/dark-wall-bathroom-grand.glb",
+    "bytes": 143064
+  },
+  {
+    "url": "assets/models/dark-wall-bathroom-spacious.glb",
+    "bytes": 106024
+  },
+  {
+    "url": "assets/models/dark-wall-bedroom-cosy.glb",
+    "bytes": 136280
+  },
+  {
+    "url": "assets/models/dark-wall-bedroom-grand.glb",
+    "bytes": 178004
+  },
+  {
+    "url": "assets/models/dark-wall-bedroom-spacious.glb",
+    "bytes": 138196
+  },
+  {
+    "url": "assets/models/dark-wall-kitchen-cosy.glb",
+    "bytes": 110720
+  },
+  {
+    "url": "assets/models/dark-wall-kitchen-spacious.glb",
+    "bytes": 131928
+  },
+  {
+    "url": "assets/models/dark-wall-living-cosy.glb",
+    "bytes": 163728
+  },
+  {
+    "url": "assets/models/dark-wall-living-grand.glb",
+    "bytes": 298584
+  },
+  {
+    "url": "assets/models/dark-wall-living-spacious.glb",
+    "bytes": 170720
+  },
+  {
+    "url": "assets/models/dark-wardrobe.glb",
+    "bytes": 86468
   },
   {
     "url": "assets/models/dining-chair.glb",
@@ -113,8 +689,548 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 21184
   },
   {
+    "url": "assets/models/industrial-aloe.glb",
+    "bytes": 296496
+  },
+  {
+    "url": "assets/models/industrial-art.glb",
+    "bytes": 25932
+  },
+  {
+    "url": "assets/models/industrial-bar-stool.glb",
+    "bytes": 246580
+  },
+  {
+    "url": "assets/models/industrial-basin-tap.glb",
+    "bytes": 80476
+  },
+  {
+    "url": "assets/models/industrial-basin.glb",
+    "bytes": 20560
+  },
+  {
+    "url": "assets/models/industrial-bathtub.glb",
+    "bytes": 434412
+  },
+  {
+    "url": "assets/models/industrial-bed-king.glb",
+    "bytes": 1189860
+  },
+  {
+    "url": "assets/models/industrial-bed-queen.glb",
+    "bytes": 1097196
+  },
+  {
+    "url": "assets/models/industrial-bench-corner.glb",
+    "bytes": 199556
+  },
+  {
+    "url": "assets/models/industrial-bench-drawers.glb",
+    "bytes": 81884
+  },
+  {
+    "url": "assets/models/industrial-bench-open-short.glb",
+    "bytes": 201760
+  },
+  {
+    "url": "assets/models/industrial-bench-open.glb",
+    "bytes": 243652
+  },
+  {
+    "url": "assets/models/industrial-bench-sink.glb",
+    "bytes": 218624
+  },
+  {
+    "url": "assets/models/industrial-big-plant.glb",
+    "bytes": 443736
+  },
+  {
+    "url": "assets/models/industrial-books-long.glb",
+    "bytes": 115580
+  },
+  {
+    "url": "assets/models/industrial-books-pile.glb",
+    "bytes": 13800
+  },
+  {
+    "url": "assets/models/industrial-books.glb",
+    "bytes": 86984
+  },
+  {
+    "url": "assets/models/industrial-bowl.glb",
+    "bytes": 229612
+  },
+  {
+    "url": "assets/models/industrial-camera.glb",
+    "bytes": 517424
+  },
+  {
+    "url": "assets/models/industrial-chest.glb",
+    "bytes": 228896
+  },
+  {
+    "url": "assets/models/industrial-clothes-rail.glb",
+    "bytes": 588996
+  },
+  {
+    "url": "assets/models/industrial-coffee-table.glb",
+    "bytes": 137320
+  },
+  {
+    "url": "assets/models/industrial-column.glb",
+    "bytes": 13124
+  },
+  {
+    "url": "assets/models/industrial-door.glb",
+    "bytes": 185352
+  },
+  {
+    "url": "assets/models/industrial-floor-lamp.glb",
+    "bytes": 105948
+  },
+  {
+    "url": "assets/models/industrial-fridge.glb",
+    "bytes": 62768
+  },
+  {
+    "url": "assets/models/industrial-hood.glb",
+    "bytes": 110108
+  },
+  {
+    "url": "assets/models/industrial-island.glb",
+    "bytes": 308040
+  },
+  {
+    "url": "assets/models/industrial-ivy.glb",
+    "bytes": 995844
+  },
+  {
+    "url": "assets/models/industrial-kitchen-tap.glb",
+    "bytes": 134088
+  },
+  {
+    "url": "assets/models/industrial-lockers.glb",
+    "bytes": 53776
+  },
+  {
+    "url": "assets/models/industrial-milk-can.glb",
+    "bytes": 156572
+  },
+  {
+    "url": "assets/models/industrial-nightstand.glb",
+    "bytes": 87960
+  },
+  {
+    "url": "assets/models/industrial-overhead-bathroom-cosy.glb",
+    "bytes": 44480
+  },
+  {
+    "url": "assets/models/industrial-overhead-bathroom-grand.glb",
+    "bytes": 73304
+  },
+  {
+    "url": "assets/models/industrial-overhead-bathroom-spacious.glb",
+    "bytes": 52088
+  },
+  {
+    "url": "assets/models/industrial-overhead-bedroom-cosy.glb",
+    "bytes": 58388
+  },
+  {
+    "url": "assets/models/industrial-overhead-bedroom-grand.glb",
+    "bytes": 176848
+  },
+  {
+    "url": "assets/models/industrial-overhead-bedroom-spacious.glb",
+    "bytes": 61472
+  },
+  {
+    "url": "assets/models/industrial-overhead-kitchen-cosy.glb",
+    "bytes": 27520
+  },
+  {
+    "url": "assets/models/industrial-overhead-kitchen-grand.glb",
+    "bytes": 55236
+  },
+  {
+    "url": "assets/models/industrial-overhead-kitchen-spacious.glb",
+    "bytes": 60556
+  },
+  {
+    "url": "assets/models/industrial-overhead-living-cosy.glb",
+    "bytes": 71688
+  },
+  {
+    "url": "assets/models/industrial-overhead-living-grand.glb",
+    "bytes": 269976
+  },
+  {
+    "url": "assets/models/industrial-overhead-living-spacious.glb",
+    "bytes": 91168
+  },
+  {
+    "url": "assets/models/industrial-pan-rail.glb",
+    "bytes": 102724
+  },
+  {
+    "url": "assets/models/industrial-pendant.glb",
+    "bytes": 309972
+  },
+  {
+    "url": "assets/models/industrial-pipe-lamp.glb",
+    "bytes": 281288
+  },
+  {
+    "url": "assets/models/industrial-pipe-shelf.glb",
+    "bytes": 114864
+  },
+  {
+    "url": "assets/models/industrial-radiator-short.glb",
+    "bytes": 194076
+  },
+  {
+    "url": "assets/models/industrial-radiator.glb",
+    "bytes": 308776
+  },
+  {
+    "url": "assets/models/industrial-range.glb",
+    "bytes": 237284
+  },
+  {
+    "url": "assets/models/industrial-riser.glb",
+    "bytes": 52680
+  },
+  {
+    "url": "assets/models/industrial-shelf.glb",
+    "bytes": 564268
+  },
+  {
+    "url": "assets/models/industrial-shell.glb",
+    "bytes": 927908
+  },
+  {
+    "url": "assets/models/industrial-shower-screen-short.glb",
+    "bytes": 6564
+  },
+  {
+    "url": "assets/models/industrial-shower-screen.glb",
+    "bytes": 8100
+  },
+  {
+    "url": "assets/models/industrial-shower.glb",
+    "bytes": 261600
+  },
+  {
+    "url": "assets/models/industrial-sling-chair.glb",
+    "bytes": 300496
+  },
+  {
+    "url": "assets/models/industrial-sofa-small.glb",
+    "bytes": 1281624
+  },
+  {
+    "url": "assets/models/industrial-sofa.glb",
+    "bytes": 1441904
+  },
+  {
+    "url": "assets/models/industrial-stool.glb",
+    "bytes": 237668
+  },
+  {
+    "url": "assets/models/industrial-towel-ladder.glb",
+    "bytes": 406620
+  },
+  {
+    "url": "assets/models/industrial-tub-filler.glb",
+    "bytes": 98992
+  },
+  {
+    "url": "assets/models/industrial-wall-lamp.glb",
+    "bytes": 244652
+  },
+  {
+    "url": "assets/models/industrial-washstand-double.glb",
+    "bytes": 100472
+  },
+  {
+    "url": "assets/models/industrial-washstand-small.glb",
+    "bytes": 100024
+  },
+  {
+    "url": "assets/models/industrial-washstand.glb",
+    "bytes": 100284
+  },
+  {
     "url": "assets/models/island.glb",
     "bytes": 116420
+  },
+  {
+    "url": "assets/models/japandi-basin.glb",
+    "bytes": 87888
+  },
+  {
+    "url": "assets/models/japandi-basket.glb",
+    "bytes": 439408
+  },
+  {
+    "url": "assets/models/japandi-bed-king.glb",
+    "bytes": 732592
+  },
+  {
+    "url": "assets/models/japandi-bed-queen.glb",
+    "bytes": 658936
+  },
+  {
+    "url": "assets/models/japandi-bench.glb",
+    "bytes": 55092
+  },
+  {
+    "url": "assets/models/japandi-boards.glb",
+    "bytes": 31340
+  },
+  {
+    "url": "assets/models/japandi-bowls.glb",
+    "bytes": 317844
+  },
+  {
+    "url": "assets/models/japandi-branch.glb",
+    "bytes": 264540
+  },
+  {
+    "url": "assets/models/japandi-cabinet.glb",
+    "bytes": 122980
+  },
+  {
+    "url": "assets/models/japandi-ceramics.glb",
+    "bytes": 146724
+  },
+  {
+    "url": "assets/models/japandi-cushion-clay.glb",
+    "bytes": 102696
+  },
+  {
+    "url": "assets/models/japandi-cushion.glb",
+    "bytes": 130736
+  },
+  {
+    "url": "assets/models/japandi-door.glb",
+    "bytes": 74080
+  },
+  {
+    "url": "assets/models/japandi-duckboard.glb",
+    "bytes": 36292
+  },
+  {
+    "url": "assets/models/japandi-globe.glb",
+    "bytes": 156936
+  },
+  {
+    "url": "assets/models/japandi-globes.glb",
+    "bytes": 251736
+  },
+  {
+    "url": "assets/models/japandi-hob.glb",
+    "bytes": 15504
+  },
+  {
+    "url": "assets/models/japandi-hood.glb",
+    "bytes": 74328
+  },
+  {
+    "url": "assets/models/japandi-island-small.glb",
+    "bytes": 113868
+  },
+  {
+    "url": "assets/models/japandi-island.glb",
+    "bytes": 139952
+  },
+  {
+    "url": "assets/models/japandi-ladder.glb",
+    "bytes": 255916
+  },
+  {
+    "url": "assets/models/japandi-lantern-small.glb",
+    "bytes": 43156
+  },
+  {
+    "url": "assets/models/japandi-lantern.glb",
+    "bytes": 72416
+  },
+  {
+    "url": "assets/models/japandi-mirror.glb",
+    "bytes": 48756
+  },
+  {
+    "url": "assets/models/japandi-moon-jar.glb",
+    "bytes": 82212
+  },
+  {
+    "url": "assets/models/japandi-nightstand.glb",
+    "bytes": 37232
+  },
+  {
+    "url": "assets/models/japandi-plant.glb",
+    "bytes": 1148208
+  },
+  {
+    "url": "assets/models/japandi-round-table.glb",
+    "bytes": 47192
+  },
+  {
+    "url": "assets/models/japandi-run-cosy.glb",
+    "bytes": 100716
+  },
+  {
+    "url": "assets/models/japandi-run-grand.glb",
+    "bytes": 110040
+  },
+  {
+    "url": "assets/models/japandi-run-spacious.glb",
+    "bytes": 103444
+  },
+  {
+    "url": "assets/models/japandi-screen.glb",
+    "bytes": 88136
+  },
+  {
+    "url": "assets/models/japandi-shower-shelf.glb",
+    "bytes": 59584
+  },
+  {
+    "url": "assets/models/japandi-slats-26.glb",
+    "bytes": 71644
+  },
+  {
+    "url": "assets/models/japandi-slats-27-wide.glb",
+    "bytes": 31500
+  },
+  {
+    "url": "assets/models/japandi-slats-27.glb",
+    "bytes": 31500
+  },
+  {
+    "url": "assets/models/japandi-slats-28.glb",
+    "bytes": 31500
+  },
+  {
+    "url": "assets/models/japandi-slats-29.glb",
+    "bytes": 31496
+  },
+  {
+    "url": "assets/models/japandi-slats-295.glb",
+    "bytes": 31500
+  },
+  {
+    "url": "assets/models/japandi-slats-30-far.glb",
+    "bytes": 31500
+  },
+  {
+    "url": "assets/models/japandi-slats-30.glb",
+    "bytes": 71584
+  },
+  {
+    "url": "assets/models/japandi-slats-32.glb",
+    "bytes": 31500
+  },
+  {
+    "url": "assets/models/japandi-slats-33.glb",
+    "bytes": 31500
+  },
+  {
+    "url": "assets/models/japandi-slats-36.glb",
+    "bytes": 31500
+  },
+  {
+    "url": "assets/models/japandi-soap.glb",
+    "bytes": 66556
+  },
+  {
+    "url": "assets/models/japandi-stool-low.glb",
+    "bytes": 98792
+  },
+  {
+    "url": "assets/models/japandi-stool.glb",
+    "bytes": 54080
+  },
+  {
+    "url": "assets/models/japandi-tall-oven.glb",
+    "bytes": 69516
+  },
+  {
+    "url": "assets/models/japandi-tall-units-high.glb",
+    "bytes": 75728
+  },
+  {
+    "url": "assets/models/japandi-tall-units.glb",
+    "bytes": 75728
+  },
+  {
+    "url": "assets/models/japandi-tea-set.glb",
+    "bytes": 168776
+  },
+  {
+    "url": "assets/models/japandi-tea-table.glb",
+    "bytes": 106596
+  },
+  {
+    "url": "assets/models/japandi-towels.glb",
+    "bytes": 186176
+  },
+  {
+    "url": "assets/models/japandi-track-18.glb",
+    "bytes": 13268
+  },
+  {
+    "url": "assets/models/japandi-track-28.glb",
+    "bytes": 13432
+  },
+  {
+    "url": "assets/models/japandi-track-37.glb",
+    "bytes": 13288
+  },
+  {
+    "url": "assets/models/japandi-track-46.glb",
+    "bytes": 14128
+  },
+  {
+    "url": "assets/models/japandi-tub-grand.glb",
+    "bytes": 195996
+  },
+  {
+    "url": "assets/models/japandi-tub.glb",
+    "bytes": 178836
+  },
+  {
+    "url": "assets/models/japandi-utensils.glb",
+    "bytes": 130572
+  },
+  {
+    "url": "assets/models/japandi-vanity-double.glb",
+    "bytes": 78676
+  },
+  {
+    "url": "assets/models/japandi-vanity-small.glb",
+    "bytes": 72704
+  },
+  {
+    "url": "assets/models/japandi-vanity.glb",
+    "bytes": 75676
+  },
+  {
+    "url": "assets/models/japandi-vase.glb",
+    "bytes": 185140
+  },
+  {
+    "url": "assets/models/japandi-wall-lamp.glb",
+    "bytes": 48252
+  },
+  {
+    "url": "assets/models/japandi-wardrobe.glb",
+    "bytes": 125184
+  },
+  {
+    "url": "assets/models/japandi-window-screen.glb",
+    "bytes": 77660
   },
   {
     "url": "assets/models/kettle.glb",
@@ -143,6 +1259,14 @@ export const ASSETS: { url: string; bytes: number }[] = [
   {
     "url": "assets/models/nightstand.glb",
     "bytes": 115880
+  },
+  {
+    "url": "assets/models/oak-sofa-corner.glb",
+    "bytes": 896848
+  },
+  {
+    "url": "assets/models/oak-sofa.glb",
+    "bytes": 628084
   },
   {
     "url": "assets/models/pendant.glb",
@@ -281,6 +1405,42 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 174244
   },
   {
+    "url": "assets/tiles/cement-atlas.webp",
+    "bytes": 1101524
+  },
+  {
+    "url": "assets/tiles/cement-face1-original.webp",
+    "bytes": 102620
+  },
+  {
+    "url": "assets/tiles/cement-thumb.webp",
+    "bytes": 2828
+  },
+  {
+    "url": "assets/tiles/nero-oro-atlas.webp",
+    "bytes": 248374
+  },
+  {
+    "url": "assets/tiles/nero-oro-face1-original.webp",
+    "bytes": 22022
+  },
+  {
+    "url": "assets/tiles/nero-oro-thumb.webp",
+    "bytes": 982
+  },
+  {
+    "url": "assets/tiles/oak-atlas.webp",
+    "bytes": 417206
+  },
+  {
+    "url": "assets/tiles/oak-face1-original.webp",
+    "bytes": 45072
+  },
+  {
+    "url": "assets/tiles/oak-thumb.webp",
+    "bytes": 1426
+  },
+  {
     "url": "assets/tiles/statuario-atlas.webp",
     "bytes": 683274
   },
@@ -295,6 +1455,18 @@ export const ASSETS: { url: string; bytes: number }[] = [
   {
     "url": "assets/tiles/statuario-veins.webp",
     "bytes": 26888
+  },
+  {
+    "url": "assets/tiles/terrazzo-atlas.webp",
+    "bytes": 375754
+  },
+  {
+    "url": "assets/tiles/terrazzo-face1-original.webp",
+    "bytes": 68474
+  },
+  {
+    "url": "assets/tiles/terrazzo-thumb.webp",
+    "bytes": 5802
   },
   {
     "url": "assets/tiles/travertine-atlas.webp",
@@ -317,4 +1489,4 @@ export const ASSETS: { url: string; bytes: number }[] = [
     "bytes": 2772
   }
 ];
-export const ASSET_BYTES = 18271851;
+export const ASSET_BYTES = 81272703;

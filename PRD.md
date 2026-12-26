@@ -1,219 +1,212 @@
-# Ceramica PRD
+# Ceramica Workspaces PRD
 
-Dec 24, 2026 · @Pranav
+Dec 25, 2026 · @Pranav
 
-**Ceramica** is Italian for “ceramics”. It is a 3D tile visualiser for floors and walls.
+Every tile company gets its own page on Ceramica. Its customers see its tiles in our 3D rooms, send an order, and follow it until delivery.
 
-**In one line:** pick a real tile, see it in a beautiful 3D room, walk around, and send an enquiry on WhatsApp.
+## 1. Why a company will pay
 
-## Where we are
+A tile company pays for orders, not for a nice room. The 3D rooms bring its customers in. The order list is what it keeps paying for.
 
-| Part | What it covers | Status |
+The closest rival is TilesView, also from India:
+
+|  | TilesView | Ceramica Workspaces |
 | --- | --- | --- |
-| 1 | Living room look, glossy and matt, natural swipe controls | Done |
-| 2 | Code quality, tests and licences | Done |
-| 3 | Three room sizes and a better phone view | Done |
-| 4A | Walking around by tapping the floor | Built, walking works on phone and laptop. Full test run needed before merge |
-| 4B-1 | Satin, carving and textured finishes | Done. Full test run needed before merge |
-| 4B-2 | Size, pattern, grout and tile photo upload | Done. Full laptop check needed before merge |
-| 4B-3 | Wall tiles | Done, approved 25 Dec 2026. Laptop check (`npm run check`) still to run |
-| 5 | Bathroom | Done, approved 25 Dec 2026. Laptop check (`npm run check`) still to run |
-| 6 | Kitchen | Done, approved 25 Dec 2026. Laptop check (`npm run check`) still to run |
-| 4C | Evening light | Done, approved 25 Dec 2026. Laptop check (`npm run check`) still to run |
-| 6B | Bedroom, and every room in three sizes (12 views), with a new room switch | Done, approved 25 Dec 2026. Laptop check (`npm run check`) still to run |
-| 7 | Tile count, WhatsApp enquiry, saved picture and share link | Next. The real catalogue waits for the factory’s files |
+| Rooms | 2D rooms and 360° panoramas | Live 3D rooms you walk around in |
+| Orders with approval and delivery date | Not mentioned on its site | The core of this plan |
+| Upload a photo of your own room | Yes | Not yet |
+| PDF catalogues and showroom kiosk | Yes | Not yet |
+| Customers | Says 200+ brands, one named in Morbi | None yet |
+| Price a month | $87 to $234 (about ₹8,000 to ₹21,600) | ₹4,999, to be tested |
 
-Moving furniture is postponed. Automatic GitHub checks and public hosting wait until closer to launch.
+Our rooms are the better way to feel a tile. That alone won’t beat a rival with this many customers, so orders have to be the reason to switch.
 
-Travertine is only a placeholder for the textured finish, until the factory’s own tiles arrive.
-
-## 1. The problem
-
-A buyer sees a small tile sample or a catalogue photo and has to imagine a whole room. That leads to doubt, many back-and-forth messages and slow orders.
-
-This is our assumption. Section 11 lists what to ask the tile factory before building the full version.
+Taken from TilesView’s [website](https://tilesview.ai/) and its [listed prices](https://www.softwareadvice.com/visual-search/tilesview-profile/) on 25 Dec 2026. We haven’t used the product ourselves. Rupees at about [₹92.4 a dollar](https://bestexchangerates.com/converter?b=USD&c=INR).
 
 ## 2. Who uses it
 
-| Person | What they need |
-| --- | --- |
-| Home buyer | “Will this look good in my home?” |
-| Dealer or showroom | A quick way to help a customer decide |
-| Factory sales team | A link to send instead of another photo |
-| Factory admin | An easy way to add new tiles |
+| Person | What they want | Pays |
+| --- | --- | --- |
+| Tile company, for example Nexara | More orders from its own customers, all in one list | Free or Premium |
+| Its customer: dealer, builder or importer | See the tile properly, order, and know when it arrives | Never |
+| Home buyer | See a tile in a room before going to a shop | Never |
+| Us | Add companies, switch Premium on, help when something breaks |  |
 
-The first version is made for the home buyer, opened from a link sent by a dealer or the factory. It is designed for high-end phones, tablets and laptops.
+The first version is made for dealers, builders and importers, because they order in boxes and containers.
 
-## 3. What it should feel like
+**Customers come from the company’s own link, not from a search.** Nexara sends its link on WhatsApp, its customers register there, and they see only Nexara’s tiles. Its customers, orders and history then live on its page, which is a good reason for Nexara to stay.
 
-- The room is already beautiful when it opens, with a tile on the floor.
-- One tap changes the tile. No instructions needed.
-- The tile is the hero. Furniture and buttons stay out of its way.
-- Plain words, in English first. Hindi and Gujarati come later.
+## 3. How an order moves
 
-## 4. Rooms
+*The diagram is in the [live PRD](https://claude.ai/artifact/8nVnw7Zh4AoDZ244bXrKQX). This file is a copy of it.*
 
-Four rooms, each in three sizes: 12 views. Every size has its own layout and furniture, not one room stretched.
+Price and payment are settled between the two of them, on the phone. No money for tiles passes through Ceramica.
 
-| Room | Tiles go on | Cosy | Spacious | Grand |
-| --- | --- | --- | --- | --- |
-| Bedroom | Floor and one wall | 3.6 × 4.2 m | 4.8 × 4.6 m | 6.6 × 5.6 m |
-| Living room | Floor and one wall | 5.4 × 4.8 m | 7.5 × 6 m (opens first) | 10 × 7.5 m |
-| Kitchen | Floor and the wall behind the counter | 2.9 × 3 m | 4 × 3.8 m | 5.6 × 5 m |
-| Bathroom | Floor and walls | 2.2 × 2.7 m | 3.2 × 3.6 m | 4.8 × 4.4 m |
+| Status | Set by | What it means |
+| --- | --- | --- |
+| Pending approval | Customer, by sending | The company has it and hasn’t answered yet |
+| Changed | Company | New tiles or quantity after the call. The customer must accept them |
+| Approved | Company | Order successful, with an estimated delivery date |
+| Dispatched | Company | On its way |
+| Delivered | Company | Finished |
+| Declined | Company | Always with a reason |
+| Cancelled | Customer | Only before approval |
 
-A balcony may come later.
+## 4. What each side can do
 
-All rooms use the same tile engine, so a new room means new furniture and lighting, not new logic.
+### Customer
 
-## 5. Features
+- **Company page:** logo, about, contact, and all its tiles. Filter by size, finish and room.
+- **Tile page:** picture, sizes, finishes, pieces per box, and “See it in a room”.
+- **3D rooms:** bedroom, living room, kitchen and bathroom, with only this company’s tiles in the list. “Add to cart” is right there in the room.
+- **Cart:** boxes or containers for each tile, with the area in m² worked out. The tile count helps someone who only knows the room size.
+- **Orders:** every order with its status, delivery date and history. One tap calls or WhatsApps the company.
+- **One account for all companies.** Name, phone, email, city and business type, given once.
 
-### Version 1
+Anyone can look without an account. We ask for one only when they send an order, because a login at the door loses people.
 
-**Tiles**
+### Company
 
-- Choose from the catalogue, or upload a tile photo
-- Set size, pattern (straight or half offset), grout colour and finish (glossy, satin, matt, carving or textured)
-- Put it on the floor or a wall
+- **Orders:** new ones first. Open one to see the tiles, quantity, contact and notes. Then change, approve with a date, or decline with a reason.
+- **Customers:** everyone who registered or ordered on its page, with their contact and past orders.
+- **Tiles:** add, edit, hide. Upload the picture, and set sizes, finishes, pieces per box and boxes per container.
+- **Prices:** hidden by default and shown as “Price on request”. The company can choose to show them.
+- **Page:** logo, cover picture, contact numbers, and the room and tile that open first.
+- **Alerts:** an email for every new order and every order waiting more than a day.
 
-**Room**
+### Us
 
-- Walk around by touch, mouse or keyboard
-- Choose a room (bedroom, living room, kitchen or bathroom) and its size (Cosy, Spacious or Grand). Each room remembers its own tiles
-- Switch between daytime and evening light
-- Hide all buttons with the eye icon
+- Add a company, switch its plan, and pause a page.
+- See how many orders each company gets. That number decides who we talk to about Premium.
 
-**Buying**
+## 5. Free and Premium
 
-- Enter the room size and see the number of tiles and boxes
-- “Ask about this tile” opens WhatsApp with the tile name, size, area and boxes already written
-- Save a picture of the room
-- Share a link that opens the same room and catalogue tile
+**Looking is free. Taking orders is Premium.** Customers never pay.
 
-### Version 2
+|  | Free | Premium |
+| --- | --- | --- |
+| Address | ceramica.com/nexara | nexara.ceramica.com |
+| Tiles | 20 | 1,000 |
+| 3D rooms and finishes | 12 views: one design of every room, every finish | All 60 views, plus the extra rooms below |
+| WhatsApp button | Yes | Yes |
+| Orders | First 5 | No limit |
+| Dashboard | For those 5 orders | Orders, customers, delivery dates |
+| Customer list to download | No | Yes |
+| Report: most viewed and most ordered tiles | No | Yes |
+| Private page, for registered customers only | No | Yes |
+| Team logins | 1 | 5 |
+| “Made with Ceramica” on the page | Yes | No |
+| Price | ₹0 | ₹4,999 a month, or ₹49,990 a year, plus GST |
 
-- **Family vote:** send three options, and everyone taps a favourite without signing up
-- **Showroom QR codes:** scan a display and see that tile in a room
-- **Dealer links:** each dealer’s name and WhatsApp number on their own link
-- **Take photo:** stay still for a few seconds and get a more realistic picture
-- **Admin page:** the factory adds tiles by itself
+**Why the line sits there**
 
-### Later
+- **The first 12 views stay free,** because every free page is an advert for us. A dealer who sees Nexara’s tiles there may ask his next factory for the same.
+- **The first 5 orders are free,** so a company feels an order arrive before it pays. After the fifth, the cart is replaced by the WhatsApp button, so its customers are never stuck.
+- **20 tiles** show one collection. A full catalogue needs Premium.
+- **Reports** are worth money, because a factory can see which designs to make more of.
 
-- Move and rotate furniture, never through walls or other furniture (postponed on Dec 24, 2026; it was part of version 1)
-- See the tile in a photo of the buyer’s own room
-- Laying plan that wastes fewer tiles
-- Container builder for export orders
+**Why ₹4,999**
 
-### Not planned
+- It is about 40% under TilesView’s cheapest plan, and under a quarter of its plan for manufacturers. We are new, so trying us must be an easy yes.
+- A year costs ₹49,990. The test for every factory is one question: is one extra container a year worth more than that?
+- 20 paying companies bring in about ₹1 lakh a month (20 × ₹4,999 = ₹99,980), before GST and running costs.
 
-Online payment, buyer accounts, live stock levels and an app-store app.
+This price is a guess until a factory agrees to it.
 
-## 6. How tiles work
+**If a company stops paying,** its page goes back to Free. Nothing is deleted, open orders can still be finished, and extra tiles are hidden until it returns.
 
-1. **Add:** the factory gives a design image, name, size, finish and pieces per box.
-2. **Prepare:** the app straightens the image and crops it to the tile’s true shape.
-3. **Lay:** tiles appear at true scale with real grout lines.
-4. **Mix:** designs with several faces are mixed, so the same marble vein doesn’t repeat.
-5. **Finish:** each tile shines, or doesn’t, like the real one. The finishes are listed below.
+### Extras that make Premium worth it
 
-Original print design files are best. Phone photos work if taken straight from above, in even light, without flash.
+| Extra | What it does | Why a company pays | Built in |
+| --- | --- | --- | --- |
+| Sample request | “Send me a sample” beside “Add to cart”, followed like an order | Many buyers want to hold a tile before a big order, so this catches them earlier | Step 3 |
+| Walk-in showroom | A 3D hall with the company’s own tiles on display panels, under its own logo | Buyers in other cities and countries can visit without travelling | Step 5 |
+| Project rooms | Hotel lobby, shop, office, balcony and outdoor. Two to start with | Large orders come from projects, not from one bedroom | Step 5 |
+| Walk together | The salesperson and the buyer stand in the same room, each on their own phone. One changes the tile and both see it | It sells to a buyer abroad on a normal call | Step 6 |
+| Dealer links | Each dealer gets the page under his own name, and his customers’ enquiries go to him | Dealers spread the page for the company | Step 6 |
+| Same-batch reorder | Order again from an old order, with the batch number kept | Shades differ a little between batches, and it shows on the floor | Step 6 |
 
-An uploaded photo stays on the visitor’s phone. Only catalogue tiles can be shared by link in version 1.
+We build a room once and offer it to every Premium company, so each new company makes it cheaper.
 
-### Tile finishes
+## 6. How it is built
 
-Light must behave differently on every finish. This is what makes people feel the tile.
+The 3D app stays as it is. It gets its tiles from a database instead of a file, and new pages are added around it.
 
-| Finish | What the user sees |
-| --- | --- |
-| Glossy | Clear reflections of the window, lamp and furniture. Bright highlights move as you walk |
-| Satin | A soft glow with blurred reflections |
-| Matt | No reflections. The colour looks even from every side |
-| Carving | A matt tile with shiny raised veins that catch the light |
-| Textured | A rough surface, like stone or wood, with tiny shadows |
+| Part | Choice | Why |
+| --- | --- | --- |
+| Website | React and TypeScript, as now | One codebase, and we know it well |
+| Database, login and pictures | Supabase | One service for all three, on a normal Postgres database we can move later |
+| Company addresses | One app for all. It reads the company from the address | A new company needs no new website |
+| Login | A code sent by email. Phone number is asked for, not checked by SMS | No password to forget, and no cost per message |
+| Premium payments | Switched on by hand first, then Razorpay | Billing isn’t worth building before someone pays |
 
-- Walking around changes the shine, just as it does in a real room.
-- Evening light shows the finish too: a lamp leaves a bright streak on glossy tiles and a soft patch on matt ones.
-- Grout always stays matt, even between glossy tiles.
-- Catalogue tiles open in their real finish. If a design is made in two finishes, one tap switches between them.
-- For an uploaded photo, the user picks the finish, because a photo can’t show it reliably.
-- Slip ratings appear only when the factory provides them. The app never guesses that a tile is safe for wet areas.
+**Rules that can’t be broken**
 
-### Tile count
+- A company can never see another company’s customers, orders or hidden tiles. The database itself refuses, not only the page, and tests check it.
+- A customer’s contact goes only to the companies they registered or ordered with, and they are told so before sending.
+- A customer can ask us to delete their account. Before launch, check what India’s data protection law asks of us.
+- Every change to an order is kept with who made it and when, so nobody can argue about it later.
+- A photo a visitor uploads to try a tile still never leaves their device.
 
-```
-tiles = round up (area × 1.10 ÷ area of one tile)
-boxes = round up (tiles ÷ pieces per box)
-```
+## 7. Build plan
 
-The extra 10% is for cuts and breakage, and the user can change it. For example, 25 m² with 600 × 600 mm tiles needs 27.5 ÷ 0.36 = 77 tiles. The result is always shown as an estimate.
-
-## 7. How good it must look
-
-This decides whether the project lives.
-
-- Detailed furniture models with real fabric, wood and metal
-- Light captured from a real room, with soft shadows under every object
-- Shine that matches each finish and moves as you walk
-- No flat boxes, floating furniture or stretched tiles
-- True scale, so a 600 × 1200 mm tile looks right beside the sofa
-
-A room you can walk around in will not fully match a photo. The “Take photo” feature narrows that gap in version 2.
-
-**Checked so far:** a free, openly licensed collection has realistic sofas, chairs, plants, a vase and lamps. Many require credit, so the app has a credits page. The bathroom, kitchen and bedroom furniture is mostly our own models.
-
-## 8. How it is built
-
-- **Website:** React, TypeScript and Three.js. Blender is needed only to change our own models (`scripts/own-models`)
-- **Catalogue:** one simple file of tiles in version 1, with no server
-- **Hosting:** a normal web host with its own link
-- **Database:** added in version 2, for family votes, dealers and the admin page
-
-**Targets**
-
-- Something useful on screen within 3 seconds on a normal 4G connection, and the full room within 8 seconds
-- 60 frames a second on high-end phones, tablets and laptops, with full reflections and soft shadows
-- On a slower device, the app switches to a lighter mode by itself, so it still opens and works
-- A clear message and a normal tile picture if 3D doesn’t work
-
-These are goals. They must be measured on real phones. So far, the room is ready in 9.9 seconds on simulated 4G, so the 8-second target is not met yet.
-
-## 9. Build plan
+We build with sample tiles and don’t wait for the factory. The first part is steps 0 and 1, with no backend. The second part starts at step 2 and brings the backend.
 
 | Step | What gets built | Move on only if |
 | --- | --- | --- |
-| 1. The look | One living room, a small area to look around, and a floor tile in glossy and matt | It looks beautiful on a phone |
-| 2. The play | Room sizes, walking, all finishes, tile options, evening light | It’s smooth and needs no explaining |
-| 3. More rooms | Bathroom, kitchen, then bedroom, each in three sizes | Each looks as good as the living room |
-| 4. The enquiry | Real catalogue, tile count, WhatsApp, sharing | The factory would send it to a real buyer |
-| 5. Real use | Five real buyers or dealers try it | They use it without help |
-| 6. Version 2 | Chosen from what those people ask for |  |
+| 0. Rooms and loader | 5 designs of every room, each in Cosy, Spacious and Grand: 60 views. Designs 2 to 5 are built side by side, one chat and one branch each. The design picker, the full loader and the memory clean-up are built apart from them, then everything is merged | Every design looks as good as today’s rooms, and no lag shows when changing |
+| 1. Company page | Nexara’s page with sample tiles, tile pages, “See it in a room”, WhatsApp button, share link. No login | It feels like a real shop on a phone |
+| 2. Orders | Cart, tile count, boxes or containers, registration, the customer’s Orders page | Someone new can order in 3 minutes without help |
+| 3. Dashboard | Orders, customers, approve with a date, change, decline, sample requests, add and edit tiles | A test order goes from sent to delivered without us |
+| 4. Show it | The family factory and two others try it for 30 days with their own dealers | Two of the three say yes to paying |
+| 5. Premium | Billing, own addresses, team logins, reports, walk-in showroom, two project rooms | The first payment arrives |
+| 6. Grow | Walk together, dealer links, same-batch reorder, company search, and whatever paying companies ask for |  |
 
-The room stays live 3D, because walking around is how people feel it. If step 1 looks fake, improve the light, models and reflections before adding any features.
+### The five designs
 
-## 10. How we know it works
+Each design suits one kind of tile, so a company can always show its tile in a room that sells it.
 
-- 4 out of 5 new users change a tile within 15 seconds without help
-- The factory’s sales team sends the link to real buyers
-- At least 10 WhatsApp enquiries come from it in the first month
-- One honest sentence for the resume: “Built a 3D tile visualiser used by a tile manufacturer’s sales team.” Use it only once it’s true
+| Design | Look | Tiles it suits |
+| --- | --- | --- |
+| 1. Warm Modern | Cream, teak, brass, deep green | White marble |
+| 2. Japandi | Light oak, paper lamps, low furniture | Wood look, beige, matt |
+| 3. Dark Luxury | Walnut, charcoal, gold | Black and gold marble, glossy |
+| 4. Coastal | White plaster, rattan, soft blue | Patterned, terrazzo, light matt |
+| 5. Industrial | Concrete, black steel, leather | Cement and stone look, large sizes |
 
-## 11. Questions for the factory
+Each design comes in all four rooms and all three sizes. All 60 views are built. The app downloads only the room on screen and frees the last room’s memory, so 60 views don’t make it heavier. Each design opens with a tile that suits it. Japandi gets a light oak plank, 200 × 1200 mm, and every other tile stays selectable.
 
-- [ ] Who would open this link most: a dealer, a builder or a family?
-- [ ] What do buyers ask again and again before ordering?
-- [ ] Which five tiles should we start with?
-- [ ] Can we get their design files, sizes, finishes and pieces per box?
-- [ ] Which WhatsApp number should receive enquiries?
-- [ ] Can we show the company name and logo?
+Step 1 also covers the WhatsApp button and share link from [the first PRD](https://claude.ai/artifact/56o2SohgEqivDUFZ3zJZLw), and step 2 its tile count. From step 2 we need real hosting and a database.
 
-## 12. Risks
+**It works when**
+
+- 3 companies use it, and at least one that isn’t family pays
+- 10 real orders come in during the 30-day trial
+- Companies answer most orders within a day
+
+## 8. What waits
+
+- **Company search:** once about 20 companies are in, and only for those that want to be found.
+- **Container meter:** shows how full a container is as tiles are added. A strong Premium tool for export orders.
+- **PDF catalogue and your own room photo:** TilesView has both. We build them if companies ask.
+- **Not planned:** paying for tiles on Ceramica, live stock levels, app-store apps.
+
+## 9. Risks
 
 | Risk | What we do |
 | --- | --- |
-| It looks fake | Step 1 tests the look before anything else |
-| A buyer opens it on a slower phone | A lighter mode starts by itself. Ask the factory which devices its buyers use |
-| Colours differ from the real tile | Say “colours may vary, please check a sample” beside the enquiry button |
-| Similar tools already exist | Win on real tiles, a real factory and WhatsApp, not on being first |
-| Too many ideas | Nothing from version 2 starts before five real people use version 1 |
+| Other factories fear that the family factory can see their dealers and orders | The family factory is a normal customer with no admin access. We say so in every company’s contract |
+| Dealers keep ordering on WhatsApp and ignore the cart | Make the order page faster than typing a message. Keep the WhatsApp button beside it |
+| A company doesn’t answer orders, and customers blame us | Remind it after a day, and show the customer its phone number |
+| The name is too common. Many tile companies use “Ceramica” | Check the domain and trademark before step 4 |
+| One company sees another’s data | Blocked in the database and tested before any real customer registers |
+| It grows too big before anyone pays | Billing and search wait until two factories say yes |
+
+## 10. Open questions
+
+- [ ] Is ceramica.com free or for sale? If not, which name do we use?
+- [ ] Do factories want prices hidden from the public?
+- [ ] What is the smallest order a factory accepts: one box, one pallet or one container?
+- [ ] Can one container mix several tiles?
+- [ ] Which two factories, besides the family one, will try it?
+- [ ] Who answers when a company calls us with a problem?

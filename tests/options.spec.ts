@@ -1,6 +1,6 @@
 // The folded options on the tile card: size, pattern and grout.
 import { expect, test } from '@playwright/test';
-import { blockChange, lay, openCompare, openOptions, openRoom, pick, settle, viewShot, waitForQualityDecision } from './helpers';
+import { blockChange, lay, openCompare, openOptions, openRoom, pick, settle, viewShot } from './helpers';
 
 test('options are folded away, open and close again, and never sit on the floor', async ({ page }) => {
   await openRoom(page);
@@ -39,8 +39,7 @@ test('sideways on a phone, the options are one extra row', async ({ page, viewpo
 });
 
 test('pattern and grout change the floor, and come back the same', async ({ page }) => {
-  const watch = await openRoom(page);
-  await waitForQualityDecision(page);
+  const watch = await openRoom(page, { pinned: true });
   await openOptions(page);
   await settle(page);
   const before = await viewShot(page);
